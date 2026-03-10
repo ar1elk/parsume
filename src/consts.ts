@@ -1,6 +1,7 @@
 export const DEFAULT_MAX_FILE_SIZE_MB = '10';
+export const DEFAULT_MAX_FILE_SIZE_MB_FALLBACK = 10;
 export const MB_TO_BYTES_CONVERSION = 1024 ** 2;
-export const CONVERSION_BASE = 10;
+export const CONVERSION_RADIX = 10;
 
 export const PDF_MIME_TYPE = 'application/pdf';
 export const MSWORD_MIME_TYPE = 'application/msword';

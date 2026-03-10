@@ -3,10 +3,9 @@ import { extractRawText } from 'mammoth';
 import { PDFParse } from 'pdf-parse';
 import {
   ACCEPTED_FILE_FORMATS,
-  CONVERSION_BASE,
   DEFAULT_MAX_FILE_SIZE_MB,
-  MB_TO_BYTES_CONVERSION,
   MSWORD_MIME_TYPE,
+  NEW_WORD_MIME_TYPE,
   PDF_MIME_TYPE,
 } from 'src/consts';
 import {
@@ -15,20 +14,18 @@ import {
   FILE_TOO_LARGE_EXCEPTION,
   UNSUPPORTED_FILE_TYPE_EXCEPTION,
 } from 'src/exceptions';
+import { getMaxFileSizeBytes } from 'src/helpers';
 
 @Injectable()
 export class DocumentService {
-  private readonly MAX_FILE_SIZE_BYTES =
-    parseInt(
-      process.env.MAX_FILE_SIZE_MB || DEFAULT_MAX_FILE_SIZE_MB,
-      CONVERSION_BASE,
-    ) * MB_TO_BYTES_CONVERSION;
+  private readonly MAX_FILE_SIZE_BYTES = getMaxFileSizeBytes();
   private readonly textResolver: Record<
     string,
     (file: Buffer) => Promise<string>
   > = {
     [PDF_MIME_TYPE]: this.extractTextFromPDF,
     [MSWORD_MIME_TYPE]: this.extractTextFromDOCX,
+    [NEW_WORD_MIME_TYPE]: this.extractTextFromDOCX,
   };
 
   async extractText(file: Express.Multer.File): Promise<string> {
