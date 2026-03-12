@@ -13,6 +13,6 @@ export function getMaxFileSizeBytes(): number {
     ) * MB_TO_BYTES_CONVERSION;
 
   return isNaN(parsedFileSize)
-    ? DEFAULT_MAX_FILE_SIZE_MB_FALLBACK
+    ? DEFAULT_MAX_FILE_SIZE_MB_FALLBACK * MB_TO_BYTES_CONVERSION
     : parsedFileSize;
 }

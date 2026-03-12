@@ -8,6 +8,7 @@ import {
   API_VERSION,
   CORS_ENABLED_METHODS,
   DEFAULT_LISTENING_PORT,
+  RAPID_API_KEY_NAME,
 } from './consts';
 
 async function bootstrap() {
@@ -34,7 +35,7 @@ async function bootstrap() {
     .addTag('Resume', 'Resume parsing and analysis endpoints')
     .addApiKey(
       { type: 'apiKey', name: 'X-RapidAPI-Key', in: 'header' },
-      'RapidAPI-Key',
+      RAPID_API_KEY_NAME,
     )
     .addBearerAuth()
     .build();

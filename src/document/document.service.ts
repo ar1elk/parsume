@@ -1,44 +1,37 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { extractRawText } from 'mammoth';
 import { PDFParse } from 'pdf-parse';
 import {
   ACCEPTED_FILE_FORMATS,
   DEFAULT_MAX_FILE_SIZE_MB,
-  MSWORD_MIME_TYPE,
-  NEW_WORD_MIME_TYPE,
-  PDF_MIME_TYPE,
+  TEXT_RESOLVER_TOKEN,
 } from 'src/consts';
 import {
   FAILED_TO_PARSE_DOCX,
   FAILED_TO_PARSE_PDF,
-  FILE_TOO_LARGE_EXCEPTION,
-  UNSUPPORTED_FILE_TYPE_EXCEPTION,
+  FILE_TOO_LARGE,
+  UNSUPPORTED_FILE_TYPE,
 } from 'src/exceptions';
-import { getMaxFileSizeBytes } from 'src/helpers';
+import type { TextResolver } from 'src/types';
 
 @Injectable()
 export class DocumentService {
-  private readonly MAX_FILE_SIZE_BYTES = getMaxFileSizeBytes();
-  private readonly textResolver: Record<
-    string,
-    (file: Buffer) => Promise<string>
-  > = {
-    [PDF_MIME_TYPE]: this.extractTextFromPDF,
-    [MSWORD_MIME_TYPE]: this.extractTextFromDOCX,
-    [NEW_WORD_MIME_TYPE]: this.extractTextFromDOCX,
-  };
+  constructor(
+    @Inject(DEFAULT_MAX_FILE_SIZE_MB) private readonly maxFileSizeBytes: number,
+    @Inject(TEXT_RESOLVER_TOKEN) private readonly textResolver: TextResolver,
+  ) {}
 
   async extractText(file: Express.Multer.File): Promise<string> {
-    if (file.size > this.MAX_FILE_SIZE_BYTES) {
+    if (file.size > this.maxFileSizeBytes) {
       throw new BadRequestException(
-        `${FILE_TOO_LARGE_EXCEPTION}. Maximum size is: ${process.env.MAX_FILE_SIZE_MB || DEFAULT_MAX_FILE_SIZE_MB}`,
+        `${FILE_TOO_LARGE}. Maximum size is: ${process.env.MAX_FILE_SIZE_MB || DEFAULT_MAX_FILE_SIZE_MB}`,
       );
     }
 
     const extractor = this.textResolver[file.mimetype];
     if (!extractor) {
       throw new BadRequestException(
-        `${UNSUPPORTED_FILE_TYPE_EXCEPTION}: ${file.mimetype}. Accepted: ${ACCEPTED_FILE_FORMATS.join()}`,
+        `${UNSUPPORTED_FILE_TYPE}: ${file.mimetype}. Accepted: ${ACCEPTED_FILE_FORMATS.join()}`,
       );
     }
     return await extractor(file.buffer);
