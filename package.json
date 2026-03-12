@@ -1,6 +1,9 @@
 {
   "name": "cheetahres",
   "private": true,
+  "overrides": {
+    "file-type": "^21.3.1"
+  },
   "workspaces": [
     "apps/*"
   ],
