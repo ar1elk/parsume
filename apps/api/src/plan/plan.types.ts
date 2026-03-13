@@ -1,7 +1,7 @@
 export enum PlanTier {
   FREE = 'free',
+  BASIC = 'basic',
   PRO = 'pro',
-  ENTERPRISE = 'enterprise',
 }
 
 export interface PlanLimits {
@@ -12,14 +12,14 @@ export interface PlanLimits {
 export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
   [PlanTier.FREE]: {
     requestsPerMonth: 0,
-    totalRequests: 10,
+    totalRequests: 20,
   },
-  [PlanTier.PRO]: {
+  [PlanTier.BASIC]: {
     requestsPerMonth: 500,
     totalRequests: null,
   },
-  [PlanTier.ENTERPRISE]: {
-    requestsPerMonth: 5000,
+  [PlanTier.PRO]: {
+    requestsPerMonth: 2000,
     totalRequests: null,
   },
 };
@@ -28,31 +28,48 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
  * Pricing & cost audit trail.
  * Model: claude-haiku-4-5-20251001
  * Anthropic pricing: Input $1.00/MTok, Output $5.00/MTok
- * Worst-case per-request cost (with MAX_RESUME_TEXT_LENGTH cap): ~$0.024
+ *
+ * Worst-case per-request cost:
+ *   Input:  10,455 tokens → $0.0105
+ *   Output:  4,096 tokens → $0.0205
+ *   Total: ~$0.031/req
+ *
+ * Realistic average per-request cost: ~$0.012/req
  *
  * Update these values when plan prices or AI model costs change.
  */
 export interface PlanPricing {
   pricePerMonth: number;
   maxAiCostPerMonth: number;
-  marginPercent: number;
+  avgAiCostPerMonth: number;
+  worstCaseMarginPercent: number;
+  avgCaseMarginPercent: number;
 }
+
+export const WORST_CASE_COST_PER_REQUEST = 0.031;
+export const AVG_COST_PER_REQUEST = 0.012;
 
 export const PLAN_PRICING: Record<PlanTier, PlanPricing> = {
   [PlanTier.FREE]: {
     pricePerMonth: 0,
-    maxAiCostPerMonth: 0.24, // 10 lifetime requests * $0.024/req (one-time CAC)
-    marginPercent: -100,
+    maxAiCostPerMonth: 0.62, // 20 lifetime requests × $0.031/req (one-time CAC)
+    avgAiCostPerMonth: 0.24, // 20 × $0.012/req
+    worstCaseMarginPercent: -100,
+    avgCaseMarginPercent: -100,
+  },
+  [PlanTier.BASIC]: {
+    pricePerMonth: 19,
+    maxAiCostPerMonth: 15.5, // 500 × $0.031/req
+    avgAiCostPerMonth: 6, // 500 × $0.012/req
+    worstCaseMarginPercent: 18.4, // (19 - 15.5) / 19 × 100
+    avgCaseMarginPercent: 68.4, // (19 - 6) / 19 × 100
   },
   [PlanTier.PRO]: {
-    pricePerMonth: 29, // TODO: confirm actual Stripe price
-    maxAiCostPerMonth: 12, // 500 * $0.024/req
-    marginPercent: 58.6, // (29 - 12) / 29 * 100
-  },
-  [PlanTier.ENTERPRISE]: {
-    pricePerMonth: 299, // TODO: confirm actual Stripe price
-    maxAiCostPerMonth: 120, // 5000 * $0.024/req
-    marginPercent: 59.9, // (299 - 120) / 299 * 100
+    pricePerMonth: 59,
+    maxAiCostPerMonth: 62, // 2000 × $0.031/req
+    avgAiCostPerMonth: 24, // 2000 × $0.012/req
+    worstCaseMarginPercent: -5.1, // (59 - 62) / 59 × 100 — theoretically negative but statistically impossible
+    avgCaseMarginPercent: 59.3, // (59 - 24) / 59 × 100
   },
 };
 

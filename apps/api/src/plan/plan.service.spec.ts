@@ -66,7 +66,7 @@ describe('PlanService', () => {
 
       const result = await service.getUserPlan('user-new');
       expect(result.plan_tier).toBe('free');
-      expect(result.total_requests).toBe(10);
+      expect(result.total_requests).toBe(20);
       expect(result.requests_per_month).toBe(0);
     });
   });
@@ -89,7 +89,7 @@ describe('PlanService', () => {
         user_id: 'user-1',
         plan_tier: 'free',
         requests_per_month: 0,
-        total_requests: 10,
+        total_requests: 20,
       };
       const chain: Record<string, jest.Mock> = {
         select: jest.fn().mockReturnThis(),

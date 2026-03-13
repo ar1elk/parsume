@@ -22,7 +22,7 @@ For every review, systematically check these areas by reading the relevant sourc
 - No unauthenticated access to AI-powered routes
 - Verify guards/middleware are applied to ALL relevant routes in `ResumeController`
 - Check that plan tier validation cannot be bypassed (e.g., missing guards on new endpoints)
-- Free tier = 10 lifetime requests (trial), paid tiers = per-month
+- Free tier = 20 lifetime requests (trial), paid tiers = per-month
 
 ### 2. Rate Limiting
 - Per-user rate limits must exist at every tier (including free)
@@ -35,7 +35,7 @@ For every review, systematically check these areas by reading the relevant sourc
 - Use current Anthropic pricing for the model in `anthropic-models.ts`
 - For each plan tier, calculate: (tier price) vs (max requests × per-request cost)
 - The margin must be positive for EVERY tier
-- Free tier must be capped tightly: 10 lifetime requests × per-request cost must be an acceptable customer acquisition cost
+- Free tier must be capped tightly: 20 lifetime requests × per-request cost must be an acceptable customer acquisition cost
 - Flag any tier where maximum usage could exceed revenue
 
 ### 4. Abuse Vectors
@@ -101,7 +101,7 @@ For each finding:
 - [ ] Input length limits on all text fields
 - [ ] No unauthenticated paths to Claude
 - [ ] All tiers profitable at max usage
-- [ ] Free tier capped at 10 lifetime requests
+- [ ] Free tier capped at 20 lifetime requests
 - [ ] No hardcoded secrets
 - [ ] Error responses don't leak internals
 ```
