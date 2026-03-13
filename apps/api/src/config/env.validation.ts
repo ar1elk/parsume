@@ -12,6 +12,14 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   ANTHROPIC_API_KEY: string;
 
+  @IsString()
+  @IsNotEmpty()
+  SUPABASE_URL: string;
+
+  @IsString()
+  @IsNotEmpty()
+  SUPABASE_SERVICE_ROLE_KEY: string;
+
   @IsOptional()
   @IsNumber()
   @Type(() => Number)

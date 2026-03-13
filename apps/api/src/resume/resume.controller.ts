@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
   ApiOperation,
@@ -38,6 +39,7 @@ import { ScoreResponseDto } from 'src/dto/score.dto';
 import { fileUploadConfig } from 'src/file-upload-config';
 import { ResumeService } from './resume.service';
 
+@ApiBearerAuth()
 @ApiTags('Resume', 'Resume Parser')
 @Controller(RESUME_ROUTE_PREFIX)
 export class ResumeController {
@@ -50,7 +52,7 @@ export class ResumeController {
     summary: RESUME_API_PARSE_SUMMARY,
     description: RESUME_API_PARSE_DESCRIPTION,
   })
-  @ApiConsumes('multipart/form-data`')
+  @ApiConsumes('multipart/form-data')
   @ApiBody(API_PARSE_BODY)
   @ApiResponse({
     status: HttpStatus.OK,
@@ -60,6 +62,16 @@ export class ResumeController {
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid file type or corrupted file',
+    type: ApiErrorDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Missing or invalid authentication token',
+    type: ApiErrorDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Plan quota exceeded',
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -90,6 +102,16 @@ export class ResumeController {
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid file or body provided',
+    type: ApiErrorDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Missing or invalid authentication token',
+    type: ApiErrorDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Plan quota exceeded',
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -124,6 +146,16 @@ export class ResumeController {
     type: ApiErrorDto,
   })
   @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Missing or invalid authentication token',
+    type: ApiErrorDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Plan quota exceeded',
+    type: ApiErrorDto,
+  })
+  @ApiResponse({
     status: HttpStatus.INTERNAL_SERVER_ERROR,
     description: 'Gap analysis failed',
     type: ApiErrorDto,
@@ -152,6 +184,16 @@ export class ResumeController {
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid file type or corrupted file',
+    type: ApiErrorDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Missing or invalid authentication token',
+    type: ApiErrorDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Plan quota exceeded',
     type: ApiErrorDto,
   })
   @ApiResponse({
