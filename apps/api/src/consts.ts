@@ -47,7 +47,7 @@ export const BEARER_PREFIX_LENGTH = 7;
 export const SUPABASE_NOT_FOUND_CODE = 'PGRST116';
 
 export const THROTTLE_TTL_MS = 60_000;
-export const THROTTLE_LIMIT = 15;
+export const THROTTLE_LIMIT = 30;
 
 export const MAX_ANTHROPIC_TOKENS = 4096;
 export const USER_ROLE = 'user';
