@@ -1,0 +1,90 @@
+-- ==========================================================================
+-- Seed data for local development
+-- Creates test users via Supabase Auth and their plan records.
+-- ==========================================================================
+
+-- Note: In local Supabase, inserting into auth.users triggers the
+-- handle_new_user() function which auto-creates a 'free' plan.
+-- We then upgrade specific users to paid tiers for testing.
+
+-- Create test users (Supabase Auth format)
+-- The trigger will auto-create free plans for each user.
+insert into auth.users (
+  id,
+  instance_id,
+  email,
+  encrypted_password,
+  email_confirmed_at,
+  created_at,
+  updated_at,
+  raw_app_meta_data,
+  raw_user_meta_data,
+  aud,
+  role
+) values
+  (
+    'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    '00000000-0000-0000-0000-000000000000',
+    'free@test.local',
+    crypt('password123', gen_salt('bf')),
+    now(),
+    now(),
+    now(),
+    '{"provider":"email","providers":["email"]}',
+    '{"name":"Free User"}',
+    'authenticated',
+    'authenticated'
+  ),
+  (
+    'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+    '00000000-0000-0000-0000-000000000000',
+    'basic@test.local',
+    crypt('password123', gen_salt('bf')),
+    now(),
+    now(),
+    now(),
+    '{"provider":"email","providers":["email"]}',
+    '{"name":"Basic User"}',
+    'authenticated',
+    'authenticated'
+  ),
+  (
+    'cccccccc-cccc-cccc-cccc-cccccccccccc',
+    '00000000-0000-0000-0000-000000000000',
+    'pro@test.local',
+    crypt('password123', gen_salt('bf')),
+    now(),
+    now(),
+    now(),
+    '{"provider":"email","providers":["email"]}',
+    '{"name":"Pro User"}',
+    'authenticated',
+    'authenticated'
+  );
+
+-- Upgrade basic and pro users (free plans were auto-created by trigger)
+update public.user_plans
+  set plan_tier = 'basic',
+      requests_per_month = 500,
+      total_requests = null
+  where user_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+
+update public.user_plans
+  set plan_tier = 'pro',
+      requests_per_month = 2000,
+      total_requests = null
+  where user_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+
+-- Add some usage logs for the free user (5 of 20 used)
+insert into public.usage_logs (user_id, endpoint, created_at) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/parse', now() - interval '4 days'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/score', now() - interval '3 days'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/match', now() - interval '2 days'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/gaps',  now() - interval '1 day'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/parse', now() - interval '12 hours');
+
+-- Add some usage logs for the basic user (3 this month)
+insert into public.usage_logs (user_id, endpoint, created_at) values
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '/resume/parse', now() - interval '2 days'),
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '/resume/match', now() - interval '1 day'),
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '/resume/score', now() - interval '6 hours');
