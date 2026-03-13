@@ -1,5 +1,6 @@
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import Anthropic from '@anthropic-ai/sdk';
-import { Module } from '@nestjs/common';
+import { Module, type Provider } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -9,10 +10,12 @@ import { AnthropicModel } from './anthropic-models';
 import { AuthGuard } from './auth/auth.guard';
 import { ClaudeService } from './claude/claude.service';
 import {
+  AI_SERVICE_TOKEN,
   ANTHROPIC_CLIENT_TOKEN,
   ANTHROPIC_MODEL_TOKEN,
-  CLAUDE_SERVICE_TOKEN,
   DOCUMENT_SERVICE_TOKEN,
+  GEMINI_CLIENT_TOKEN,
+  GEMINI_MODEL_TOKEN,
   MAX_FILE_SIZE_BYTES_TOKEN,
   MSWORD_MIME_TYPE,
   NEW_WORD_MIME_TYPE,
@@ -24,6 +27,8 @@ import {
 } from './consts';
 import { validate } from './config/env.validation';
 import { DocumentService } from './document/document.service';
+import { GeminiModel } from './gemini-models';
+import { GeminiService } from './gemini/gemini.service';
 import { HealthController } from './health/health.controller';
 import { getMaxFileSizeBytes } from './helpers';
 import { PlanGuard } from './plan/plan.guard';
@@ -33,6 +38,45 @@ import { CustomThrottlerGuard } from './throttler/custom-throttler.guard';
 import { ResumeController } from './resume/resume.controller';
 import { ResumeService } from './resume/resume.service';
 import type { TextResolver } from './types';
+
+const DEVELOPMENT_ENV = 'development';
+const isDev = process.env.NODE_ENV === DEVELOPMENT_ENV;
+
+const geminiProviders: Provider[] = [
+  {
+    provide: GEMINI_CLIENT_TOKEN,
+    useFactory: (config: ConfigService) =>
+      new GoogleGenerativeAI(config.get<string>('GEMINI_API_KEY') as string),
+    inject: [ConfigService],
+  },
+  {
+    provide: GEMINI_MODEL_TOKEN,
+    useValue: GeminiModel.FLASH,
+  },
+  GeminiService,
+  {
+    provide: AI_SERVICE_TOKEN,
+    useExisting: GeminiService,
+  },
+];
+
+const claudeProviders: Provider[] = [
+  {
+    provide: ANTHROPIC_CLIENT_TOKEN,
+    useFactory: (config: ConfigService) =>
+      new Anthropic({ apiKey: config.get<string>('ANTHROPIC_API_KEY') }),
+    inject: [ConfigService],
+  },
+  {
+    provide: ANTHROPIC_MODEL_TOKEN,
+    useValue: AnthropicModel.HAIKU,
+  },
+  ClaudeService,
+  {
+    provide: AI_SERVICE_TOKEN,
+    useExisting: ClaudeService,
+  },
+];
 
 @Module({
   imports: [
@@ -62,16 +106,6 @@ import type { TextResolver } from './types';
           config.get<string>('SUPABASE_SERVICE_ROLE_KEY') as string,
         ),
       inject: [ConfigService],
-    },
-    {
-      provide: ANTHROPIC_CLIENT_TOKEN,
-      useFactory: (config: ConfigService) =>
-        new Anthropic({ apiKey: config.get<string>('ANTHROPIC_API_KEY') }),
-      inject: [ConfigService],
-    },
-    {
-      provide: ANTHROPIC_MODEL_TOKEN,
-      useValue: AnthropicModel.HAIKU,
     },
     {
       provide: MAX_FILE_SIZE_BYTES_TOKEN,
@@ -107,14 +141,10 @@ import type { TextResolver } from './types';
     },
     DocumentService,
     {
-      provide: CLAUDE_SERVICE_TOKEN,
-      useExisting: ClaudeService,
-    },
-    ClaudeService,
-    {
       provide: DOCUMENT_SERVICE_TOKEN,
       useExisting: DocumentService,
     },
+    ...(isDev ? geminiProviders : claudeProviders),
     PlanService,
     {
       provide: APP_INTERCEPTOR,

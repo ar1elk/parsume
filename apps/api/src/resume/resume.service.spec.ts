@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { CLAUDE_SERVICE_TOKEN, DOCUMENT_SERVICE_TOKEN } from 'src/consts';
+import { AI_SERVICE_TOKEN, DOCUMENT_SERVICE_TOKEN } from 'src/consts';
 import { ResumeService } from './resume.service';
 
-const mockClaudeService = { completeJSON: jest.fn() };
+const mockAIService = { completeJSON: jest.fn() };
 const mockDocumentService = { extractText: jest.fn() };
 
 describe('ResumeService', () => {
@@ -18,29 +18,29 @@ describe('ResumeService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ResumeService,
-        { provide: CLAUDE_SERVICE_TOKEN, useValue: mockClaudeService },
+        { provide: AI_SERVICE_TOKEN, useValue: mockAIService },
         { provide: DOCUMENT_SERVICE_TOKEN, useValue: mockDocumentService },
       ],
     }).compile();
 
     service = module.get<ResumeService>(ResumeService);
-    mockClaudeService.completeJSON.mockReset();
+    mockAIService.completeJSON.mockReset();
     mockDocumentService.extractText.mockReset();
   });
 
   describe('parse', () => {
-    it('should extract text and call Claude with parse prompt', async () => {
+    it('should extract text and call AI service with parse prompt', async () => {
       mockDocumentService.extractText.mockResolvedValue(
         'John Doe, Software Engineer',
       );
-      mockClaudeService.completeJSON.mockResolvedValue({
+      mockAIService.completeJSON.mockResolvedValue({
         personal_info: { full_name: 'John Doe' },
       });
 
       const result = await service.parse(mockFile);
 
       expect(mockDocumentService.extractText).toHaveBeenCalledWith(mockFile);
-      expect(mockClaudeService.completeJSON).toHaveBeenCalledWith(
+      expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('John Doe, Software Engineer'),
       );
@@ -49,16 +49,16 @@ describe('ResumeService', () => {
   });
 
   describe('match', () => {
-    it('should extract text and call Claude with match prompt and job description', async () => {
+    it('should extract text and call AI service with match prompt and job description', async () => {
       mockDocumentService.extractText.mockResolvedValue('Resume text');
-      mockClaudeService.completeJSON.mockResolvedValue({ overall_score: 85 });
+      mockAIService.completeJSON.mockResolvedValue({ overall_score: 85 });
 
       const result = await service.match(
         mockFile,
         'Senior React Developer position',
       );
 
-      expect(mockClaudeService.completeJSON).toHaveBeenCalledWith(
+      expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('Senior React Developer position'),
       );
@@ -67,13 +67,13 @@ describe('ResumeService', () => {
   });
 
   describe('gaps', () => {
-    it('should extract text and call Claude with gaps prompt', async () => {
+    it('should extract text and call AI service with gaps prompt', async () => {
       mockDocumentService.extractText.mockResolvedValue('Resume text');
-      mockClaudeService.completeJSON.mockResolvedValue({ total_gap_score: 45 });
+      mockAIService.completeJSON.mockResolvedValue({ total_gap_score: 45 });
 
       const result = await service.gaps(mockFile, 'Job description text here');
 
-      expect(mockClaudeService.completeJSON).toHaveBeenCalledWith(
+      expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('Job description text here'),
       );
@@ -82,9 +82,9 @@ describe('ResumeService', () => {
   });
 
   describe('score', () => {
-    it('should extract text and call Claude with score prompt', async () => {
+    it('should extract text and call AI service with score prompt', async () => {
       mockDocumentService.extractText.mockResolvedValue('Resume text');
-      mockClaudeService.completeJSON.mockResolvedValue({
+      mockAIService.completeJSON.mockResolvedValue({
         overall_score: 72,
         grade: 'B',
       });

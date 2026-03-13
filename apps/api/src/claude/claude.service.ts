@@ -4,6 +4,7 @@ import {
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
+import { AIService } from 'src/ai/ai.service';
 import { AnthropicModel } from 'src/anthropic-models';
 import {
   ANTHROPIC_CLIENT_TOKEN,
@@ -16,11 +17,13 @@ import {
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 
 @Injectable()
-export class ClaudeService {
+export class ClaudeService extends AIService {
   constructor(
     @Inject(ANTHROPIC_CLIENT_TOKEN) private readonly client: Anthropic,
     @Inject(ANTHROPIC_MODEL_TOKEN) private readonly model: AnthropicModel,
-  ) {}
+  ) {
+    super();
+  }
 
   private async complete(
     systemPrompt: string,
