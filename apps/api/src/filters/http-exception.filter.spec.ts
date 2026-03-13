@@ -1,4 +1,8 @@
-import { BadRequestException, HttpStatus } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpStatus,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { GlobalExceptionFilter } from './http-exception.filter';
 
 describe('GlobalExceptionFilter', () => {
@@ -23,7 +27,7 @@ describe('GlobalExceptionFilter', () => {
     mockHost = createMockHost();
   });
 
-  it('should handle HttpException and return proper response', () => {
+  it('should handle 4xx HttpException and return its message', () => {
     const exception = new BadRequestException('Invalid input');
 
     filter.catch(exception, mockHost as never);
@@ -37,7 +41,21 @@ describe('GlobalExceptionFilter', () => {
     );
   });
 
-  it('should handle unknown errors as 500', () => {
+  it('should suppress 5xx HttpException messages and return generic error', () => {
+    const exception = new InternalServerErrorException('Sensitive DB info');
+
+    filter.catch(exception, mockHost as never);
+
+    expect(mockStatus).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
+    expect(mockJson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: 'Internal server error',
+      }),
+    );
+  });
+
+  it('should handle unknown errors as 500 with generic message', () => {
     const exception = new Error('Something broke');
 
     filter.catch(exception, mockHost as never);
@@ -46,7 +64,7 @@ describe('GlobalExceptionFilter', () => {
     expect(mockJson).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-        message: 'Something broke',
+        message: 'Internal server error',
       }),
     );
   });

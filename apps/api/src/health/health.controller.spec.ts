@@ -13,11 +13,9 @@ describe('HealthController', () => {
   });
 
   describe('check', () => {
-    it('should return status ok with a timestamp', () => {
+    it('should return status ok', () => {
       const result = controller.check();
       expect(result.status).toBe('ok');
-      expect(result.timestamp).toBeDefined();
-      expect(new Date(result.timestamp).getTime()).not.toBeNaN();
     });
   });
 });

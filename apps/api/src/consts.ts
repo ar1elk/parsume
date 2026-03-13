@@ -39,13 +39,22 @@ export const TEXT_RESOLVER_TOKEN = 'TEXT_RESOLVER';
 
 export const DOCUMENT_SERVICE_TOKEN = 'DOCUMENT_SERVICE';
 export const CLAUDE_SERVICE_TOKEN = 'CLAUDE_SERVICE';
+export const SUPABASE_CLIENT_TOKEN = 'SUPABASE_CLIENT';
+
+export const BEARER_PREFIX = 'Bearer ';
+export const BEARER_PREFIX_LENGTH = 7;
+
+export const SUPABASE_NOT_FOUND_CODE = 'PGRST116';
+
+export const THROTTLE_TTL_MS = 60_000;
+export const THROTTLE_LIMIT = 15;
 
 export const MAX_ANTHROPIC_TOKENS = 4096;
 export const USER_ROLE = 'user';
 
 export const TEXT_CONTENT_TYPE = 'text';
 export const JSON_SYSTEM_PROMPT =
-  'CRITICAL: Respond with ONLY valid JSON. No markdown, no backticks, no explanation. Pure JSON only.`';
+  'CRITICAL: Respond with ONLY valid JSON. No markdown, no backticks, no explanation. Pure JSON only.';
 
 export const RESUME_ROUTE_PREFIX = 'resume';
 export const RESUME_API_SUMMARY = 'Parse resume into structured JSON';
@@ -89,6 +98,8 @@ export const RESUME_API_SCORE_DESCRIPTION = `Upload a resume to get a comprehens
 - Prioritized improvement suggestions (high/medium/low)
 - Detected keywords
 - Estimated ATS pass rate`;
+
+export const MAX_RESUME_TEXT_LENGTH = 30_000;
 
 export const MIN_JOB_DESCRIPTION_LENGTH = 50;
 export const MAX_JOB_DESCRIPTION_LENGTH = 10000;

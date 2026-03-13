@@ -29,19 +29,26 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
-      const exceptionResponse = exception.getResponse();
-      if (typeof exceptionResponse === 'string') {
-        message = exceptionResponse;
-      } else if (
-        typeof exceptionResponse === 'object' &&
-        exceptionResponse !== null
-      ) {
-        const res = exceptionResponse as Record<string, unknown>;
-        message = (res.message as string) ?? message;
-        error = (res.error as string) ?? error;
+
+      if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
+        this.logger.error(
+          `HttpException ${status}: ${exception.message}`,
+          exception.stack,
+        );
+      } else {
+        const exceptionResponse = exception.getResponse();
+        if (typeof exceptionResponse === 'string') {
+          message = exceptionResponse;
+        } else if (
+          typeof exceptionResponse === 'object' &&
+          exceptionResponse !== null
+        ) {
+          const res = exceptionResponse as Record<string, unknown>;
+          message = (res.message as string) ?? message;
+          error = (res.error as string) ?? error;
+        }
       }
     } else if (exception instanceof Error) {
-      message = exception.message;
       this.logger.error(
         `Unhandled exception: ${exception.message}`,
         exception.stack,

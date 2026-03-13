@@ -4,12 +4,14 @@ import { PDFParse } from 'pdf-parse';
 import {
   ACCEPTED_FILE_FORMATS,
   MAX_FILE_SIZE_BYTES_TOKEN,
+  MAX_RESUME_TEXT_LENGTH,
   TEXT_RESOLVER_TOKEN,
 } from 'src/consts';
 import {
   FAILED_TO_PARSE_DOCX,
   FAILED_TO_PARSE_PDF,
   FILE_TOO_LARGE,
+  RESUME_TEXT_TOO_LONG,
   UNSUPPORTED_FILE_TYPE,
 } from 'src/exceptions';
 import type { TextResolver } from 'src/types';
@@ -35,7 +37,15 @@ export class DocumentService {
         `${UNSUPPORTED_FILE_TYPE}: ${file.mimetype}. Accepted: ${ACCEPTED_FILE_FORMATS.join()}`,
       );
     }
-    return await extractor(file.buffer);
+    const text = await extractor(file.buffer);
+
+    if (text.length > MAX_RESUME_TEXT_LENGTH) {
+      throw new BadRequestException(
+        `${RESUME_TEXT_TOO_LONG}. Maximum: ${MAX_RESUME_TEXT_LENGTH} characters`,
+      );
+    }
+
+    return text;
   }
 
   async extractTextFromPDF(buffer: Buffer): Promise<string> {

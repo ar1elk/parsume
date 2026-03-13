@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
+import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import {
   ALLOWED_HEADERS,
@@ -13,10 +14,10 @@ import {
 import { GlobalExceptionFilter } from './filters/http-exception.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
+  app.useLogger(app.get(Logger));
   app.use(helmet());
-
   app.useGlobalFilters(new GlobalExceptionFilter());
 
   app.useGlobalPipes(
@@ -27,9 +28,9 @@ async function bootstrap() {
     }),
   );
 
-  const corsOrigins = process.env.CORS_ORIGINS || '*';
+  const corsOrigins = process.env.CORS_ORIGINS;
   app.enableCors({
-    origin: corsOrigins === '*' ? '*' : corsOrigins.split(','),
+    origin: corsOrigins ? corsOrigins.split(',') : false,
     methods: CORS_ENABLED_METHODS,
     allowedHeaders: ALLOWED_HEADERS,
   });
@@ -54,7 +55,8 @@ async function bootstrap() {
   const port = process.env.PORT || DEFAULT_LISTENING_PORT;
   await app.listen(port);
 
-  console.log(`Resume Parser API running on port ${port}`);
-  console.log(`Swagger docs available at http://localhost:${port}/docs`);
+  const logger = app.get(Logger);
+  logger.log(`Resume Parser API running on port ${port}`);
+  logger.log(`Swagger docs available at http://localhost:${port}/docs`);
 }
 void bootstrap();
