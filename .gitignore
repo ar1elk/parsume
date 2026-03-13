@@ -1,1 +1,43 @@
+# Dependencies
 node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.sublime-workspace
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Claude Code
+.claude/agent-memory/
+.claude/agents/
+.claude/mcp.json
+.claude/settings.local.json
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# Build output
+dist/
+build/
+.tmp/
+.temp/

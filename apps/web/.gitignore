@@ -3,9 +3,23 @@ __v0_runtime_loader.js
 __v0_devtools.tsx
 __v0_jsx-dev-runtime.ts
 
-# Common ignores
+# Dependencies
 node_modules/
+
+# Next.js
 .next/
-.env*.local
+out/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OS
 .DS_Store
+
+# TypeScript
 next-env.d.ts
+
+# Vercel
+.vercel
