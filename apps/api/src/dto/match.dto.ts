@@ -1,6 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, MinLength } from 'class-validator';
-import { MIN_JOB_DESCRIPTION_LENGTH } from 'src/consts';
+import { IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  MAX_JOB_DESCRIPTION_LENGTH,
+  MIN_JOB_DESCRIPTION_LENGTH,
+} from 'src/consts';
 
 type Verdict =
   'strong_match | good_match | partial_match | weak_match | no_match';
@@ -80,6 +83,9 @@ export class MatchResumeRequestDto {
   @IsString()
   @MinLength(MIN_JOB_DESCRIPTION_LENGTH, {
     message: `Job description must be at least ${MIN_JOB_DESCRIPTION_LENGTH} characters`,
+  })
+  @MaxLength(MAX_JOB_DESCRIPTION_LENGTH, {
+    message: `Job description must be at most ${MAX_JOB_DESCRIPTION_LENGTH} characters`,
   })
   job_description: string;
 }

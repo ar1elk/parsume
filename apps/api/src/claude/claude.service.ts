@@ -57,9 +57,10 @@ export class ClaudeService {
         .replace(/```\s*$/i, '')
         .trim();
       return JSON.parse(cleaned) as T;
-    } catch (error) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
       throw new InternalServerErrorException(
-        `${INVALID_JSON}, error: ${error.message}`,
+        `${INVALID_JSON}, error: ${message}`,
       );
     }
   }

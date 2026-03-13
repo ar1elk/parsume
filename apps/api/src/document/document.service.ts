@@ -3,7 +3,7 @@ import { extractRawText } from 'mammoth';
 import { PDFParse } from 'pdf-parse';
 import {
   ACCEPTED_FILE_FORMATS,
-  DEFAULT_MAX_FILE_SIZE_MB,
+  MAX_FILE_SIZE_BYTES_TOKEN,
   TEXT_RESOLVER_TOKEN,
 } from 'src/consts';
 import {
@@ -17,14 +17,15 @@ import type { TextResolver } from 'src/types';
 @Injectable()
 export class DocumentService {
   constructor(
-    @Inject(DEFAULT_MAX_FILE_SIZE_MB) private readonly maxFileSizeBytes: number,
+    @Inject(MAX_FILE_SIZE_BYTES_TOKEN)
+    private readonly maxFileSizeBytes: number,
     @Inject(TEXT_RESOLVER_TOKEN) private readonly textResolver: TextResolver,
   ) {}
 
   async extractText(file: Express.Multer.File): Promise<string> {
     if (file.size > this.maxFileSizeBytes) {
       throw new BadRequestException(
-        `${FILE_TOO_LARGE}. Maximum size is: ${process.env.MAX_FILE_SIZE_MB || DEFAULT_MAX_FILE_SIZE_MB}`,
+        `${FILE_TOO_LARGE}. Maximum size is: ${Math.round(this.maxFileSizeBytes / 1024 ** 2)}MB`,
       );
     }
 
@@ -37,27 +38,29 @@ export class DocumentService {
     return await extractor(file.buffer);
   }
 
-  private async extractTextFromPDF(buffer: Buffer): Promise<string> {
+  async extractTextFromPDF(buffer: Buffer): Promise<string> {
     const parser = new PDFParse({ data: buffer });
     try {
       const result = await parser.getText();
       return result.text.trim();
-    } catch (error) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
       throw new BadRequestException(
-        `${FAILED_TO_PARSE_PDF}, error: ${error.message}`,
+        `${FAILED_TO_PARSE_PDF}, error: ${message}`,
       );
     } finally {
       await parser.destroy();
     }
   }
 
-  private async extractTextFromDOCX(buffer: Buffer): Promise<string> {
+  async extractTextFromDOCX(buffer: Buffer): Promise<string> {
     try {
       const result = await extractRawText({ buffer });
       return result.value;
-    } catch (error) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
       throw new BadRequestException(
-        `${FAILED_TO_PARSE_DOCX}, error: ${error.message}`,
+        `${FAILED_TO_PARSE_DOCX}, error: ${message}`,
       );
     }
   }

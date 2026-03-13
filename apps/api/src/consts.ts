@@ -11,11 +11,7 @@ export const ACCEPTED_FILE_FORMATS = ['PDF', 'DOCX'];
 
 export const DEFAULT_LISTENING_PORT = 3000;
 export const CORS_ENABLED_METHODS = ['GET', 'POST'];
-export const ALLOWED_HEADERS = [
-  'Content-Type',
-  'Authorization',
-  'X-RapidAPI-Key',
-];
+export const ALLOWED_HEADERS = ['Content-Type', 'Authorization'];
 
 export const API_DESCRIPTION = `## AI-Powered Resume Intelligence API
 
@@ -31,9 +27,8 @@ Parse, score, and match resumes against job descriptions using Claude AI.
 Accepts **PDF** and **DOCX** files up to 10MB.
 
 ### Authentication
-Pass your API key in the \`X-RapidAPI-Key\` header (when using RapidAPI) 
-or \`Authorization: Bearer <key>\` for direct access.
-      `;
+Pass your API key in the \`Authorization: Bearer <key>\` for direct access.`;
+
 export const API_VERSION = '1.0.0';
 
 export const ANTHROPIC_CLIENT_TOKEN = 'ANTHROPIC_CLIENT';
@@ -51,8 +46,6 @@ export const USER_ROLE = 'user';
 export const TEXT_CONTENT_TYPE = 'text';
 export const JSON_SYSTEM_PROMPT =
   'CRITICAL: Respond with ONLY valid JSON. No markdown, no backticks, no explanation. Pure JSON only.`';
-
-export const RAPID_API_KEY_NAME = 'RapidAPI-Key';
 
 export const RESUME_ROUTE_PREFIX = 'resume';
 export const RESUME_API_SUMMARY = 'Parse resume into structured JSON';
@@ -98,6 +91,7 @@ export const RESUME_API_SCORE_DESCRIPTION = `Upload a resume to get a comprehens
 - Estimated ATS pass rate`;
 
 export const MIN_JOB_DESCRIPTION_LENGTH = 50;
+export const MAX_JOB_DESCRIPTION_LENGTH = 10000;
 
 export const API_PARSE_BODY = {
   schema: {

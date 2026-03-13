@@ -1,6 +1,7 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import {
   ALLOWED_HEADERS,
@@ -8,11 +9,15 @@ import {
   API_VERSION,
   CORS_ENABLED_METHODS,
   DEFAULT_LISTENING_PORT,
-  RAPID_API_KEY_NAME,
 } from './consts';
+import { GlobalExceptionFilter } from './filters/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  app.use(helmet());
+
+  app.useGlobalFilters(new GlobalExceptionFilter());
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -22,8 +27,9 @@ async function bootstrap() {
     }),
   );
 
+  const corsOrigins = process.env.CORS_ORIGINS || '*';
   app.enableCors({
-    origin: '*',
+    origin: corsOrigins === '*' ? '*' : corsOrigins.split(','),
     methods: CORS_ENABLED_METHODS,
     allowedHeaders: ALLOWED_HEADERS,
   });
@@ -33,10 +39,6 @@ async function bootstrap() {
     .setDescription(API_DESCRIPTION)
     .setVersion(API_VERSION)
     .addTag('Resume', 'Resume parsing and analysis endpoints')
-    .addApiKey(
-      { type: 'apiKey', name: 'X-RapidAPI-Key', in: 'header' },
-      RAPID_API_KEY_NAME,
-    )
     .addBearerAuth()
     .build();
 
@@ -52,7 +54,7 @@ async function bootstrap() {
   const port = process.env.PORT || DEFAULT_LISTENING_PORT;
   await app.listen(port);
 
-  console.log(`🚀 Resume Parser API running on port ${port}`);
-  console.log(`📚 Swagger docs available at http://localhost:${port}/docs`);
+  console.log(`Resume Parser API running on port ${port}`);
+  console.log(`Swagger docs available at http://localhost:${port}/docs`);
 }
-bootstrap();
+void bootstrap();

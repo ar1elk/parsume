@@ -13,7 +13,6 @@ import {
   ApiConsumes,
   ApiOperation,
   ApiResponse,
-  ApiSecurity,
   ApiTags,
 } from '@nestjs/swagger';
 import {
@@ -21,7 +20,6 @@ import {
   API_MATCH_BODY,
   API_PARSE_BODY,
   API_SCORE_BODY,
-  RAPID_API_KEY_NAME,
   RESUME_API_GAPS_DESCRIPTION,
   RESUME_API_GAPS_SUMMARY,
   RESUME_API_MATCH_DESCRIPTION,
@@ -42,7 +40,6 @@ import { ResumeService } from './resume.service';
 
 @ApiTags('Resume', 'Resume Parser')
 @Controller(RESUME_ROUTE_PREFIX)
-@ApiSecurity(RAPID_API_KEY_NAME)
 export class ResumeController {
   constructor(private readonly resumeService: ResumeService) {}
 
