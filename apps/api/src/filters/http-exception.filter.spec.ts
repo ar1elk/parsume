@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ForbiddenException,
   HttpException,
   HttpStatus,
   InternalServerErrorException,
@@ -59,7 +58,10 @@ describe('GlobalExceptionFilter', () => {
 
   it('should use plain string directly as message when getResponse() returns a string', () => {
     // HttpException accepts a plain string as its response argument
-    const exception = new HttpException('Plain string error message', HttpStatus.FORBIDDEN);
+    const exception = new HttpException(
+      'Plain string error message',
+      HttpStatus.FORBIDDEN,
+    );
 
     filter.catch(exception, mockHost as never);
 

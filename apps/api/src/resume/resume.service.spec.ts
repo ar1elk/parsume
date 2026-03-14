@@ -1,4 +1,7 @@
-import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AI_SERVICE_TOKEN, DOCUMENT_SERVICE_TOKEN } from 'src/consts';
 import {
@@ -81,7 +84,9 @@ describe('ResumeService', () => {
         new BadRequestException('File too large'),
       );
 
-      await expect(service.parse(mockFile)).rejects.toThrow(BadRequestException);
+      await expect(service.parse(mockFile)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should propagate InternalServerErrorException from AIService', async () => {
@@ -264,7 +269,9 @@ describe('ResumeService', () => {
         new BadRequestException('Resume text too long'),
       );
 
-      await expect(service.score(mockFile)).rejects.toThrow(BadRequestException);
+      await expect(service.score(mockFile)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should propagate InternalServerErrorException from AIService', async () => {

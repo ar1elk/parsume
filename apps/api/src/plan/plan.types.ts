@@ -76,5 +76,6 @@ export const PLAN_PRICING: Record<PlanTier, PlanPricing> = {
 import type { Database } from 'src/types/database.types';
 
 export type UserPlanRow = Database['public']['Tables']['user_plans']['Row'];
-export type UserPlanInsert = Database['public']['Tables']['user_plans']['Insert'];
+export type UserPlanInsert =
+  Database['public']['Tables']['user_plans']['Insert'];
 export type UsageLogRow = Database['public']['Tables']['usage_logs']['Row'];

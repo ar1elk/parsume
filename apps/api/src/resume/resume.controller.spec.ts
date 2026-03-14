@@ -1,4 +1,7 @@
-import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ResumeController } from './resume.controller';
 import { ResumeService } from './resume.service';
@@ -23,9 +26,7 @@ describe('ResumeController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ResumeController],
-      providers: [
-        { provide: ResumeService, useValue: mockResumeService },
-      ],
+      providers: [{ provide: ResumeService, useValue: mockResumeService }],
     }).compile();
 
     controller = module.get<ResumeController>(ResumeController);
@@ -109,7 +110,9 @@ describe('ResumeController', () => {
     it('should delegate to ResumeService.gaps passing file and job_description', async () => {
       const expected = { total_gap_score: 40, overall_readiness: '3_6_months' };
       mockResumeService.gaps.mockResolvedValue(expected);
-      const body = { job_description: 'DevOps Engineer with Kubernetes experience' };
+      const body = {
+        job_description: 'DevOps Engineer with Kubernetes experience',
+      };
 
       const result = await controller.gaps(mockFile, body);
 

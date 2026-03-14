@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument */
 import {
   type INestApplication,
   BadRequestException,
@@ -103,8 +104,7 @@ const CANNED_PARSE_RESPONSE: ParsedResumeResponseDto = {
   projects: [],
   languages: [{ language: 'English', proficiency: 'native' }],
   total_years_experience: 8,
-  seniority_level:
-    'senior' as ParsedResumeResponseDto['seniority_level'],
+  seniority_level: 'senior' as ParsedResumeResponseDto['seniority_level'],
 };
 
 const CANNED_MATCH_RESPONSE: MatchResponseDto = {
@@ -139,9 +139,12 @@ const CANNED_GAPS_RESPONSE: GapsResponseDto = {
   critical_gaps: [
     {
       skill: 'Kubernetes',
-      importance: 'required' as GapsResponseDto['critical_gaps'][0]['importance'],
-      candidate_level: 'none' as GapsResponseDto['critical_gaps'][0]['candidate_level'],
-      required_level: 'intermediate' as GapsResponseDto['critical_gaps'][0]['required_level'],
+      importance:
+        'required' as GapsResponseDto['critical_gaps'][0]['importance'],
+      candidate_level:
+        'none' as GapsResponseDto['critical_gaps'][0]['candidate_level'],
+      required_level:
+        'intermediate' as GapsResponseDto['critical_gaps'][0]['required_level'],
       how_to_bridge: 'Take a K8s course.',
       estimated_time_to_learn: '2 months',
       resources: ['kubernetes.io'],
@@ -210,7 +213,10 @@ const ROLLBACK_TICK_MS = 50;
 // ---------------------------------------------------------------------------
 
 function createMockSupabaseClient(overrides: {
-  getUserResult?: { data: { user: { id: string; email: string } | null }; error: Error | null };
+  getUserResult?: {
+    data: { user: { id: string; email: string } | null };
+    error: Error | null;
+  };
   rpcResult?: { data: string | null; error: Error | null };
   getUserPlanResult?: {
     data: Record<string, unknown> | null;
@@ -223,9 +229,9 @@ function createMockSupabaseClient(overrides: {
   };
   const defaultRpc = { data: USAGE_LOG_ID, error: null };
 
-  const getUserFn = jest.fn().mockResolvedValue(
-    overrides.getUserResult ?? defaultGetUser,
-  );
+  const getUserFn = jest
+    .fn()
+    .mockResolvedValue(overrides.getUserResult ?? defaultGetUser);
 
   const rpcFn = jest.fn().mockResolvedValue(overrides.rpcResult ?? defaultRpc);
 
@@ -756,7 +762,11 @@ describe('Resume endpoints (e2e)', () => {
   // =======================================================================
 
   describe('Plan gating edge cases', () => {
-    function setupPlanRejection(tier: PlanTier, requestsPerMonth: number, totalRequests: number | null) {
+    function setupPlanRejection(
+      tier: PlanTier,
+      requestsPerMonth: number,
+      totalRequests: number | null,
+    ) {
       mockSupabase.rpc.mockResolvedValueOnce({ data: null, error: null });
       mockSupabase.from.mockReturnValueOnce({
         select: jest.fn().mockReturnThis(),
@@ -894,7 +904,10 @@ describe('Resume endpoints (e2e)', () => {
       mockSupabase.rpc
         .mockResolvedValueOnce({ data: USAGE_LOG_ID, error: null })
         // rollback RPC returns an error (not rejection — matches supabase client behavior)
-        .mockResolvedValueOnce({ data: null, error: new Error('rollback failed') });
+        .mockResolvedValueOnce({
+          data: null,
+          error: new Error('rollback failed'),
+        });
 
       await postWithFile('/resume/parse').expect(500);
 
@@ -1043,7 +1056,9 @@ describe('Resume endpoints (e2e)', () => {
     // E2E-053: corrupted PDF (valid mime, invalid content)
     it('rejects corrupted PDF', async () => {
       mockDocumentService.extractText.mockRejectedValueOnce(
-        new BadRequestException('Failed to parse PDF, error: invalid structure'),
+        new BadRequestException(
+          'Failed to parse PDF, error: invalid structure',
+        ),
       );
 
       const res = await request(server)
@@ -1179,8 +1194,10 @@ describe('Resume endpoints (e2e)', () => {
       mockAIService.completeJSON.mockResolvedValueOnce(CANNED_MATCH_RESPONSE);
 
       // 50 spaces passes @MinLength(50) since it counts characters including whitespace
-      const res = await postWithFile('/resume/match')
-        .field('job_description', ' '.repeat(MIN_JOB_DESCRIPTION_LENGTH));
+      const res = await postWithFile('/resume/match').field(
+        'job_description',
+        ' '.repeat(MIN_JOB_DESCRIPTION_LENGTH),
+      );
 
       // Passes validation (length check counts whitespace)
       expect(res.status).toBe(200);
@@ -1451,7 +1468,10 @@ describe('Resume endpoints (e2e)', () => {
       expect(rejectedRes.body.message).toContain(REQUEST_LIMIT_REACHED);
 
       // "Upgrade" — rpc now returns a log ID again
-      mockSupabase.rpc.mockResolvedValueOnce({ data: 'new-log-id', error: null });
+      mockSupabase.rpc.mockResolvedValueOnce({
+        data: 'new-log-id',
+        error: null,
+      });
       mockAIService.completeJSON.mockResolvedValueOnce(CANNED_PARSE_RESPONSE);
 
       const successRes = await postWithFile('/resume/parse').expect(200);
@@ -1525,8 +1545,12 @@ describe('Resume endpoints (e2e)', () => {
       const { breakdown } = res.body as MatchResponseDto;
       expect(typeof breakdown.skills.score).toBe('number');
       expect(Array.isArray(breakdown.skills.matched_skills)).toBe(true);
-      expect(Array.isArray(breakdown.skills.missing_required_skills)).toBe(true);
-      expect(Array.isArray(breakdown.skills.missing_preferred_skills)).toBe(true);
+      expect(Array.isArray(breakdown.skills.missing_required_skills)).toBe(
+        true,
+      );
+      expect(Array.isArray(breakdown.skills.missing_preferred_skills)).toBe(
+        true,
+      );
       expect(typeof breakdown.experience.score).toBe('number');
       expect(typeof breakdown.education.score).toBe('number');
       expect(typeof breakdown.industry.score).toBe('number');
@@ -1643,7 +1667,9 @@ describe('CustomThrottlerGuard — getTracker behavior', () => {
     }
 
     expect(caughtError).toBeInstanceOf(HttpException);
-    expect((caughtError as HttpException).getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+    expect((caughtError as HttpException).getStatus()).toBe(
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
   });
 });
 
@@ -1677,7 +1703,10 @@ describe('DOCX uploads on all endpoints', () => {
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
         { provide: AI_SERVICE_TOKEN, useValue: mockAIService },
         { provide: DOCUMENT_SERVICE_TOKEN, useValue: mockDocumentService },
-        { provide: MAX_FILE_SIZE_BYTES_TOKEN, useValue: TEST_MAX_FILE_SIZE_BYTES },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
@@ -1689,7 +1718,11 @@ describe('DOCX uploads on all endpoints', () => {
     app = moduleRef.createNestApplication();
     app.useGlobalFilters(new GlobalExceptionFilter());
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
     server = app.getHttpServer() as Server;
@@ -1768,7 +1801,10 @@ describe('Plan gating on gaps and score endpoints', () => {
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
         { provide: AI_SERVICE_TOKEN, useValue: mockAIService },
         { provide: DOCUMENT_SERVICE_TOKEN, useValue: mockDocumentService },
-        { provide: MAX_FILE_SIZE_BYTES_TOKEN, useValue: TEST_MAX_FILE_SIZE_BYTES },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
@@ -1780,7 +1816,11 @@ describe('Plan gating on gaps and score endpoints', () => {
     app = moduleRef.createNestApplication();
     app.useGlobalFilters(new GlobalExceptionFilter());
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
     server = app.getHttpServer() as Server;
@@ -1790,7 +1830,10 @@ describe('Plan gating on gaps and score endpoints', () => {
     await app.close();
   });
 
-  function setupMonthlyLimitExhausted(tier: PlanTier, requestsPerMonth: number) {
+  function setupMonthlyLimitExhausted(
+    tier: PlanTier,
+    requestsPerMonth: number,
+  ) {
     mockSupabase.rpc.mockResolvedValueOnce({ data: null, error: null });
     mockSupabase.from.mockReturnValueOnce({
       select: jest.fn().mockReturnThis(),
@@ -1894,7 +1937,10 @@ describe('Default plan creation', () => {
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
         { provide: AI_SERVICE_TOKEN, useValue: mockAIService },
         { provide: DOCUMENT_SERVICE_TOKEN, useValue: mockDocumentService },
-        { provide: MAX_FILE_SIZE_BYTES_TOKEN, useValue: TEST_MAX_FILE_SIZE_BYTES },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
@@ -1906,7 +1952,11 @@ describe('Default plan creation', () => {
     app = moduleRef.createNestApplication();
     app.useGlobalFilters(new GlobalExceptionFilter());
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
     server = app.getHttpServer() as Server;
@@ -1923,7 +1973,9 @@ describe('Default plan creation', () => {
     mockSupabase.rpc.mockResolvedValueOnce({ data: null, error: null });
 
     // getUserPlan: first .from() call returns PGRST116 (not found)
-    const insertChain = { insert: jest.fn().mockResolvedValue({ error: null }) };
+    const insertChain = {
+      insert: jest.fn().mockResolvedValue({ error: null }),
+    };
     let fromCallCount = 0;
     mockSupabase.from.mockImplementation(() => {
       fromCallCount++;
@@ -1974,7 +2026,11 @@ describe('Default plan creation', () => {
           }),
         };
       }
-      return { insert: jest.fn().mockResolvedValue({ error: new Error('DB write failed') }) };
+      return {
+        insert: jest
+          .fn()
+          .mockResolvedValue({ error: new Error('DB write failed') }),
+      };
     });
 
     const res = await request(server)
@@ -2018,7 +2074,10 @@ describe('Usage rollback on match, gaps, and score endpoints', () => {
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
         { provide: AI_SERVICE_TOKEN, useValue: mockAIService },
         { provide: DOCUMENT_SERVICE_TOKEN, useValue: mockDocumentService },
-        { provide: MAX_FILE_SIZE_BYTES_TOKEN, useValue: TEST_MAX_FILE_SIZE_BYTES },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
@@ -2030,7 +2089,11 @@ describe('Usage rollback on match, gaps, and score endpoints', () => {
     app = moduleRef.createNestApplication();
     app.useGlobalFilters(new GlobalExceptionFilter());
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
     server = app.getHttpServer() as Server;
@@ -2041,14 +2104,18 @@ describe('Usage rollback on match, gaps, and score endpoints', () => {
   });
 
   function assertRollbackCalledWith(logId: string, userId: string) {
-    const rpcCalls = mockSupabase.rpc.mock.calls as Array<[string, Record<string, string>]>;
+    const rpcCalls = mockSupabase.rpc.mock.calls as Array<
+      [string, Record<string, string>]
+    >;
     const rollbackCall = rpcCalls.find((call) => call[0] === 'rollback_usage');
     expect(rollbackCall).toBeDefined();
     expect(rollbackCall![1]).toEqual({ p_log_id: logId, p_user_id: userId });
   }
 
   it('triggers rollback with p_user_id on /resume/match when AI throws', async () => {
-    mockAIService.completeJSON.mockRejectedValueOnce(new Error('AI unavailable'));
+    mockAIService.completeJSON.mockRejectedValueOnce(
+      new Error('AI unavailable'),
+    );
     mockSupabase.rpc
       .mockResolvedValueOnce({ data: USAGE_LOG_ID, error: null })
       .mockResolvedValueOnce({ data: null, error: null });
@@ -2069,7 +2136,9 @@ describe('Usage rollback on match, gaps, and score endpoints', () => {
   });
 
   it('triggers rollback with p_user_id on /resume/gaps when AI throws', async () => {
-    mockAIService.completeJSON.mockRejectedValueOnce(new Error('AI unavailable'));
+    mockAIService.completeJSON.mockRejectedValueOnce(
+      new Error('AI unavailable'),
+    );
     mockSupabase.rpc
       .mockResolvedValueOnce({ data: USAGE_LOG_ID, error: null })
       .mockResolvedValueOnce({ data: null, error: null });
@@ -2090,7 +2159,9 @@ describe('Usage rollback on match, gaps, and score endpoints', () => {
   });
 
   it('triggers rollback with p_user_id on /resume/score when AI throws', async () => {
-    mockAIService.completeJSON.mockRejectedValueOnce(new Error('AI unavailable'));
+    mockAIService.completeJSON.mockRejectedValueOnce(
+      new Error('AI unavailable'),
+    );
     mockSupabase.rpc
       .mockResolvedValueOnce({ data: USAGE_LOG_ID, error: null })
       .mockResolvedValueOnce({ data: null, error: null });
@@ -2123,7 +2194,9 @@ describe('Usage rollback on match, gaps, and score endpoints', () => {
 
     await new Promise((resolve) => setTimeout(resolve, ROLLBACK_TICK_MS));
 
-    const rpcCalls = mockSupabase.rpc.mock.calls as Array<[string, Record<string, string>]>;
+    const rpcCalls = mockSupabase.rpc.mock.calls as Array<
+      [string, Record<string, string>]
+    >;
     const rollbackCall = rpcCalls.find((call) => call[0] === 'rollback_usage');
     expect(rollbackCall).toBeUndefined();
   });
@@ -2160,7 +2233,10 @@ describe('Job description boundary tests on /resume/gaps', () => {
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
         { provide: AI_SERVICE_TOKEN, useValue: mockAIService },
         { provide: DOCUMENT_SERVICE_TOKEN, useValue: mockDocumentService },
-        { provide: MAX_FILE_SIZE_BYTES_TOKEN, useValue: TEST_MAX_FILE_SIZE_BYTES },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
@@ -2172,7 +2248,11 @@ describe('Job description boundary tests on /resume/gaps', () => {
     app = moduleRef.createNestApplication();
     app.useGlobalFilters(new GlobalExceptionFilter());
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
     server = app.getHttpServer() as Server;
@@ -2258,7 +2338,10 @@ describe('AI service errors on match, gaps, and score', () => {
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
         { provide: AI_SERVICE_TOKEN, useValue: mockAIService },
         { provide: DOCUMENT_SERVICE_TOKEN, useValue: mockDocumentService },
-        { provide: MAX_FILE_SIZE_BYTES_TOKEN, useValue: TEST_MAX_FILE_SIZE_BYTES },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
@@ -2270,7 +2353,11 @@ describe('AI service errors on match, gaps, and score', () => {
     app = moduleRef.createNestApplication();
     app.useGlobalFilters(new GlobalExceptionFilter());
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
     server = app.getHttpServer() as Server;
@@ -2367,7 +2454,10 @@ describe('Exception filter — 400 error message preservation', () => {
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
         { provide: AI_SERVICE_TOKEN, useValue: mockAIService },
         { provide: DOCUMENT_SERVICE_TOKEN, useValue: mockDocumentService },
-        { provide: MAX_FILE_SIZE_BYTES_TOKEN, useValue: TEST_MAX_FILE_SIZE_BYTES },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
@@ -2379,7 +2469,11 @@ describe('Exception filter — 400 error message preservation', () => {
     app = moduleRef.createNestApplication();
     app.useGlobalFilters(new GlobalExceptionFilter());
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
     server = app.getHttpServer() as Server;
@@ -2487,8 +2581,14 @@ describe('Health endpoint (e2e)', () => {
         PlanService,
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
         { provide: AI_SERVICE_TOKEN, useValue: createMockAIService() },
-        { provide: DOCUMENT_SERVICE_TOKEN, useValue: createMockDocumentService() },
-        { provide: MAX_FILE_SIZE_BYTES_TOKEN, useValue: TEST_MAX_FILE_SIZE_BYTES },
+        {
+          provide: DOCUMENT_SERVICE_TOKEN,
+          useValue: createMockDocumentService(),
+        },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },

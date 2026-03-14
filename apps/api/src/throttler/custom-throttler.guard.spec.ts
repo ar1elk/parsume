@@ -77,7 +77,7 @@ describe('CustomThrottlerGuard', () => {
 
       // Act & Assert
       try {
-        guard.callGetTracker(request);
+        void guard.callGetTracker(request);
         fail('Expected HttpException to be thrown');
       } catch (err) {
         expect(err).toBeInstanceOf(HttpException);

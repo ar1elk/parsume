@@ -6,7 +6,9 @@ import { GeminiService } from './gemini.service';
 
 const mockGenerateContent = jest.fn();
 const mockGetGenerativeModel = jest.fn();
-const mockClient = { getGenerativeModel: mockGetGenerativeModel } as unknown as GoogleGenerativeAI;
+const mockClient = {
+  getGenerativeModel: mockGetGenerativeModel,
+} as unknown as GoogleGenerativeAI;
 const TEST_MODEL = 'gemini-2.5-flash';
 
 describe('GeminiService', () => {
@@ -16,7 +18,9 @@ describe('GeminiService', () => {
     service = new GeminiService(mockClient, TEST_MODEL);
     mockGenerateContent.mockReset();
     mockGetGenerativeModel.mockReset();
-    mockGetGenerativeModel.mockReturnValue({ generateContent: mockGenerateContent });
+    mockGetGenerativeModel.mockReturnValue({
+      generateContent: mockGenerateContent,
+    });
   });
 
   describe('completeJSON', () => {
@@ -26,7 +30,10 @@ describe('GeminiService', () => {
         response: { text: () => JSON.stringify(expected) },
       });
 
-      const result = await service.completeJSON('system prompt', 'user message');
+      const result = await service.completeJSON(
+        'system prompt',
+        'user message',
+      );
 
       expect(result).toEqual(expected);
     });
@@ -86,7 +93,11 @@ describe('GeminiService', () => {
 
       await service.completeJSON('my system prompt', 'my user message');
 
-      const callArg = mockGetGenerativeModel.mock.calls[0][0] as {
+      const callArg = (
+        mockGetGenerativeModel.mock.calls[0] as [
+          { model: string; systemInstruction: string },
+        ]
+      )[0] as {
         model: string;
         systemInstruction: string;
       };

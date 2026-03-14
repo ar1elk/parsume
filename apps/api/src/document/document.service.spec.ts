@@ -98,7 +98,9 @@ describe('DocumentService', () => {
         buffer: Buffer.from(''),
       } as Express.Multer.File;
 
-      await expect(service.extractText(file)).rejects.toThrow('application/zip');
+      await expect(service.extractText(file)).rejects.toThrow(
+        'application/zip',
+      );
     });
 
     it('should include ACCEPTED_FILE_FORMATS in the UNSUPPORTED_FILE_TYPE error message', async () => {

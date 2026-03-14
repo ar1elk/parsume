@@ -53,9 +53,11 @@ describe('UsageRollbackInterceptor', () => {
         complete: () => {
           // Assert
           expect(mockPlanService.rollbackUsage).not.toHaveBeenCalled();
-          expect(
-            reflector.getAllAndOverride,
-          ).toHaveBeenCalledWith(IS_PUBLIC_KEY, expect.any(Array));
+          // eslint-disable-next-line @typescript-eslint/unbound-method
+          expect(reflector.getAllAndOverride).toHaveBeenCalledWith(
+            IS_PUBLIC_KEY,
+            expect.any(Array),
+          );
           done();
         },
       });
@@ -114,7 +116,7 @@ describe('UsageRollbackInterceptor', () => {
       interceptor.intercept(context, next).subscribe({
         error: () => {
           // Give the fire-and-forget .catch() a microtask turn to settle
-          Promise.resolve().then(() => {
+          void Promise.resolve().then(() => {
             expect(mockPlanService.rollbackUsage).toHaveBeenCalledTimes(1);
             expect(mockPlanService.rollbackUsage).toHaveBeenCalledWith(
               MOCK_LOG_ID,
@@ -160,7 +162,7 @@ describe('UsageRollbackInterceptor', () => {
       // Act
       interceptor.intercept(context, next).subscribe({
         error: () => {
-          Promise.resolve().then(() => {
+          void Promise.resolve().then(() => {
             expect(mockPlanService.rollbackUsage).not.toHaveBeenCalled();
             done();
           });

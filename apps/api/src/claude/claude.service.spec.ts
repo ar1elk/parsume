@@ -28,7 +28,10 @@ describe('ClaudeService', () => {
         content: [{ type: 'text', text: JSON.stringify(expected) }],
       });
 
-      const result = await service.completeJSON('system prompt', 'user message');
+      const result = await service.completeJSON(
+        'system prompt',
+        'user message',
+      );
 
       expect(result).toEqual(expected);
     });
@@ -88,7 +91,7 @@ describe('ClaudeService', () => {
 
       await service.completeJSON('my system prompt', 'my user message');
 
-      const callArg = mockCreate.mock.calls[0][0] as { system: string };
+      const callArg = (mockCreate.mock.calls[0] as [{ system: string }])[0];
       expect(callArg.system).toContain('my system prompt');
       expect(callArg.system).toContain(JSON_SYSTEM_PROMPT);
     });

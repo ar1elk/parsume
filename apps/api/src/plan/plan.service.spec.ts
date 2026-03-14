@@ -4,10 +4,7 @@ import {
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
-import {
-  PLAN_LOOKUP_FAILED,
-  REQUEST_LIMIT_REACHED,
-} from 'src/exceptions';
+import { PLAN_LOOKUP_FAILED, REQUEST_LIMIT_REACHED } from 'src/exceptions';
 import { PlanService } from './plan.service';
 
 const MOCK_LOG_ID = '550e8400-e29b-41d4-a716-446655440000';
@@ -117,7 +114,10 @@ describe('PlanService', () => {
       const insertChain: Record<string, jest.Mock> = {
         insert: jest.fn().mockReturnThis(),
         select: jest.fn().mockReturnThis(),
-        single: jest.fn().mockResolvedValue({ data: null, error: { message: 'insert failed' } }),
+        single: jest.fn().mockResolvedValue({
+          data: null,
+          error: { message: 'insert failed' },
+        }),
       };
 
       // Re-queue the two-step chain for each call so both assertion passes work

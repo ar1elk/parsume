@@ -201,7 +201,9 @@ export class ResumeController {
     description: 'AI processing error',
     type: ApiErrorDto,
   })
-  async score(@UploadedFile() file: Express.Multer.File): Promise<ScoreResponseDto> {
+  async score(
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<ScoreResponseDto> {
     return this.resumeService.score(file);
   }
 }
