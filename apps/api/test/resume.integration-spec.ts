@@ -1973,8 +1973,19 @@ describe('Default plan creation', () => {
     mockSupabase.rpc.mockResolvedValueOnce({ data: null, error: null });
 
     // getUserPlan: first .from() call returns PGRST116 (not found)
+    const createdPlan = {
+      id: 'new-plan-id',
+      user_id: 'test-user-id',
+      plan_tier: 'free',
+      requests_per_month: 0,
+      total_requests: 20,
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    };
     const insertChain = {
-      insert: jest.fn().mockResolvedValue({ error: null }),
+      insert: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      single: jest.fn().mockResolvedValue({ data: createdPlan, error: null }),
     };
     let fromCallCount = 0;
     mockSupabase.from.mockImplementation(() => {
