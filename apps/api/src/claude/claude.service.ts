@@ -1,13 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { InternalServerErrorException } from '@nestjs/common';
+import type { AIService } from 'src/ai/ai.service';
+import type { AnthropicModel } from 'src/anthropic-models';
 import {
-  Inject,
-  Injectable,
-  InternalServerErrorException,
-} from '@nestjs/common';
-import { AnthropicModel } from 'src/anthropic-models';
-import {
-  ANTHROPIC_CLIENT_TOKEN,
-  ANTHROPIC_MODEL_TOKEN,
   JSON_SYSTEM_PROMPT,
   MAX_ANTHROPIC_TOKENS,
   TEXT_CONTENT_TYPE,
@@ -15,11 +10,10 @@ import {
 } from 'src/consts';
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 
-@Injectable()
-export class ClaudeService {
+export class ClaudeService implements AIService {
   constructor(
-    @Inject(ANTHROPIC_CLIENT_TOKEN) private readonly client: Anthropic,
-    @Inject(ANTHROPIC_MODEL_TOKEN) private readonly model: AnthropicModel,
+    private readonly client: Anthropic,
+    private readonly model: AnthropicModel,
   ) {}
 
   private async complete(
@@ -57,9 +51,10 @@ export class ClaudeService {
         .replace(/```\s*$/i, '')
         .trim();
       return JSON.parse(cleaned) as T;
-    } catch (error) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
       throw new InternalServerErrorException(
-        `${INVALID_JSON}, error: ${error.message}`,
+        `${INVALID_JSON}, error: ${message}`,
       );
     }
   }
