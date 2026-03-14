@@ -40,7 +40,7 @@ import { fileUploadConfig } from 'src/file-upload-config';
 import { ResumeService } from './resume.service';
 
 @ApiBearerAuth()
-@ApiTags('Resume', 'Resume Parser')
+@ApiTags('Resume')
 @Controller(RESUME_ROUTE_PREFIX)
 export class ResumeController {
   constructor(private readonly resumeService: ResumeService) {}
@@ -163,7 +163,7 @@ export class ResumeController {
   async gaps(
     @UploadedFile() file: Express.Multer.File,
     @Body() body: GapsResumeRequestDto,
-  ) {
+  ): Promise<GapsResponseDto> {
     return this.resumeService.gaps(file, body.job_description);
   }
 
@@ -201,7 +201,7 @@ export class ResumeController {
     description: 'AI processing error',
     type: ApiErrorDto,
   })
-  async score(@UploadedFile() file: Express.Multer.File) {
+  async score(@UploadedFile() file: Express.Multer.File): Promise<ScoreResponseDto> {
     return this.resumeService.score(file);
   }
 }

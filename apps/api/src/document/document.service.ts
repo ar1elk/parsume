@@ -1,10 +1,15 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { extractRawText } from 'mammoth';
 import { PDFParse } from 'pdf-parse';
 import {
   ACCEPTED_FILE_FORMATS,
   MAX_FILE_SIZE_BYTES_TOKEN,
   MAX_RESUME_TEXT_LENGTH,
+  MB_TO_BYTES_CONVERSION,
   TEXT_RESOLVER_TOKEN,
 } from 'src/consts';
 import {
@@ -21,13 +26,14 @@ export class DocumentService {
   constructor(
     @Inject(MAX_FILE_SIZE_BYTES_TOKEN)
     private readonly maxFileSizeBytes: number,
-    @Inject(TEXT_RESOLVER_TOKEN) private readonly textResolver: TextResolver,
+    @Inject(TEXT_RESOLVER_TOKEN)
+    private readonly textResolver: TextResolver,
   ) {}
 
   async extractText(file: Express.Multer.File): Promise<string> {
     if (file.size > this.maxFileSizeBytes) {
       throw new BadRequestException(
-        `${FILE_TOO_LARGE}. Maximum size is: ${Math.round(this.maxFileSizeBytes / 1024 ** 2)}MB`,
+        `${FILE_TOO_LARGE}. Maximum size is: ${Math.round(this.maxFileSizeBytes / MB_TO_BYTES_CONVERSION)}MB`,
       );
     }
 

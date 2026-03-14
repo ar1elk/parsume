@@ -1,56 +1,59 @@
 import { InternalServerErrorException } from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
-import { GEMINI_CLIENT_TOKEN, GEMINI_MODEL_TOKEN } from 'src/consts';
-import { UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
+import type { GoogleGenerativeAI } from '@google/generative-ai';
+import { JSON_SYSTEM_PROMPT } from 'src/consts';
+import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 import { GeminiService } from './gemini.service';
 
 const mockGenerateContent = jest.fn();
-const mockGetGenerativeModel = jest.fn().mockReturnValue({
-  generateContent: mockGenerateContent,
-});
-const mockClient = { getGenerativeModel: mockGetGenerativeModel };
+const mockGetGenerativeModel = jest.fn();
+const mockClient = { getGenerativeModel: mockGetGenerativeModel } as unknown as GoogleGenerativeAI;
+const TEST_MODEL = 'gemini-2.5-flash';
 
 describe('GeminiService', () => {
   let service: GeminiService;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        GeminiService,
-        { provide: GEMINI_CLIENT_TOKEN, useValue: mockClient },
-        { provide: GEMINI_MODEL_TOKEN, useValue: 'gemini-2.5-flash' },
-      ],
-    }).compile();
-
-    service = module.get<GeminiService>(GeminiService);
+  beforeEach(() => {
+    service = new GeminiService(mockClient, TEST_MODEL);
     mockGenerateContent.mockReset();
+    mockGetGenerativeModel.mockReset();
+    mockGetGenerativeModel.mockReturnValue({ generateContent: mockGenerateContent });
   });
 
   describe('completeJSON', () => {
-    it('should parse valid JSON response', async () => {
+    it('should parse a valid JSON response from Gemini', async () => {
       const expected = { name: 'John', age: 30 };
       mockGenerateContent.mockResolvedValue({
         response: { text: () => JSON.stringify(expected) },
       });
 
-      const result = await service.completeJSON(
-        'system prompt',
-        'user message',
-      );
+      const result = await service.completeJSON('system prompt', 'user message');
+
       expect(result).toEqual(expected);
     });
 
-    it('should strip markdown code fences from JSON', async () => {
+    it('should strip ```json code fences and parse the underlying JSON', async () => {
       const expected = { status: 'ok' };
       mockGenerateContent.mockResolvedValue({
         response: { text: () => '```json\n{"status":"ok"}\n```' },
       });
 
       const result = await service.completeJSON('system', 'user');
+
       expect(result).toEqual(expected);
     });
 
-    it('should throw InternalServerErrorException on empty response', async () => {
+    it('should strip plain ``` code fences and parse the underlying JSON', async () => {
+      const expected = { status: 'ok' };
+      mockGenerateContent.mockResolvedValue({
+        response: { text: () => '```\n{"status":"ok"}\n```' },
+      });
+
+      const result = await service.completeJSON('system', 'user');
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should throw InternalServerErrorException with UNEXPECTED_AI_RESPONSE when response text is empty', async () => {
       mockGenerateContent.mockResolvedValue({
         response: { text: () => '' },
       });
@@ -63,7 +66,7 @@ describe('GeminiService', () => {
       );
     });
 
-    it('should throw InternalServerErrorException on invalid JSON', async () => {
+    it('should throw InternalServerErrorException with INVALID_JSON prefix when response is not parseable JSON', async () => {
       mockGenerateContent.mockResolvedValue({
         response: { text: () => 'not valid json' },
       });
@@ -71,24 +74,54 @@ describe('GeminiService', () => {
       await expect(service.completeJSON('system', 'user')).rejects.toThrow(
         InternalServerErrorException,
       );
+      await expect(service.completeJSON('system', 'user')).rejects.toThrow(
+        INVALID_JSON,
+      );
     });
 
-    it('should pass system prompt to getGenerativeModel', async () => {
+    it('should pass the system prompt with JSON_SYSTEM_PROMPT appended to getGenerativeModel', async () => {
       mockGenerateContent.mockResolvedValue({
         response: { text: () => '{}' },
       });
 
       await service.completeJSON('my system prompt', 'my user message');
 
+      const callArg = mockGetGenerativeModel.mock.calls[0][0] as {
+        model: string;
+        systemInstruction: string;
+      };
+      expect(callArg.systemInstruction).toContain('my system prompt');
+      expect(callArg.systemInstruction).toContain(JSON_SYSTEM_PROMPT);
+    });
+
+    it('should pass the configured model name to getGenerativeModel', async () => {
+      mockGenerateContent.mockResolvedValue({
+        response: { text: () => '{}' },
+      });
+
+      await service.completeJSON('system', 'user');
+
       expect(mockGetGenerativeModel).toHaveBeenCalledWith(
-        expect.objectContaining({
-          model: 'gemini-2.5-flash',
-          systemInstruction: expect.stringContaining(
-            'my system prompt',
-          ) as string,
-        }) as unknown,
+        expect.objectContaining({ model: TEST_MODEL }),
       );
+    });
+
+    it('should pass the user message to generateContent', async () => {
+      mockGenerateContent.mockResolvedValue({
+        response: { text: () => '{}' },
+      });
+
+      await service.completeJSON('system', 'my user message');
+
       expect(mockGenerateContent).toHaveBeenCalledWith('my user message');
+    });
+
+    it('should propagate unexpected errors from the Gemini client', async () => {
+      mockGenerateContent.mockRejectedValue(new Error('API quota exceeded'));
+
+      await expect(service.completeJSON('system', 'user')).rejects.toThrow(
+        'API quota exceeded',
+      );
     });
   });
 });

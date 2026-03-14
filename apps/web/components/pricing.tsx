@@ -35,7 +35,7 @@ const plans = [
   },
   {
     name: "Pro",
-    price: "$49",
+    price: "$69",
     period: "/month",
     description: "For growing businesses",
     features: [

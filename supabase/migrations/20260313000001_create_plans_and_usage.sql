@@ -8,7 +8,7 @@
 -- Plan tier enum-like constraint values:
 --   'free'  — trial tier, 20 lifetime requests
 --   'basic' — $19/mo, 500 requests/month
---   'pro'   — $59/mo, 2000 requests/month
+--   'pro'   — $69/mo, 2000 requests/month
 -- -----------------------------------------------
 
 -- User plans table

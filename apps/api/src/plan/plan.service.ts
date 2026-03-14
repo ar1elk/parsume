@@ -5,6 +5,7 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN, SUPABASE_NOT_FOUND_CODE } from 'src/consts';
 import {
   PLAN_LOOKUP_FAILED,
@@ -12,17 +13,17 @@ import {
   USAGE_QUERY_FAILED,
   USAGE_ROLLBACK_FAILED,
 } from 'src/exceptions';
-import type { UserPlan } from './plan.types';
+import type { UserPlanRow } from './plan.types';
 import { PLAN_LIMITS, PlanTier } from './plan.types';
 
 @Injectable()
 export class PlanService {
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient,
+    private readonly supabase: SupabaseClient<Database>,
   ) {}
 
-  async getUserPlan(userId: string): Promise<UserPlan> {
+  async getUserPlan(userId: string): Promise<UserPlanRow> {
     const result = await this.supabase
       .from('user_plans')
       .select('*')
@@ -37,25 +38,28 @@ export class PlanService {
       throw new InternalServerErrorException(PLAN_LOOKUP_FAILED);
     }
 
-    return result.data as UserPlan;
+    return result.data;
   }
 
-  private async createDefaultPlan(userId: string): Promise<UserPlan> {
+  private async createDefaultPlan(userId: string): Promise<UserPlanRow> {
     const defaults = PLAN_LIMITS[PlanTier.FREE];
-    const newPlan: UserPlan = {
-      user_id: userId,
-      plan_tier: PlanTier.FREE,
-      requests_per_month: defaults.requestsPerMonth,
-      total_requests: defaults.totalRequests,
-    };
 
-    const { error } = await this.supabase.from('user_plans').insert(newPlan);
+    const { data, error } = await this.supabase
+      .from('user_plans')
+      .insert({
+        user_id: userId,
+        plan_tier: PlanTier.FREE as string,
+        requests_per_month: defaults.requestsPerMonth,
+        total_requests: defaults.totalRequests,
+      })
+      .select()
+      .single();
 
     if (error) {
       throw new InternalServerErrorException(PLAN_LOOKUP_FAILED);
     }
 
-    return newPlan;
+    return data;
   }
 
   async checkAndLogUsage(userId: string, endpoint: string): Promise<string> {
@@ -63,7 +67,7 @@ export class PlanService {
       p_user_id: userId,
       p_endpoint: endpoint,
     });
-    const logId = result.data as string | null;
+    const logId = result.data;
     const error = result.error;
 
     if (error) {
@@ -85,9 +89,10 @@ export class PlanService {
     return logId;
   }
 
-  async rollbackUsage(logId: string): Promise<void> {
+  async rollbackUsage(logId: string, userId: string): Promise<void> {
     const { error } = await this.supabase.rpc('rollback_usage', {
       p_log_id: logId,
+      p_user_id: userId,
     });
 
     if (error) {

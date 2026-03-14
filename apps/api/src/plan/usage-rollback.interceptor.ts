@@ -35,7 +35,7 @@ export class UsageRollbackInterceptor implements NestInterceptor {
           const logId = request.usageLogId;
           if (!logId) return;
 
-          this.planService.rollbackUsage(logId).catch((err) => {
+          this.planService.rollbackUsage(logId, request.user.id).catch((err) => {
             this.logger.error(
               `Failed to rollback usage log ${logId} for user ${request.user.id}: ${err}`,
             );

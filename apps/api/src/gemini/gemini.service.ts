@@ -1,25 +1,14 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import {
-  Inject,
-  Injectable,
-  InternalServerErrorException,
-} from '@nestjs/common';
-import { AIService } from 'src/ai/ai.service';
-import {
-  GEMINI_CLIENT_TOKEN,
-  GEMINI_MODEL_TOKEN,
-  JSON_SYSTEM_PROMPT,
-} from 'src/consts';
+import { InternalServerErrorException } from '@nestjs/common';
+import type { AIService } from 'src/ai/ai.service';
+import { JSON_SYSTEM_PROMPT } from 'src/consts';
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 
-@Injectable()
-export class GeminiService extends AIService {
+export class GeminiService implements AIService {
   constructor(
-    @Inject(GEMINI_CLIENT_TOKEN) private readonly client: GoogleGenerativeAI,
-    @Inject(GEMINI_MODEL_TOKEN) private readonly modelName: string,
-  ) {
-    super();
-  }
+    private readonly client: GoogleGenerativeAI,
+    private readonly modelName: string,
+  ) {}
 
   private async complete(
     systemPrompt: string,

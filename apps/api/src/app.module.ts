@@ -1,21 +1,19 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Anthropic from '@anthropic-ai/sdk';
-import { Module, type Provider } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from './types/database.types';
 import { LoggerModule } from 'nestjs-pino';
+import type { AIService } from './ai/ai.service';
 import { AnthropicModel } from './anthropic-models';
 import { AuthGuard } from './auth/auth.guard';
 import { ClaudeService } from './claude/claude.service';
 import {
   AI_SERVICE_TOKEN,
-  ANTHROPIC_CLIENT_TOKEN,
-  ANTHROPIC_MODEL_TOKEN,
   DOCUMENT_SERVICE_TOKEN,
-  GEMINI_CLIENT_TOKEN,
-  GEMINI_MODEL_TOKEN,
   MAX_FILE_SIZE_BYTES_TOKEN,
   MSWORD_MIME_TYPE,
   NEW_WORD_MIME_TYPE,
@@ -40,43 +38,6 @@ import { ResumeService } from './resume/resume.service';
 import type { TextResolver } from './types';
 
 const DEVELOPMENT_ENV = 'development';
-const isDev = process.env.NODE_ENV === DEVELOPMENT_ENV;
-
-const geminiProviders: Provider[] = [
-  {
-    provide: GEMINI_CLIENT_TOKEN,
-    useFactory: (config: ConfigService) =>
-      new GoogleGenerativeAI(config.get<string>('GEMINI_API_KEY') as string),
-    inject: [ConfigService],
-  },
-  {
-    provide: GEMINI_MODEL_TOKEN,
-    useValue: GeminiModel.FLASH,
-  },
-  GeminiService,
-  {
-    provide: AI_SERVICE_TOKEN,
-    useExisting: GeminiService,
-  },
-];
-
-const claudeProviders: Provider[] = [
-  {
-    provide: ANTHROPIC_CLIENT_TOKEN,
-    useFactory: (config: ConfigService) =>
-      new Anthropic({ apiKey: config.get<string>('ANTHROPIC_API_KEY') }),
-    inject: [ConfigService],
-  },
-  {
-    provide: ANTHROPIC_MODEL_TOKEN,
-    useValue: AnthropicModel.HAIKU,
-  },
-  ClaudeService,
-  {
-    provide: AI_SERVICE_TOKEN,
-    useExisting: ClaudeService,
-  },
-];
 
 @Module({
   imports: [
@@ -101,7 +62,7 @@ const claudeProviders: Provider[] = [
     {
       provide: SUPABASE_CLIENT_TOKEN,
       useFactory: (config: ConfigService) =>
-        createClient(
+        createClient<Database>(
           config.get<string>('SUPABASE_URL') as string,
           config.get<string>('SUPABASE_SERVICE_ROLE_KEY') as string,
         ),
@@ -144,7 +105,23 @@ const claudeProviders: Provider[] = [
       provide: DOCUMENT_SERVICE_TOKEN,
       useExisting: DocumentService,
     },
-    ...(isDev ? geminiProviders : claudeProviders),
+    {
+      provide: AI_SERVICE_TOKEN,
+      useFactory: (config: ConfigService): AIService => {
+        const isDev = config.get<string>('NODE_ENV') === DEVELOPMENT_ENV;
+        if (isDev) {
+          const client = new GoogleGenerativeAI(
+            config.get<string>('GEMINI_API_KEY') as string,
+          );
+          return new GeminiService(client, GeminiModel.FLASH);
+        }
+        const client = new Anthropic({
+          apiKey: config.get<string>('ANTHROPIC_API_KEY'),
+        });
+        return new ClaudeService(client, AnthropicModel.HAIKU);
+      },
+      inject: [ConfigService],
+    },
     PlanService,
     {
       provide: APP_INTERCEPTOR,

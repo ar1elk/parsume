@@ -1,14 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { InternalServerErrorException } from '@nestjs/common';
+import type { AIService } from 'src/ai/ai.service';
+import type { AnthropicModel } from 'src/anthropic-models';
 import {
-  Inject,
-  Injectable,
-  InternalServerErrorException,
-} from '@nestjs/common';
-import { AIService } from 'src/ai/ai.service';
-import { AnthropicModel } from 'src/anthropic-models';
-import {
-  ANTHROPIC_CLIENT_TOKEN,
-  ANTHROPIC_MODEL_TOKEN,
   JSON_SYSTEM_PROMPT,
   MAX_ANTHROPIC_TOKENS,
   TEXT_CONTENT_TYPE,
@@ -16,14 +10,11 @@ import {
 } from 'src/consts';
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 
-@Injectable()
-export class ClaudeService extends AIService {
+export class ClaudeService implements AIService {
   constructor(
-    @Inject(ANTHROPIC_CLIENT_TOKEN) private readonly client: Anthropic,
-    @Inject(ANTHROPIC_MODEL_TOKEN) private readonly model: AnthropicModel,
-  ) {
-    super();
-  }
+    private readonly client: Anthropic,
+    private readonly model: AnthropicModel,
+  ) {}
 
   private async complete(
     systemPrompt: string,

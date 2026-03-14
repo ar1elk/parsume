@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { AIService } from 'src/ai/ai.service';
+import type { AIService } from 'src/ai/ai.service';
 import { AI_SERVICE_TOKEN, DOCUMENT_SERVICE_TOKEN } from 'src/consts';
 import { DocumentService } from 'src/document/document.service';
 import { GapsResponseDto } from 'src/dto/gaps.dto';

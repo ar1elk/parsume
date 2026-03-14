@@ -65,23 +65,16 @@ export const PLAN_PRICING: Record<PlanTier, PlanPricing> = {
     avgCaseMarginPercent: 68.4, // (19 - 6) / 19 × 100
   },
   [PlanTier.PRO]: {
-    pricePerMonth: 59,
+    pricePerMonth: 69,
     maxAiCostPerMonth: 62, // 2000 × $0.031/req
     avgAiCostPerMonth: 24, // 2000 × $0.012/req
-    worstCaseMarginPercent: -5.1, // (59 - 62) / 59 × 100 — theoretically negative but statistically impossible
-    avgCaseMarginPercent: 59.3, // (59 - 24) / 59 × 100
+    worstCaseMarginPercent: 10.1, // (69 - 62) / 69 × 100
+    avgCaseMarginPercent: 65.2, // (69 - 24) / 69 × 100
   },
 };
 
-export interface UserPlan {
-  user_id: string;
-  plan_tier: PlanTier;
-  requests_per_month: number;
-  total_requests: number | null;
-}
+import type { Database } from 'src/types/database.types';
 
-export interface UsageLog {
-  user_id: string;
-  endpoint: string;
-  created_at: string;
-}
+export type UserPlanRow = Database['public']['Tables']['user_plans']['Row'];
+export type UserPlanInsert = Database['public']['Tables']['user_plans']['Insert'];
+export type UsageLogRow = Database['public']['Tables']['usage_logs']['Row'];

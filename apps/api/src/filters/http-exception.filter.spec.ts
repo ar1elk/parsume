@@ -1,5 +1,7 @@
 import {
   BadRequestException,
+  ForbiddenException,
+  HttpException,
   HttpStatus,
   InternalServerErrorException,
 } from '@nestjs/common';
@@ -51,6 +53,21 @@ describe('GlobalExceptionFilter', () => {
       expect.objectContaining({
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         message: 'Internal server error',
+      }),
+    );
+  });
+
+  it('should use plain string directly as message when getResponse() returns a string', () => {
+    // HttpException accepts a plain string as its response argument
+    const exception = new HttpException('Plain string error message', HttpStatus.FORBIDDEN);
+
+    filter.catch(exception, mockHost as never);
+
+    expect(mockStatus).toHaveBeenCalledWith(HttpStatus.FORBIDDEN);
+    expect(mockJson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statusCode: HttpStatus.FORBIDDEN,
+        message: 'Plain string error message',
       }),
     );
   });
