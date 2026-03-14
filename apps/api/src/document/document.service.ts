@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  forwardRef,
   Inject,
   Injectable,
 } from '@nestjs/common';
@@ -26,7 +27,7 @@ export class DocumentService {
   constructor(
     @Inject(MAX_FILE_SIZE_BYTES_TOKEN)
     private readonly maxFileSizeBytes: number,
-    @Inject(TEXT_RESOLVER_TOKEN)
+    @Inject(forwardRef(() => TEXT_RESOLVER_TOKEN))
     private readonly textResolver: TextResolver,
   ) {}
 
