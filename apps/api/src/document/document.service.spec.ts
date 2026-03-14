@@ -173,14 +173,7 @@ describe('DocumentService', () => {
   });
 
   describe('extractTextFromPDF', () => {
-    it('should return trimmed text from a valid PDF buffer', async () => {
-      const pdfText = '  John Doe Resume  ';
-      // Mock PDFParse at the module level via jest.mock in integration — here we
-      // test the real method with a minimal valid PDF buffer stubbed via the
-      // extractor path, so we exercise the error branch directly.
-      // For the happy path we verify the DOCX/PDF helpers reject bad input.
-
-      // Calling with a real buffer that pdf-parse cannot read should throw.
+    it('should throw BadRequestException with FAILED_TO_PARSE_PDF for invalid PDF buffers', async () => {
       const badBuffer = Buffer.from('not a pdf');
       await expect(service.extractTextFromPDF(badBuffer)).rejects.toThrow(
         BadRequestException,
@@ -188,7 +181,6 @@ describe('DocumentService', () => {
       await expect(service.extractTextFromPDF(badBuffer)).rejects.toThrow(
         FAILED_TO_PARSE_PDF,
       );
-      void pdfText; // acknowledged — happy path needs a real PDF binary
     });
 
     it('should include the underlying parse error message in FAILED_TO_PARSE_PDF exception', async () => {
