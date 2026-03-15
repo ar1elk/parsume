@@ -59,7 +59,12 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  STRIPE_PRICE_BASIC?: string;
+  STRIPE_PRICE_STARTER_PACK?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  STRIPE_PRICE_STARTER?: string;
 
   @IsOptional()
   @IsString()
@@ -69,7 +74,7 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  STRIPE_PRICE_ENTERPRISE?: string;
+  STRIPE_PRICE_BUSINESS?: string;
 
   @IsOptional()
   @IsString()

@@ -4,11 +4,11 @@
 -- ==========================================================================
 
 -- Note: In local Supabase, inserting into auth.users triggers the
--- handle_new_user() function which auto-creates a 'free' plan.
+-- handle_new_user() function which auto-creates an 'unpaid' plan.
 -- We then upgrade specific users to paid tiers for testing.
 
 -- Create test users (Supabase Auth format)
--- The trigger will auto-create free plans for each user.
+-- The trigger will auto-create unpaid plans for each user.
 insert into auth.users (
   id,
   instance_id,
@@ -25,26 +25,26 @@ insert into auth.users (
   (
     'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     '00000000-0000-0000-0000-000000000000',
-    'free@test.local',
+    'unpaid@test.local',
     crypt('password123', gen_salt('bf')),
     now(),
     now(),
     now(),
     '{"provider":"email","providers":["email"]}',
-    '{"name":"Free User"}',
+    '{"name":"Unpaid User"}',
     'authenticated',
     'authenticated'
   ),
   (
     'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     '00000000-0000-0000-0000-000000000000',
-    'basic@test.local',
+    'starter@test.local',
     crypt('password123', gen_salt('bf')),
     now(),
     now(),
     now(),
     '{"provider":"email","providers":["email"]}',
-    '{"name":"Basic User"}',
+    '{"name":"Starter User"}',
     'authenticated',
     'authenticated'
   ),
@@ -62,28 +62,20 @@ insert into auth.users (
     'authenticated'
   );
 
--- Upgrade basic and pro users (free plans were auto-created by trigger)
+-- Upgrade starter and pro users (unpaid plans were auto-created by trigger)
 update public.user_plans
-  set plan_tier = 'basic',
+  set plan_tier = 'starter',
       requests_per_month = 500,
       total_requests = null
   where user_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
 update public.user_plans
   set plan_tier = 'pro',
-      requests_per_month = 2000,
+      requests_per_month = 2500,
       total_requests = null
   where user_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 
--- Add some usage logs for the free user (5 of 20 used)
-insert into public.usage_logs (user_id, endpoint, created_at) values
-  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/parse', now() - interval '4 days'),
-  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/score', now() - interval '3 days'),
-  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/match', now() - interval '2 days'),
-  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/gaps',  now() - interval '1 day'),
-  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/parse', now() - interval '12 hours');
-
--- Add some usage logs for the basic user (3 this month)
+-- Add some usage logs for the starter user (3 this month)
 insert into public.usage_logs (user_id, endpoint, created_at) values
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '/resume/parse', now() - interval '2 days'),
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '/resume/match', now() - interval '1 day'),

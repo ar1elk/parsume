@@ -1,0 +1,50 @@
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { RATE_LIMITS_PER_MINUTE, PlanTier } from './plan.types';
+
+const WINDOW_MS = 60_000;
+const CLEANUP_INTERVAL_MS = 300_000; // 5 minutes
+
+interface RateLimitEntry {
+  timestamps: number[];
+}
+
+@Injectable()
+export class RateLimitService {
+  private readonly store = new Map<string, RateLimitEntry>();
+
+  constructor() {
+    // Periodic cleanup of stale entries
+    setInterval(() => this.cleanup(), CLEANUP_INTERVAL_MS);
+  }
+
+  checkRateLimit(userId: string, planTier: string): void {
+    const limit = RATE_LIMITS_PER_MINUTE[planTier as PlanTier] ?? 0;
+    if (limit === 0) return; // unpaid users are blocked elsewhere
+
+    const now = Date.now();
+    const entry = this.store.get(userId) ?? { timestamps: [] };
+
+    // Remove timestamps outside the window
+    entry.timestamps = entry.timestamps.filter((t) => now - t < WINDOW_MS);
+
+    if (entry.timestamps.length >= limit) {
+      throw new HttpException(
+        `Rate limit exceeded. Maximum ${limit} requests per minute for your plan.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    entry.timestamps.push(now);
+    this.store.set(userId, entry);
+  }
+
+  private cleanup(): void {
+    const now = Date.now();
+    for (const [key, entry] of this.store.entries()) {
+      entry.timestamps = entry.timestamps.filter((t) => now - t < WINDOW_MS);
+      if (entry.timestamps.length === 0) {
+        this.store.delete(key);
+      }
+    }
+  }
+}

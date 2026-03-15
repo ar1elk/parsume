@@ -16,6 +16,11 @@ import {
 import type { UserPlanRow } from './plan.types';
 import { PLAN_LIMITS, PlanTier } from './plan.types';
 
+const PURCHASE_REQUIRED =
+  'Purchase a plan to access the API. Get started with the $5 Starter Pack.';
+const STARTER_PACK_EXHAUSTED =
+  'You have used all 50 starter pack requests. Upgrade to a subscription to continue.';
+
 @Injectable()
 export class PlanService {
   constructor(
@@ -42,13 +47,13 @@ export class PlanService {
   }
 
   private async createDefaultPlan(userId: string): Promise<UserPlanRow> {
-    const defaults = PLAN_LIMITS[PlanTier.FREE];
+    const defaults = PLAN_LIMITS[PlanTier.UNPAID];
 
     const { data, error } = await this.supabase
       .from('user_plans')
       .insert({
         user_id: userId,
-        plan_tier: PlanTier.FREE as string,
+        plan_tier: PlanTier.UNPAID as string,
         requests_per_month: defaults.requestsPerMonth,
         total_requests: defaults.totalRequests,
       })
@@ -76,11 +81,16 @@ export class PlanService {
 
     if (logId === null) {
       const plan = await this.getUserPlan(userId);
-      if (plan.total_requests !== null) {
-        throw new ForbiddenException(
-          `${REQUEST_LIMIT_REACHED}. You have used all ${plan.total_requests} trial requests. Please upgrade your plan.`,
-        );
+
+      if (plan.plan_tier === (PlanTier.UNPAID as string)) {
+        throw new ForbiddenException(PURCHASE_REQUIRED);
       }
+
+      if (plan.plan_tier === (PlanTier.STARTER_PACK as string)) {
+        throw new ForbiddenException(STARTER_PACK_EXHAUSTED);
+      }
+
+      // Subscription tiers should never reach here (RPC allows overage)
       throw new ForbiddenException(
         `${REQUEST_LIMIT_REACHED}. Limit: ${plan.requests_per_month} requests/month (${plan.plan_tier} plan)`,
       );

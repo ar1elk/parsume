@@ -18,7 +18,6 @@ export default function Hero({ user }: HeroProps) {
 
       <div className="container relative mx-auto px-4">
         <div className="flex flex-col items-center text-center">
-
           <h1 className="max-w-4xl text-balance text-4xl font-bold tracking-tight md:text-6xl lg:text-7xl">
             Parse resumes with
             <span className="text-primary"> AI precision</span>
@@ -34,7 +33,7 @@ export default function Hero({ user }: HeroProps) {
               <Link
                 href={user ? PROTECTED_ROUTES.DASHBOARD : AUTH_ROUTES.SIGNUP}
               >
-                {user ? 'Go to Dashboard' : 'Start Free Trial'}
+                {user ? 'Go to Dashboard' : 'Get Started'}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </Button>

@@ -9,6 +9,10 @@ import {
   FAILED_TO_REVOKE_KEY,
 } from '@/app/messages';
 
+interface ApiError extends Error {
+  statusCode: number;
+}
+
 async function getToken(): Promise<string> {
   const supabase = await createClient();
   const {
@@ -43,7 +47,9 @@ async function apiFetch<T>(
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.message ?? `Request failed`);
+    const error = new Error(body.message ?? 'Request failed');
+    (error as ApiError).statusCode = res.status;
+    throw error;
   }
 
   return res.json() as Promise<T>;
@@ -75,6 +81,8 @@ export interface UsageResponse {
   isLifetime: boolean;
   periodStart: string | null;
   periodEnd: string | null;
+  overageCount: number;
+  overageCostPerRequest: number | null;
 }
 
 interface CheckoutResponse {
@@ -97,7 +105,11 @@ export async function generateApiKey(
       body: JSON.stringify({ name }),
     });
     return { result: data };
-  } catch {
+  } catch (err) {
+    const apiError = err as ApiError;
+    if (apiError.statusCode === 409) {
+      return { error: apiError.message };
+    }
     return { error: FAILED_TO_GENERATE_KEY };
   }
 }

@@ -4,18 +4,25 @@ export const STRIPE_CLIENT_TOKEN = 'STRIPE_CLIENT';
 
 /**
  * Map plan tiers to Stripe Price IDs.
- * Replace these with actual IDs from the Stripe Dashboard.
- * Free tier has no Stripe price.
+ * Replace these with actual IDs from the Stripe Dashboard (or Paddle, etc.).
+ * Unpaid tier has no price.
  */
 export const STRIPE_PRICE_IDS: Record<PlanTier, string | null> = {
-  [PlanTier.FREE]: null,
-  [PlanTier.BASIC]: process.env.STRIPE_PRICE_BASIC ?? 'price_basic_placeholder',
+  [PlanTier.UNPAID]: null,
+  [PlanTier.STARTER_PACK]:
+    process.env.STRIPE_PRICE_STARTER_PACK ?? 'price_starter_pack_placeholder',
+  [PlanTier.STARTER]:
+    process.env.STRIPE_PRICE_STARTER ?? 'price_starter_placeholder',
   [PlanTier.PRO]: process.env.STRIPE_PRICE_PRO ?? 'price_pro_placeholder',
-  [PlanTier.ENTERPRISE]:
-    process.env.STRIPE_PRICE_ENTERPRISE ?? 'price_enterprise_placeholder',
+  [PlanTier.BUSINESS]:
+    process.env.STRIPE_PRICE_BUSINESS ?? 'price_business_placeholder',
 };
 
+/** Checkout mode for subscriptions. */
 export const SUBSCRIPTION_MODE = 'subscription' as const;
+
+/** Checkout mode for one-time purchases (starter pack). */
+export const PAYMENT_MODE = 'payment' as const;
 
 export const STRIPE_WEBHOOK_EVENTS = {
   CHECKOUT_COMPLETED: 'checkout.session.completed',

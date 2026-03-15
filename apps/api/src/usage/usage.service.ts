@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import { PlanService } from 'src/plan/plan.service';
-import { PlanTier } from 'src/plan/plan.types';
+import { OVERAGE_COST_PER_REQUEST, PlanTier } from 'src/plan/plan.types';
 import { USAGE_QUERY_FAILED } from './usage.constants';
 import type { UsageResponse } from './usage.types';
 
@@ -21,12 +21,14 @@ export class UsageService {
 
   async getUsage(userId: string): Promise<UsageResponse> {
     const plan = await this.planService.getUserPlan(userId);
-    const isLifetime = plan.plan_tier === (PlanTier.FREE as string);
+    const tier = plan.plan_tier as PlanTier;
+    const isLifetime =
+      tier === PlanTier.UNPAID || tier === PlanTier.STARTER_PACK;
 
     let requestsUsed: number;
 
     if (isLifetime) {
-      // Count all-time usage for free tier
+      // Count all-time usage for unpaid/starter_pack
       const { count, error } = await this.supabase
         .from('usage_logs')
         .select('id', { count: 'exact', head: true })
@@ -37,7 +39,7 @@ export class UsageService {
       }
       requestsUsed = count ?? 0;
     } else {
-      // Count current month usage for paid tiers
+      // Count current month usage for subscription tiers
       const now = new Date();
       const monthStart = new Date(
         now.getFullYear(),
@@ -61,6 +63,9 @@ export class UsageService {
       ? (plan.total_requests ?? 0)
       : plan.requests_per_month;
 
+    const overageCount = Math.max(requestsUsed - requestsLimit, 0);
+    const overageCostPerRequest = OVERAGE_COST_PER_REQUEST[tier] ?? null;
+
     const now = new Date();
     const periodStart = isLifetime
       ? null
@@ -78,6 +83,8 @@ export class UsageService {
       isLifetime,
       periodStart,
       periodEnd,
+      overageCount,
+      overageCostPerRequest,
     };
   }
 }

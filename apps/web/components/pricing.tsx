@@ -20,22 +20,22 @@ import {
   CHECKOUT_REDIRECT_MESSAGE,
   FAILED_TO_START_CHECKOUT,
 } from '@/app/messages';
-import { AUTH_ROUTES, PROTECTED_ROUTES, SUPPORT_EMAIL } from '@/lib/constants';
+import { AUTH_ROUTES, SUPPORT_EMAIL } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { PLANS, PLAN_TIERS } from '@/lib/plans';
 
 const PLAN_DESCRIPTIONS: Record<string, string> = {
-  [PLAN_TIERS.FREE]: 'Perfect for testing and evaluation',
-  [PLAN_TIERS.BASIC]: 'For small teams and startups',
+  [PLAN_TIERS.STARTER_PACK]: 'Try the API risk-free',
+  [PLAN_TIERS.STARTER]: 'For small teams and startups',
   [PLAN_TIERS.PRO]: 'For growing businesses',
-  [PLAN_TIERS.ENTERPRISE]: 'For high-volume applications',
+  [PLAN_TIERS.BUSINESS]: 'For high-volume applications',
 };
 
 const PLAN_CTAS: Record<string, string> = {
-  [PLAN_TIERS.FREE]: 'Start Free Trial',
-  [PLAN_TIERS.BASIC]: 'Get Started',
-  [PLAN_TIERS.PRO]: 'Get Started',
-  [PLAN_TIERS.ENTERPRISE]: 'Get Started',
+  [PLAN_TIERS.STARTER_PACK]: 'Buy Starter Pack',
+  [PLAN_TIERS.STARTER]: 'Subscribe',
+  [PLAN_TIERS.PRO]: 'Subscribe',
+  [PLAN_TIERS.BUSINESS]: 'Subscribe',
 };
 
 interface PricingProps {
@@ -68,7 +68,7 @@ export default function Pricing({ user }: PricingProps) {
             Simple, transparent pricing
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Start free, scale as you grow
+            Start for $5, scale as you grow
           </p>
         </div>
 
@@ -119,17 +119,7 @@ export default function Pricing({ user }: PricingProps) {
               </CardContent>
 
               <CardFooter>
-                {plan.tier === PLAN_TIERS.FREE ? (
-                  <Button className="w-full" variant="outline" asChild>
-                    <Link
-                      href={
-                        user ? PROTECTED_ROUTES.DASHBOARD : AUTH_ROUTES.SIGNUP
-                      }
-                    >
-                      {user ? 'Go to Dashboard' : PLAN_CTAS[plan.tier]}
-                    </Link>
-                  </Button>
-                ) : user ? (
+                {user ? (
                   <Button
                     className="w-full"
                     variant={plan.popular ? 'default' : 'outline'}

@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto';
 import {
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -20,6 +21,7 @@ import {
   API_KEY_NOT_FOUND,
   API_KEY_GENERATION_FAILED,
   API_KEY_LIST_FAILED,
+  API_KEY_NAME_ALREADY_EXISTS,
 } from './api-keys.constants';
 import type {
   GenerateKeyResponse,
@@ -55,6 +57,22 @@ export class ApiKeysService {
 
     if ((count ?? 0) >= MAX_API_KEYS_PER_USER) {
       throw new ForbiddenException(API_KEY_LIMIT_REACHED);
+    }
+
+    // Check for duplicate name among active keys
+    const { count: nameCount, error: nameError } = await this.supabase
+      .from('api_keys')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('name', name)
+      .is('revoked_at', null);
+
+    if (nameError) {
+      throw new InternalServerErrorException(API_KEY_GENERATION_FAILED);
+    }
+
+    if ((nameCount ?? 0) > 0) {
+      throw new ConflictException(API_KEY_NAME_ALREADY_EXISTS);
     }
 
     const randomPart = randomBytes(API_KEY_RANDOM_BYTES).toString(HEX_ENCODING);

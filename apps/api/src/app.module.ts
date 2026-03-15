@@ -32,6 +32,7 @@ import { HealthController } from './health/health.controller';
 import { getMaxFileSizeBytes } from './helpers';
 import { PlanGuard } from './plan/plan.guard';
 import { PlanService } from './plan/plan.service';
+import { RateLimitService } from './plan/rate-limit.service';
 import { UsageRollbackInterceptor } from './plan/usage-rollback.interceptor';
 import { CustomThrottlerGuard } from './throttler/custom-throttler.guard';
 import { ApiKeysController } from './api-keys/api-keys.controller';
@@ -155,6 +156,7 @@ const DEVELOPMENT_ENV = 'development';
     UsageService,
     BillingService,
     PlanService,
+    RateLimitService,
     {
       provide: APP_INTERCEPTOR,
       useClass: UsageRollbackInterceptor,

@@ -98,28 +98,30 @@ export default function BillingContent({
         </p>
       </div>
 
-      {currentPlan !== PLAN_TIERS.FREE && (
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="text-lg">Manage Subscription</CardTitle>
-            <CardDescription>
-              Update payment method, view invoices, or cancel your subscription.
-            </CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Button onClick={handlePortal} disabled={portalLoading}>
-              {portalLoading ? (
-                <Spinner />
-              ) : (
-                <>
-                  <ExternalLink aria-hidden="true" className="mr-1 h-4 w-4" />
-                  Open Billing Portal
-                </>
-              )}
-            </Button>
-          </CardFooter>
-        </Card>
-      )}
+      {currentPlan !== PLAN_TIERS.UNPAID &&
+        currentPlan !== PLAN_TIERS.STARTER_PACK && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="text-lg">Manage Subscription</CardTitle>
+              <CardDescription>
+                Update payment method, view invoices, or cancel your
+                subscription.
+              </CardDescription>
+            </CardHeader>
+            <CardFooter>
+              <Button onClick={handlePortal} disabled={portalLoading}>
+                {portalLoading ? (
+                  <Spinner />
+                ) : (
+                  <>
+                    <ExternalLink aria-hidden="true" className="mr-1 h-4 w-4" />
+                    Open Billing Portal
+                  </>
+                )}
+              </Button>
+            </CardFooter>
+          </Card>
+        )}
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {PLANS.map((plan) => {

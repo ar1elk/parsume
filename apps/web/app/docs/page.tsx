@@ -122,9 +122,9 @@ export default function DocsPage() {
           <section>
             <h2 className="mb-4 text-xl font-semibold">2. Get your API key</h2>
             <p className="mb-4 text-muted-foreground">
-              Sign up for a free account and generate an API key from your
-              dashboard. The free tier includes 20 lifetime requests — no credit
-              card required.
+              Sign up and purchase the $5 Starter Pack to generate your API key
+              from the dashboard. Get 50 requests to try all 4 endpoints, or
+              subscribe to a monthly plan for higher limits.
             </p>
             <Button asChild>
               <Link href={AUTH_ROUTES.SIGNUP}>Get your API key</Link>

@@ -13,6 +13,7 @@ import {
   STRIPE_CLIENT_TOKEN,
   STRIPE_PRICE_IDS,
   SUBSCRIPTION_MODE,
+  PAYMENT_MODE,
   STRIPE_WEBHOOK_EVENTS,
   SUBSCRIPTION_STATUS,
   CHECKOUT_SESSION_FAILED,
@@ -56,11 +57,12 @@ export class BillingService {
 
     const customerId = await this.getOrCreateStripeCustomer(userId, email);
     const webUrl = process.env.WEB_URL ?? 'http://localhost:3001';
+    const isOneTime = planTier === (PlanTier.STARTER_PACK as string);
 
     try {
       const session = await this.requireStripe().checkout.sessions.create({
         customer: customerId,
-        mode: SUBSCRIPTION_MODE,
+        mode: isOneTime ? PAYMENT_MODE : SUBSCRIPTION_MODE,
         line_items: [{ price: priceId, quantity: 1 }],
         success_url: `${webUrl}/dashboard/billing?checkout=success`,
         cancel_url: `${webUrl}/dashboard/billing?checkout=cancelled`,
@@ -159,6 +161,22 @@ export class BillingService {
     const limits = PLAN_LIMITS[planTier];
     if (!limits) return;
 
+    // One-time purchase (starter pack): no subscription to retrieve
+    if (planTier === PlanTier.STARTER_PACK) {
+      await this.supabase
+        .from('user_plans')
+        .update({
+          plan_tier: planTier,
+          requests_per_month: limits.requestsPerMonth,
+          total_requests: limits.totalRequests,
+          stripe_customer_id: session.customer as string,
+          subscription_status: SUBSCRIPTION_STATUS.NONE,
+        })
+        .eq('user_id', userId);
+      return;
+    }
+
+    // Subscription purchase
     const subscription = await this.requireStripe().subscriptions.retrieve(
       session.subscription as string,
     );
@@ -194,7 +212,6 @@ export class BillingService {
         ? subscription.customer
         : subscription.customer.id;
 
-    // Determine plan tier from the price ID
     const priceId = subscription.items.data[0]?.price?.id;
     const planTier = this.getPlanTierFromPriceId(priceId);
     if (!planTier) return;
@@ -229,14 +246,14 @@ export class BillingService {
         ? subscription.customer
         : subscription.customer.id;
 
-    const freeDefaults = PLAN_LIMITS[PlanTier.FREE];
+    const unpaidDefaults = PLAN_LIMITS[PlanTier.UNPAID];
 
     await this.supabase
       .from('user_plans')
       .update({
-        plan_tier: PlanTier.FREE,
-        requests_per_month: freeDefaults.requestsPerMonth,
-        total_requests: freeDefaults.totalRequests,
+        plan_tier: PlanTier.UNPAID,
+        requests_per_month: unpaidDefaults.requestsPerMonth,
+        total_requests: unpaidDefaults.totalRequests,
         stripe_subscription_id: null,
         subscription_status: SUBSCRIPTION_STATUS.CANCELLED,
         current_period_start: null,

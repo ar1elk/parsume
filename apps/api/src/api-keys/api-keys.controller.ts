@@ -1,19 +1,37 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { User } from 'src/auth/user.decorator';
 import type { SupabaseUser } from 'src/auth/auth.types';
 import { SkipPlanCheck } from 'src/auth/skip-plan-check.decorator';
+import { PlanService } from 'src/plan/plan.service';
+import { PlanTier } from 'src/plan/plan.types';
 import { ApiKeysService } from './api-keys.service';
 import { CreateApiKeyDto } from './dto/create-api-key.dto';
+import { PURCHASE_REQUIRED_FOR_API_KEY } from './api-keys.constants';
 
 @ApiExcludeController()
 @SkipPlanCheck()
 @Controller('api-keys')
 export class ApiKeysController {
-  constructor(private readonly apiKeysService: ApiKeysService) {}
+  constructor(
+    private readonly apiKeysService: ApiKeysService,
+    private readonly planService: PlanService,
+  ) {}
 
   @Post()
   async create(@User() user: SupabaseUser, @Body() dto: CreateApiKeyDto) {
+    const plan = await this.planService.getUserPlan(user.id);
+    if (plan.plan_tier === (PlanTier.UNPAID as string)) {
+      throw new ForbiddenException(PURCHASE_REQUIRED_FOR_API_KEY);
+    }
     return this.apiKeysService.generateKey(user.id, dto.name);
   }
 

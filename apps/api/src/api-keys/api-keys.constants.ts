@@ -7,6 +7,10 @@ export const HEX_ENCODING = 'hex';
 
 export const API_KEY_LIMIT_REACHED =
   'Maximum number of API keys reached. Revoke an existing key before creating a new one.';
+export const API_KEY_NAME_ALREADY_EXISTS =
+  'You already have an API key with that name. Please choose a different name.';
+export const PURCHASE_REQUIRED_FOR_API_KEY =
+  'Purchase a starter pack to get your API key.';
 export const API_KEY_NOT_FOUND = 'API key not found';
 export const API_KEY_GENERATION_FAILED = 'Failed to generate API key';
 export const API_KEY_LIST_FAILED = 'Failed to list API keys';
