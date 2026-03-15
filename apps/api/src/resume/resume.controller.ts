@@ -30,6 +30,7 @@ import {
   RESUME_API_SCORE_DESCRIPTION,
   RESUME_API_SCORE_SUMMARY,
   RESUME_ROUTE_PREFIX,
+  MAX_RESUME_TEXT_LENGTH,
 } from 'src/consts';
 import { ApiErrorDto } from 'src/dto/api-error.dto';
 import { GapsResponseDto, GapsResumeRequestDto } from 'src/dto/gaps.dto';
@@ -61,7 +62,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file type or corrupted file',
+    description: `Invalid file type, corrupted file, or extracted text exceeds ${MAX_RESUME_TEXT_LENGTH.toLocaleString()} characters`,
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -183,7 +184,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file type or corrupted file',
+    description: `Invalid file type, corrupted file, or extracted text exceeds ${MAX_RESUME_TEXT_LENGTH.toLocaleString()} characters`,
     type: ApiErrorDto,
   })
   @ApiResponse({
