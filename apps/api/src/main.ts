@@ -14,7 +14,10 @@ import {
 import { GlobalExceptionFilter } from './filters/http-exception.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+    rawBody: true,
+  });
 
   app.useLogger(app.get(Logger));
   app.use(helmet());
@@ -36,7 +39,7 @@ async function bootstrap() {
   });
 
   const config = new DocumentBuilder()
-    .setTitle('Resume Parser API')
+    .setTitle('Cheetah-Res API')
     .setDescription(API_DESCRIPTION)
     .setVersion(API_VERSION)
     .addTag('Resume', 'Resume parsing and analysis endpoints')
@@ -45,7 +48,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document, {
-    customSiteTitle: 'Resume Parser API Docs',
+    customSiteTitle: 'Cheetah-Res API Docs',
     swaggerOptions: {
       persistAuthorization: true,
       displayRequestDuration: true,

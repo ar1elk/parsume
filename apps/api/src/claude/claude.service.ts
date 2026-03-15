@@ -8,6 +8,7 @@ import {
   TEXT_CONTENT_TYPE,
   USER_ROLE,
 } from 'src/consts';
+import { extractJSON } from 'src/ai/extract-json';
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 
 export class ClaudeService implements AIService {
@@ -45,12 +46,7 @@ export class ClaudeService implements AIService {
     const raw = await this.complete(jsonSystemPrompt, userMessage);
 
     try {
-      const cleaned = raw
-        .replace(/^```json\s*/i, '')
-        .replace(/^```\s*/i, '')
-        .replace(/```\s*$/i, '')
-        .trim();
-      return JSON.parse(cleaned) as T;
+      return JSON.parse(extractJSON(raw)) as T;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       throw new InternalServerErrorException(

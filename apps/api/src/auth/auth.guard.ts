@@ -18,6 +18,8 @@ import {
   MISSING_AUTH_HEADER,
   MISSING_BEARER_TOKEN,
 } from 'src/exceptions';
+import { API_KEY_PREFIX } from 'src/api-keys/api-keys.constants';
+import { ApiKeysService } from 'src/api-keys/api-keys.service';
 import type { AuthenticatedRequest } from './auth.types';
 import { IS_PUBLIC_KEY } from './public.decorator';
 
@@ -27,6 +29,7 @@ export class AuthGuard implements CanActivate {
     @Inject(SUPABASE_CLIENT_TOKEN)
     private readonly supabase: SupabaseClient<Database>,
     private readonly reflector: Reflector,
+    private readonly apiKeysService: ApiKeysService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -49,6 +52,17 @@ export class AuthGuard implements CanActivate {
 
     const token = authHeader.slice(BEARER_PREFIX_LENGTH);
 
+    // API key auth: token starts with the API key prefix
+    if (token.startsWith(API_KEY_PREFIX)) {
+      const apiKeyUser = await this.apiKeysService.validateKey(token);
+      if (!apiKeyUser) {
+        throw new UnauthorizedException(INVALID_OR_EXPIRED_TOKEN);
+      }
+      request.user = apiKeyUser;
+      return true;
+    }
+
+    // JWT auth: validate via Supabase
     const {
       data: { user },
       error,

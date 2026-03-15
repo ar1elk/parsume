@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Anthropic from '@anthropic-ai/sdk';
+import Stripe from 'stripe';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -33,9 +34,17 @@ import { PlanGuard } from './plan/plan.guard';
 import { PlanService } from './plan/plan.service';
 import { UsageRollbackInterceptor } from './plan/usage-rollback.interceptor';
 import { CustomThrottlerGuard } from './throttler/custom-throttler.guard';
+import { ApiKeysController } from './api-keys/api-keys.controller';
+import { ApiKeysService } from './api-keys/api-keys.service';
+import { BillingController } from './billing/billing.controller';
+import { STRIPE_CLIENT_TOKEN } from './billing/billing.constants';
+import { BillingService } from './billing/billing.service';
+import { StripeWebhookController } from './billing/stripe-webhook.controller';
 import { ResumeController } from './resume/resume.controller';
 import { ResumeService } from './resume/resume.service';
 import type { TextResolver } from './types';
+import { UsageController } from './usage/usage.controller';
+import { UsageService } from './usage/usage.service';
 
 const DEVELOPMENT_ENV = 'development';
 
@@ -57,7 +66,14 @@ const DEVELOPMENT_ENV = 'development';
       },
     }),
   ],
-  controllers: [ResumeController, HealthController],
+  controllers: [
+    ResumeController,
+    HealthController,
+    ApiKeysController,
+    UsageController,
+    BillingController,
+    StripeWebhookController,
+  ],
   providers: [
     {
       provide: SUPABASE_CLIENT_TOKEN,
@@ -122,6 +138,22 @@ const DEVELOPMENT_ENV = 'development';
       },
       inject: [ConfigService],
     },
+    {
+      provide: STRIPE_CLIENT_TOKEN,
+      useFactory: (config: ConfigService) => {
+        const key = config.get<string>('STRIPE_SECRET_KEY');
+        if (!key) {
+          return null;
+        }
+        return new Stripe(key, {
+          apiVersion: '2026-02-25.clover',
+        });
+      },
+      inject: [ConfigService],
+    },
+    ApiKeysService,
+    UsageService,
+    BillingService,
     PlanService,
     {
       provide: APP_INTERCEPTOR,
