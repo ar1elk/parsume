@@ -8,7 +8,7 @@ on:
 
 jobs:
   api:
-    name: API - Lint, Test, Build
+    name: API - Format, Lint, Test, Build
     runs-on: ubuntu-latest
     defaults:
       run:

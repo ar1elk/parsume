@@ -18,7 +18,6 @@ export default function Hero({ user }: HeroProps) {
 
       <div className="container relative mx-auto px-4">
         <div className="flex flex-col items-center text-center">
-
           <h1 className="max-w-4xl text-balance text-4xl font-bold tracking-tight md:text-6xl lg:text-7xl">
             Parse resumes with
             <span className="text-primary"> AI precision</span>
