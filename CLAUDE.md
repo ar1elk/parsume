@@ -128,7 +128,7 @@ Cookie-based auth using `@supabase/ssr`. Three client files:
 - `lib/supabase/client.ts` — Browser client (Client Components)
 - `lib/supabase/proxy.ts` — Proxy client (token refresh, route protection)
 
-Proxy (`proxy.ts`, renamed from `middleware.ts` in Next.js 16) runs on every request, calls `getUser()` to refresh tokens, and handles route protection via blacklist/whitelist.
+Proxy (`proxy.ts`, renamed from `middleware.ts` in Next.js 16) runs on every request, calls `getUser()` to refresh tokens, and handles route protection via blacklist/whitelist. **The file must be `proxy.ts` (not `middleware.ts`) and the export must be `export function proxy()` (not `middleware`).** Using the old convention causes the proxy to silently not run.
 
 **Supabase auth methods:**
 - **`getSession()`** — DEPRECATED for server-side use. Does not validate JWT. Only acceptable on client for reading cached state.
