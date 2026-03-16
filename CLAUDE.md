@@ -119,6 +119,7 @@ Swagger UI at `/docs` is public and shows only the 4 resume endpoints. Internal 
 - **Run `npm audit`** — Always run `npm audit --omit=dev` after installing dependencies and before PRs. Zero production vulnerabilities is the target. Dev-only vulnerabilities are acceptable. Fix with `npm audit fix` (never `--force`). If a fix isn't available, use `overrides` in `package.json` to pin a safe version.
 - **No placeholder links** — Every `href` must point to a real destination. Never use `href="#"`. If a page doesn't exist yet, either create it or remove the link.
 - **CI must pass before review** — Always verify the CI pipeline passes (format, lint, test, build) before marking a PR as ready for review. Fix any failures before notifying the reviewer.
+- **Always commit and push CLAUDE.md changes** — Whenever CLAUDE.md is modified, commit and push it immediately. Don't leave CLAUDE.md changes uncommitted.
 
 ## Frontend Architecture
 
