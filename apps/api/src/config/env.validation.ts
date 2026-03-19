@@ -45,11 +45,6 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   NODE_ENV?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  WEB_URL?: string;
 }
 
 export function validate(
