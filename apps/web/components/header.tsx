@@ -1,19 +1,12 @@
 'use client';
 
 import { signOut } from '@/app/auth/actions';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
-import {
-  AUTH_ROUTES,
-  DOCS_ROUTE,
-  HOME_ENDPOINT,
-  PROTECTED_ROUTES,
-} from '@/lib/constants';
+import { DOCS_ROUTE, HOME_ENDPOINT } from '@/lib/constants';
 import type { User } from '@supabase/supabase-js';
-import { Menu, Terminal, X } from 'lucide-react';
-import { MdDashboard } from 'react-icons/md';
-import Link from 'next/link';
+import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
+import LogoLink from './auth-form/logo-link';
+import AuthButtons from './auth-buttons';
 
 const NAV_LINKS = [
   { label: 'Features', href: '#features' },
@@ -37,6 +30,10 @@ export default function Header({ user }: HeaderProps) {
     window.location.replace(HOME_ENDPOINT);
   }
 
+  function closeMobileMenu() {
+    setMobileMenuOpen(false);
+  }
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
       <a
@@ -47,15 +44,7 @@ export default function Header({ user }: HeaderProps) {
       </a>
 
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-            <Terminal
-              aria-hidden="true"
-              className="h-4 w-4 text-primary-foreground"
-            />
-          </div>
-          <span className="font-semibold">Cheetah-Res</span>
-        </Link>
+        <LogoLink />
 
         <nav
           aria-label="Main navigation"
@@ -73,39 +62,12 @@ export default function Header({ user }: HeaderProps) {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          {user ? (
-            <>
-              <span className="max-w-[200px] truncate text-sm text-muted-foreground">
-                {user.email}
-              </span>
-              <Button size="sm" asChild>
-                <Link
-                  href={PROTECTED_ROUTES.DASHBOARD}
-                  className="flex items-center justify-center gap-1.5"
-                >
-                  <MdDashboard aria-hidden="true" className="h-4 w-4" />
-                  Dashboard
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleSignOut}
-                disabled={signingOut}
-              >
-                {signingOut ? <Spinner /> : 'Sign Out'}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button variant="ghost" size="sm" asChild>
-                <Link href={AUTH_ROUTES.LOGIN}>Sign In</Link>
-              </Button>
-              <Button size="sm" asChild>
-                <Link href={AUTH_ROUTES.SIGNUP}>Get API Key</Link>
-              </Button>
-            </>
-          )}
+          <AuthButtons
+            user={user}
+            signingOut={signingOut}
+            onSignOut={handleSignOut}
+            variant="desktop"
+          />
         </div>
 
         <button
@@ -137,59 +99,19 @@ export default function Header({ user }: HeaderProps) {
                 key={link.label}
                 href={link.href}
                 className="flex min-h-[44px] items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={closeMobileMenu}
               >
                 {link.label}
               </a>
             ))}
             <div className="flex flex-col gap-2 border-t border-border pt-4">
-              {user ? (
-                <>
-                  <span className="text-sm text-muted-foreground">
-                    {user.email}
-                  </span>
-                  <Button size="sm" asChild>
-                    <Link
-                      href={PROTECTED_ROUTES.DASHBOARD}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-center gap-1.5"
-                    >
-                      <MdDashboard aria-hidden="true" className="h-4 w-4" />
-                      Dashboard
-                    </Link>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      handleSignOut();
-                    }}
-                    disabled={signingOut}
-                  >
-                    {signingOut ? <Spinner /> : 'Sign Out'}
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button variant="outline" size="sm" asChild>
-                    <Link
-                      href={AUTH_ROUTES.LOGIN}
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Sign In
-                    </Link>
-                  </Button>
-                  <Button size="sm" asChild>
-                    <Link
-                      href={AUTH_ROUTES.SIGNUP}
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Get API Key
-                    </Link>
-                  </Button>
-                </>
-              )}
+              <AuthButtons
+                user={user}
+                signingOut={signingOut}
+                onSignOut={handleSignOut}
+                onCloseMobile={closeMobileMenu}
+                variant="mobile"
+              />
             </div>
           </nav>
         </div>

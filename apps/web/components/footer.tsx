@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Terminal } from 'lucide-react';
 import {
   ACCESSIBILITY_ROUTE,
   DOCS_ROUTE,
@@ -7,6 +6,7 @@ import {
   SUPPORT_EMAIL,
   TERMS_ROUTE,
 } from '@/lib/constants';
+import LogoLink from './auth-form/logo-link';
 
 const links = {
   product: [
@@ -32,15 +32,7 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-1">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-                <Terminal
-                  aria-hidden="true"
-                  className="h-4 w-4 text-primary-foreground"
-                />
-              </div>
-              <span className="font-semibold">Cheetah-Res</span>
-            </Link>
+            <LogoLink />
             <p className="mt-4 text-sm text-muted-foreground">
               AI-powered resume parsing and analysis for modern recruitment
               software.

@@ -15,7 +15,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { PROTECTED_ROUTES } from '@/lib/constants';
 import { PLANS, PLAN_TIERS, TIER_ORDER } from '@/lib/plans';
-import type { UsageResponse } from '@/lib/api-server';
+import type { UsageResponse } from '@/lib/api-server.types';
 import type { FlashMessage } from '@/lib/flash';
 import { createCheckoutSession, createPortalSession } from '@/lib/api-server';
 import {

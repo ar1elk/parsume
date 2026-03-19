@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { listApiKeys, getUsage } from '@/lib/api-server';
-import type { ApiKeyListItem, UsageResponse } from '@/lib/api-server';
+import type { ApiKeyListItem, UsageResponse } from '@/lib/api-server.types';
 import { getFlash } from '@/lib/flash';
 import { AUTH_ROUTES } from '@/lib/constants';
 import FlashToast from '@/components/flash-toast';
@@ -10,10 +10,10 @@ import UsageCard from './_components/usage-card';
 import ApiKeyList from './_components/api-key-list';
 
 const DEFAULT_USAGE: UsageResponse = {
-  plan: 'free',
+  plan: 'starter',
   requestsUsed: 0,
-  requestsLimit: 20,
-  isLifetime: true,
+  requestsLimit: 50,
+  isStarterPack: true,
   periodStart: null,
   periodEnd: null,
 };

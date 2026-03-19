@@ -4,10 +4,9 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import { PlanService } from 'src/plan/plan.service';
-import { PlanTier } from 'src/plan/plan.types';
+import type { Database } from 'src/types/database.types';
 import { USAGE_QUERY_FAILED } from './usage.constants';
 import type { UsageResponse } from './usage.types';
 
@@ -21,12 +20,12 @@ export class UsageService {
 
   async getUsage(userId: string): Promise<UsageResponse> {
     const plan = await this.planService.getUserPlan(userId);
-    const isLifetime = plan.plan_tier === (PlanTier.FREE as string);
+    const isStarterPack = plan.total_requests !== null;
 
     let requestsUsed: number;
 
-    if (isLifetime) {
-      // Count all-time usage for free tier
+    if (isStarterPack) {
+      // Count all-time usage for starter pack (one-time purchase)
       const { count, error } = await this.supabase
         .from('usage_logs')
         .select('id', { count: 'exact', head: true })
@@ -37,7 +36,7 @@ export class UsageService {
       }
       requestsUsed = count ?? 0;
     } else {
-      // Count current month usage for paid tiers
+      // Count current period usage for subscription tiers
       const now = new Date();
       const monthStart = new Date(
         now.getFullYear(),
@@ -57,16 +56,16 @@ export class UsageService {
       requestsUsed = count ?? 0;
     }
 
-    const requestsLimit = isLifetime
+    const requestsLimit = isStarterPack
       ? (plan.total_requests ?? 0)
       : plan.requests_per_month;
 
     const now = new Date();
-    const periodStart = isLifetime
+    const periodStart = isStarterPack
       ? null
       : (plan.current_period_start ??
         new Date(now.getFullYear(), now.getMonth(), 1).toISOString());
-    const periodEnd = isLifetime
+    const periodEnd = isStarterPack
       ? null
       : (plan.current_period_end ??
         new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString());
@@ -75,7 +74,7 @@ export class UsageService {
       plan: plan.plan_tier,
       requestsUsed,
       requestsLimit,
-      isLifetime,
+      isStarterPack,
       periodStart,
       periodEnd,
     };

@@ -1,6 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Anthropic from '@anthropic-ai/sdk';
-import Stripe from 'stripe';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -37,7 +36,6 @@ import { CustomThrottlerGuard } from './throttler/custom-throttler.guard';
 import { ApiKeysController } from './api-keys/api-keys.controller';
 import { ApiKeysService } from './api-keys/api-keys.service';
 import { BillingController } from './billing/billing.controller';
-import { STRIPE_CLIENT_TOKEN } from './billing/billing.constants';
 import { BillingService } from './billing/billing.service';
 import { StripeWebhookController } from './billing/stripe-webhook.controller';
 import { ResumeController } from './resume/resume.controller';
@@ -135,19 +133,6 @@ const DEVELOPMENT_ENV = 'development';
           apiKey: config.get<string>('ANTHROPIC_API_KEY'),
         });
         return new ClaudeService(client, AnthropicModel.HAIKU);
-      },
-      inject: [ConfigService],
-    },
-    {
-      provide: STRIPE_CLIENT_TOKEN,
-      useFactory: (config: ConfigService) => {
-        const key = config.get<string>('STRIPE_SECRET_KEY');
-        if (!key) {
-          return null;
-        }
-        return new Stripe(key, {
-          apiVersion: '2026-02-25.clover',
-        });
       },
       inject: [ConfigService],
     },

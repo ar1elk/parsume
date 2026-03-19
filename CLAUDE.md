@@ -48,14 +48,14 @@ Runs on push/PR to `main` and `dev`:
 - **Production:** Uses Claude Haiku (paid) — requires `ANTHROPIC_API_KEY`
 - Switching is automatic via `NODE_ENV` in `app.module.ts`
 
-### Test Users (pre-seeded, password: `password123`)
-- `free@test.local` — Free tier (20 lifetime requests)
-- `basic@test.local` — Basic tier (500/month)
+### Test Users (pre-seeded in seed.sql, password: `password123`)
+- `free@test.local` — Starter pack (50 lifetime requests)
+- `basic@test.local` — Starter tier (500/month)
 - `pro@test.local` — Pro tier (2000/month)
-- `enterprise@test.local` — Enterprise tier (5000/month)
+- `enterprise@test.local` — Business tier (5000/month)
 
-### Stripe Test Mode
-Create test products/prices in Stripe Dashboard, add `sk_test_` keys to `apps/api/.env`. Use `stripe listen --forward-to localhost:3000/billing/webhook` for local webhook testing. Test card: `4242 4242 4242 4242`.
+### Billing
+Payment processor has not been decided yet. Stripe has been removed. Billing controller and service are placeholders.
 
 ### Services
 - Supabase local: `supabase start` (API: 54321, DB: 54322, Inbucket: 54324)
@@ -106,6 +106,7 @@ Swagger UI at `/docs` is public and shows only the 4 resume endpoints. Internal 
 - **Component declarations** — React components must be declared with `export default function ComponentName()` syntax, not `const ComponentName = () =>`.
 - **No FormData in server actions** — Never use `FormData`. Always use typed interfaces (preferably `interface` for DTOs, `type` for unions). Client forms use `useState` + `onSubmit` with `e.preventDefault()`.
 - **One component per file** — Never define two components in the same file. Extract subcomponents to their own files.
+- **Reuse components** — Always scan the codebase for existing components before creating new ones. Reuse shared components (e.g., `LogoLink`, `AuthButtons`) across pages. Never duplicate UI code.
 - **No inline success/error messages on auth pages** — Never render a success or error message component inline. Just `toast.success()` or `toast.error()` and redirect. Error rendering is only for forms inside dialogs/modals with zod + shadcn form controller.
 - **No consts inside components** — Move constants to a dedicated `consts.ts` file in the component's folder, or to `lib/constants.ts` for shared values.
 - **Don't duplicate Supabase validation** — Supabase enforces password length, email format, etc. Don't add redundant client-side validators like `minLength` for passwords.
@@ -115,6 +116,7 @@ Swagger UI at `/docs` is public and shows only the 4 resume endpoints. Internal 
 - **Never fetch user client-side** — Always fetch user with `supabase.auth.getUser()` in server components and pass as props. Client-side fetching causes UI flash. Never use `getSession()` server-side — it's deprecated and doesn't validate the JWT.
 - **Graceful error handling with `error.tsx`** — Never let the UI crash. Use Next.js `error.tsx` error boundaries to catch unexpected errors and show a user-friendly fallback. Every route group that fetches data must have an `error.tsx`.
 - **Never expose raw errors to users** — All user-facing error messages must come from constants in `app/messages.ts`. Never display `err.message`, HTTP status codes, or stack traces. Use try/catch in all async client-side handlers with toast of a friendly constant.
+- **Never hardcode messages** — All user-facing strings (error messages, success messages) must be exported from a constants file (`app/messages.ts` for web, feature-specific `.constants.ts` for API). Never inline string literals for messages.
 - **Main buttons need background** — Primary action buttons (e.g., Dashboard, Get API Key) should use `variant="outline"` or `variant="default"`, not `variant="ghost"`. Ghost buttons are for secondary/tertiary actions only.
 - **Run `npm audit`** — Always run `npm audit --omit=dev` after installing dependencies and before PRs. Zero production vulnerabilities is the target. Dev-only vulnerabilities are acceptable. Fix with `npm audit fix` (never `--force`). If a fix isn't available, use `overrides` in `package.json` to pin a safe version.
 - **No placeholder links** — Every `href` must point to a real destination. Never use `href="#"`. If a page doesn't exist yet, either create it or remove the link.

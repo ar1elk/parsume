@@ -16,7 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import type { ApiKeyListItem } from '@/lib/api-server';
+import type { ApiKeyListItem } from '@/lib/api-server.types';
 import { generateApiKey } from '@/lib/api-server';
 import { useBroadcastChannel } from '@/hooks/use-broadcast-channel';
 import {

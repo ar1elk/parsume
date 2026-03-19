@@ -1,4 +1,20 @@
+import { readFileSync } from "fs";
 import { CheetahResError } from "./errors";
+import {
+  DEFAULT_BASE_URL,
+  PARSE_ENDPOINT,
+  MATCH_ENDPOINT,
+  GAPS_ENDPOINT,
+  SCORE_ENDPOINT,
+  RESUME_FIELD_NAME,
+  JOB_DESCRIPTION_FIELD_NAME,
+  AUTH_HEADER,
+  BEARER_PREFIX,
+  DEFAULT_FILENAME,
+  API_KEY_REQUIRED,
+  UNKNOWN_ERROR,
+  UNKNOWN_ERROR_TYPE,
+} from "./constants";
 import type {
   CheetahResOptions,
   GapsResponse,
@@ -9,23 +25,13 @@ import type {
   ScoreResponse,
 } from "./types";
 
-const DEFAULT_BASE_URL = "https://api.cheetah-res.com";
-const PARSE_ENDPOINT = "/resume/parse";
-const MATCH_ENDPOINT = "/resume/match";
-const GAPS_ENDPOINT = "/resume/gaps";
-const SCORE_ENDPOINT = "/resume/score";
-const RESUME_FIELD_NAME = "resume";
-const JOB_DESCRIPTION_FIELD_NAME = "job_description";
-const AUTH_HEADER = "Authorization";
-const BEARER_PREFIX = "Bearer";
-
 export class CheetahRes {
   private readonly apiKey: string;
   private readonly baseUrl: string;
 
   constructor(options: CheetahResOptions) {
     if (!options.apiKey) {
-      throw new Error("apiKey is required");
+      throw new Error(API_KEY_REQUIRED);
     }
     this.apiKey = options.apiKey;
     this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
@@ -60,11 +66,19 @@ export class CheetahRes {
 
   private buildForm(input: ResumeInput): FormData {
     const form = new FormData();
-    const blob =
-      input.file instanceof Blob
-        ? input.file
-        : new Blob([input.file]);
-    form.append(RESUME_FIELD_NAME, blob, input.filename);
+    let blob: Blob;
+
+    if (typeof input.file === "string") {
+      // File path — read from disk
+      const buffer = readFileSync(input.file);
+      blob = new Blob([buffer]);
+    } else if (input.file instanceof Blob) {
+      blob = input.file;
+    } else {
+      blob = new Blob([input.file]);
+    }
+
+    form.append(RESUME_FIELD_NAME, blob, input.filename ?? DEFAULT_FILENAME);
     return form;
   }
 
@@ -84,8 +98,8 @@ export class CheetahRes {
     if (!response.ok) {
       throw new CheetahResError(
         response.status,
-        (data.message as string) ?? "Unknown error",
-        (data.error as string) ?? "UnknownError"
+        (data.message as string) ?? UNKNOWN_ERROR,
+        (data.error as string) ?? UNKNOWN_ERROR_TYPE
       );
     }
 

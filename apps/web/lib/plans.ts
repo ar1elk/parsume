@@ -1,5 +1,5 @@
 export const PLAN_TIERS = {
-  FREE: 'free',
+  FREE: 'starter',
   BASIC: 'basic',
   PRO: 'pro',
   ENTERPRISE: 'enterprise',
@@ -17,18 +17,18 @@ export interface Plan {
 export const PLANS: Plan[] = [
   {
     tier: PLAN_TIERS.FREE,
-    name: 'Trial',
-    price: '$0',
-    period: '',
+    name: 'Starter Pack',
+    price: '$5',
+    period: ' one-time',
     features: [
-      '20 total requests',
+      '50 API requests',
       'Access to all 4 endpoints',
-      'No credit card required',
+      'One-time purchase',
     ],
   },
   {
     tier: PLAN_TIERS.BASIC,
-    name: 'Basic',
+    name: 'Starter',
     price: '$29',
     period: '/month',
     features: ['500 requests/month', 'Email support', 'Standard rate limit'],
@@ -36,14 +36,14 @@ export const PLANS: Plan[] = [
   {
     tier: PLAN_TIERS.PRO,
     name: 'Pro',
-    price: '$69',
+    price: '$79',
     period: '/month',
     popular: true,
     features: ['2,000 requests/month', 'Priority support', '2x rate limit'],
   },
   {
     tier: PLAN_TIERS.ENTERPRISE,
-    name: 'Enterprise',
+    name: 'Business',
     price: '$199',
     period: '/month',
     features: [

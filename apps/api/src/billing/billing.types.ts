@@ -1,11 +1,4 @@
-export interface CheckoutSessionResponse {
-  url: string;
-}
-
-export interface PortalSessionResponse {
-  url: string;
-}
-
-export interface CreateCheckoutDto {
-  planTier: string;
-}
+/**
+ * Billing types placeholder.
+ * Payment processor has not been decided yet.
+ */

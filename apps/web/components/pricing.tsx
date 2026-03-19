@@ -25,14 +25,14 @@ import { cn } from '@/lib/utils';
 import { PLANS, PLAN_TIERS } from '@/lib/plans';
 
 const PLAN_DESCRIPTIONS: Record<string, string> = {
-  [PLAN_TIERS.FREE]: 'Perfect for testing and evaluation',
+  [PLAN_TIERS.FREE]: 'Get started with 50 API requests',
   [PLAN_TIERS.BASIC]: 'For small teams and startups',
   [PLAN_TIERS.PRO]: 'For growing businesses',
   [PLAN_TIERS.ENTERPRISE]: 'For high-volume applications',
 };
 
 const PLAN_CTAS: Record<string, string> = {
-  [PLAN_TIERS.FREE]: 'Start Free Trial',
+  [PLAN_TIERS.FREE]: 'Buy Starter Pack',
   [PLAN_TIERS.BASIC]: 'Get Started',
   [PLAN_TIERS.PRO]: 'Get Started',
   [PLAN_TIERS.ENTERPRISE]: 'Get Started',
@@ -68,7 +68,7 @@ export default function Pricing({ user }: PricingProps) {
             Simple, transparent pricing
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Start free, scale as you grow
+            Start with a $5 starter pack, scale as you grow
           </p>
         </div>
 
@@ -121,12 +121,8 @@ export default function Pricing({ user }: PricingProps) {
               <CardFooter>
                 {plan.tier === PLAN_TIERS.FREE ? (
                   <Button className="w-full" variant="outline" asChild>
-                    <Link
-                      href={
-                        user ? PROTECTED_ROUTES.DASHBOARD : AUTH_ROUTES.SIGNUP
-                      }
-                    >
-                      {user ? 'Go to Dashboard' : PLAN_CTAS[plan.tier]}
+                    <Link href={AUTH_ROUTES.SIGNUP}>
+                      {PLAN_CTAS[plan.tier]}
                     </Link>
                   </Button>
                 ) : user ? (

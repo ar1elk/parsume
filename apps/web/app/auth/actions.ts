@@ -2,6 +2,8 @@
 
 import {
   FAILED_TO_SIGN_UP,
+  GENERIC_AUTH_ERROR,
+  PASSWORDS_DO_NOT_MATCH,
   SUCCESSFULLY_RESET_PASSWORD,
   SUCCESSFULLY_SENT_RESET_LINK,
   SUCCESSFULLY_SIGNED_IN,
@@ -23,7 +25,7 @@ export async function signIn(authDetails: AuthDetails): Promise<ActionResult> {
   const { error } = await supabase.auth.signInWithPassword(authDetails);
 
   if (error) {
-    return { error: error.message };
+    return { error: GENERIC_AUTH_ERROR };
   }
 
   revalidatePath(ROOT_PATH, LAYOUT_TYPE);
@@ -68,7 +70,7 @@ export async function resetPassword(
   details: ResetPasswordDetails,
 ): Promise<ActionResult> {
   if (details.password !== details.confirmPassword) {
-    return { error: 'Passwords do not match' };
+    return { error: PASSWORDS_DO_NOT_MATCH };
   }
 
   const supabase = await createClient();
@@ -77,7 +79,7 @@ export async function resetPassword(
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: GENERIC_AUTH_ERROR };
   }
 
   return { result: SUCCESSFULLY_RESET_PASSWORD };
@@ -88,7 +90,7 @@ export async function signOut(): Promise<ActionResult> {
   const { error } = await supabase.auth.signOut();
 
   if (error) {
-    return { error: error.message };
+    return { error: GENERIC_AUTH_ERROR };
   }
 
   revalidatePath(ROOT_PATH, LAYOUT_TYPE);

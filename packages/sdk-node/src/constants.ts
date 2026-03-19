@@ -1,0 +1,13 @@
+export const DEFAULT_BASE_URL = "https://api.cheetah-res.com";
+export const PARSE_ENDPOINT = "/resume/parse";
+export const MATCH_ENDPOINT = "/resume/match";
+export const GAPS_ENDPOINT = "/resume/gaps";
+export const SCORE_ENDPOINT = "/resume/score";
+export const RESUME_FIELD_NAME = "resume";
+export const JOB_DESCRIPTION_FIELD_NAME = "job_description";
+export const AUTH_HEADER = "Authorization";
+export const BEARER_PREFIX = "Bearer";
+export const DEFAULT_FILENAME = "resume.pdf";
+export const API_KEY_REQUIRED = "apiKey is required";
+export const UNKNOWN_ERROR = "Unknown error";
+export const UNKNOWN_ERROR_TYPE = "UnknownError";

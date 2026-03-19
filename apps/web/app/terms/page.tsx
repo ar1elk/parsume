@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { SUPPORT_EMAIL } from '@/lib/constants';
+import { HOME_ENDPOINT, SUPPORT_EMAIL } from '@/lib/constants';
 
 const LAST_UPDATED = 'March 15, 2026';
 
@@ -9,7 +9,7 @@ export default function TermsPage() {
     <main className="min-h-screen bg-background">
       <div className="container mx-auto max-w-3xl px-4 py-12">
         <Link
-          href="/"
+          href={HOME_ENDPOINT}
           className="mb-8 inline-flex min-h-[44px] items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
@@ -128,9 +128,9 @@ export default function TermsPage() {
               API Usage Limits &amp; Fair Use
             </h2>
             <p>
-              Each subscription plan includes a monthly request allowance as
-              described on our pricing page. Usage beyond your plan&apos;s
-              allowance will be rejected until the next billing cycle.
+              Each plan includes a request allowance as described on our pricing
+              page. Usage beyond your plan&apos;s allowance will incur overage
+              charges billed per request.
             </p>
             <p className="mt-3">We reserve the right to:</p>
             <ul className="mt-2 list-inside list-disc space-y-2">
