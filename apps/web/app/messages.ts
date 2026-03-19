@@ -25,4 +25,6 @@ export const FAILED_TO_OPEN_PORTAL =
 export const PASSWORDS_DO_NOT_MATCH = 'Passwords do not match';
 export const GENERIC_AUTH_ERROR =
   'Something went wrong. Please try again later.';
+export const INVALID_CREDENTIALS = 'Invalid email or password';
+export const SESSION_EXPIRED = 'Your session has expired. Please sign in again';
 export const NOT_AUTHENTICATED = 'Not authenticated';

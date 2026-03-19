@@ -175,8 +175,21 @@ export default function TermsPage() {
               Billing &amp; Refunds
             </h2>
             <p>
-              Paid plans are billed monthly. You may cancel at any time. Refunds
-              are handled on a case-by-case basis.
+              All purchases are final and non-refundable, except as required by
+              applicable law. The $5 Starter Pack (50 requests) allows you to
+              fully evaluate the API before committing to a subscription. By
+              purchasing a subscription, you acknowledge that you have evaluated
+              the service and agree that subscription fees are non-refundable.
+            </p>
+            <p className="mt-3">
+              Subscription plans are billed monthly. You may cancel at any time
+              through your dashboard. Cancellation takes effect at the end of
+              your current billing period.
+            </p>
+            <p className="mt-3">
+              This service is intended for use by businesses and developers. By
+              creating an account, you represent that you are acting in a
+              business or professional capacity.
             </p>
           </section>
 

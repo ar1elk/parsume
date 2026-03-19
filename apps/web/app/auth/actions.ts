@@ -2,7 +2,6 @@
 
 import {
   FAILED_TO_SIGN_UP,
-  GENERIC_AUTH_ERROR,
   PASSWORDS_DO_NOT_MATCH,
   SUCCESSFULLY_RESET_PASSWORD,
   SUCCESSFULLY_SENT_RESET_LINK,
@@ -10,6 +9,7 @@ import {
   SUCCESSFULLY_SIGNED_OUT,
   SUCCESSFULLY_SIGNED_UP,
 } from '@/app/messages';
+import { resolveAuthError } from '@/app/auth/consts';
 import type { ActionResult } from '@/app/types/action-result';
 import type {
   AuthDetails,
@@ -25,7 +25,7 @@ export async function signIn(authDetails: AuthDetails): Promise<ActionResult> {
   const { error } = await supabase.auth.signInWithPassword(authDetails);
 
   if (error) {
-    return { error: GENERIC_AUTH_ERROR };
+    return { error: resolveAuthError(error.code) };
   }
 
   revalidatePath(ROOT_PATH, LAYOUT_TYPE);
@@ -59,7 +59,7 @@ export async function forgotPassword(email: string): Promise<ActionResult> {
 
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}${AUTH_ROUTES.RESET_PASSWORD}`,
+    redirectTo: `${origin}${AUTH_ROUTES.CALLBACK}?next=${AUTH_ROUTES.RESET_PASSWORD}`,
   });
 
   // Always return success to prevent email enumeration attacks
@@ -79,7 +79,7 @@ export async function resetPassword(
   });
 
   if (error) {
-    return { error: GENERIC_AUTH_ERROR };
+    return { error: resolveAuthError(error.code) };
   }
 
   return { result: SUCCESSFULLY_RESET_PASSWORD };
@@ -90,7 +90,7 @@ export async function signOut(): Promise<ActionResult> {
   const { error } = await supabase.auth.signOut();
 
   if (error) {
-    return { error: GENERIC_AUTH_ERROR };
+    return { error: resolveAuthError(error.code) };
   }
 
   revalidatePath(ROOT_PATH, LAYOUT_TYPE);
