@@ -7,7 +7,6 @@ export const RESUME_FIELD_NAME = "resume";
 export const JOB_DESCRIPTION_FIELD_NAME = "job_description";
 export const AUTH_HEADER = "Authorization";
 export const BEARER_PREFIX = "Bearer";
-export const DEFAULT_FILENAME = "resume.pdf";
 export const API_KEY_REQUIRED = "apiKey is required";
 export const UNKNOWN_ERROR = "Unknown error";
 export const UNKNOWN_ERROR_TYPE = "UnknownError";

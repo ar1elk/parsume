@@ -1,20 +1,19 @@
 import { readFileSync } from "fs";
-import { CheetahResError } from "./errors";
 import {
-  DEFAULT_BASE_URL,
-  PARSE_ENDPOINT,
-  MATCH_ENDPOINT,
-  GAPS_ENDPOINT,
-  SCORE_ENDPOINT,
-  RESUME_FIELD_NAME,
-  JOB_DESCRIPTION_FIELD_NAME,
+  API_KEY_REQUIRED,
   AUTH_HEADER,
   BEARER_PREFIX,
-  DEFAULT_FILENAME,
-  API_KEY_REQUIRED,
+  DEFAULT_BASE_URL,
+  GAPS_ENDPOINT,
+  JOB_DESCRIPTION_FIELD_NAME,
+  MATCH_ENDPOINT,
+  PARSE_ENDPOINT,
+  RESUME_FIELD_NAME,
+  SCORE_ENDPOINT,
   UNKNOWN_ERROR,
   UNKNOWN_ERROR_TYPE,
 } from "./constants";
+import { CheetahResError } from "./errors";
 import type {
   CheetahResOptions,
   GapsResponse,
@@ -53,12 +52,18 @@ export class CheetahRes {
     return this.sendResume<ScoreResponse>(SCORE_ENDPOINT, input);
   }
 
-  private async sendResume<T>(endpoint: string, input: ResumeInput): Promise<T> {
+  private async sendResume<T>(
+    endpoint: string,
+    input: ResumeInput,
+  ): Promise<T> {
     const form = this.buildForm(input);
     return this.request<T>(endpoint, form);
   }
 
-  private async sendResumeWithJob<T>(endpoint: string, input: JobMatchInput): Promise<T> {
+  private async sendResumeWithJob<T>(
+    endpoint: string,
+    input: JobMatchInput,
+  ): Promise<T> {
     const form = this.buildForm(input);
     form.append(JOB_DESCRIPTION_FIELD_NAME, input.jobDescription);
     return this.request<T>(endpoint, form);
@@ -78,7 +83,7 @@ export class CheetahRes {
       blob = new Blob([input.file]);
     }
 
-    form.append(RESUME_FIELD_NAME, blob, input.filename ?? DEFAULT_FILENAME);
+    form.append(RESUME_FIELD_NAME, blob);
     return form;
   }
 
@@ -99,7 +104,7 @@ export class CheetahRes {
       throw new CheetahResError(
         response.status,
         (data.message as string) ?? UNKNOWN_ERROR,
-        (data.error as string) ?? UNKNOWN_ERROR_TYPE
+        (data.error as string) ?? UNKNOWN_ERROR_TYPE,
       );
     }
 
