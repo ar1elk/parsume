@@ -15,7 +15,7 @@ import { PROTECTED_ROUTES } from '@/lib/constants';
 import { PLANS, PLAN_TIERS } from '@/lib/plans';
 import { USAGE_FULL_PERCENT } from '../consts';
 import { useUsageRealtime } from '@/hooks/use-usage-realtime';
-import type { UsageResponse } from '@/lib/api-server';
+import type { UsageResponse } from '@/lib/api-server.types';
 
 const PLAN_DISPLAY_NAMES: Record<string, string> = Object.fromEntries(
   PLANS.map((plan) => [plan.tier, plan.name]),
@@ -58,7 +58,7 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
             <CardTitle className="text-lg">Usage</CardTitle>
             <CardDescription>
               {PLAN_DISPLAY_NAMES[usage.plan] ?? usage.plan} plan
-              {usage.isLifetime ? ' (total)' : ' (this month)'}
+              {usage.isStarterPack ? ' (total)' : ' (this month)'}
             </CardDescription>
           </div>
           <div className="flex gap-2">

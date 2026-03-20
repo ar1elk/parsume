@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { AUTH_ROUTES, HOME_ENDPOINT } from '@/lib/constants';
+import { AUTH_ROUTES } from '@/lib/constants';
 
 export default async function ProtectedLayout({
   children,
@@ -14,10 +14,6 @@ export default async function ProtectedLayout({
 
   if (!user) {
     redirect(AUTH_ROUTES.LOGIN);
-  }
-
-  if (!user.email_confirmed_at) {
-    redirect(HOME_ENDPOINT);
   }
 
   return <>{children}</>;

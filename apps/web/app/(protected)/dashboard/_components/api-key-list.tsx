@@ -12,21 +12,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import type { ApiKeyListItem } from '@/lib/api-server';
+import type { ApiKeyListItem } from '@/lib/api-server.types';
 import { revokeApiKey } from '@/lib/api-server';
 import { useBroadcastChannel } from '@/hooks/use-broadcast-channel';
 import { API_KEYS_CHANNEL_NAME } from '../consts';
 import GenerateKeyDialog from './generate-key-dialog';
+import RevokeKeyDialog from './revoke-key-dialog';
 
 interface ApiKeyListProps {
   initialKeys: ApiKeyListItem[];
@@ -58,14 +49,15 @@ export default function ApiKeyList({ initialKeys }: ApiKeyListProps) {
     const { result, error } = await revokeApiKey(revokeTarget.id);
     if (error) {
       toast.error(error);
-    } else {
-      toast.success(result);
-      setKeys((prev) =>
-        prev.map((k) =>
-          k.id === revokeTarget.id ? { ...k, revoked: true } : k,
-        ),
-      );
+      setRevokeTarget(null);
+      setRevoking(false);
+      return;
     }
+
+    toast.success(result);
+    setKeys((prev) =>
+      prev.map((k) => (k.id === revokeTarget.id ? { ...k, revoked: true } : k)),
+    );
 
     setRevokeTarget(null);
     setRevoking(false);
@@ -127,6 +119,7 @@ export default function ApiKeyList({ initialKeys }: ApiKeyListProps) {
                   <Button
                     variant="ghost"
                     size="icon"
+                    className="hover:bg-destructive/10"
                     onClick={() => setRevokeTarget(key)}
                     aria-label={`Revoke key ${key.name}`}
                   >
@@ -139,33 +132,14 @@ export default function ApiKeyList({ initialKeys }: ApiKeyListProps) {
         </CardContent>
       </Card>
 
-      <AlertDialog
-        open={!!revokeTarget}
+      <RevokeKeyDialog
+        revokeTarget={revokeTarget}
+        revoking={revoking}
         onOpenChange={(open) => {
           if (!open) setRevokeTarget(null);
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Revoke API Key</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to revoke the key &quot;{revokeTarget?.name}
-              &quot;? This action cannot be undone. Any applications using this
-              key will immediately lose access.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={revoking}>Cancel</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              onClick={handleConfirmRevoke}
-              disabled={revoking}
-            >
-              {revoking ? <Spinner /> : 'Revoke Key'}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onConfirmRevoke={handleConfirmRevoke}
+      />
     </>
   );
 }

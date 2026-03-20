@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { HOME_ENDPOINT } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -33,7 +34,7 @@ export default function GlobalError({ reset }: ErrorPageProps) {
         <CardFooter className="justify-center gap-3">
           <Button onClick={reset}>Try again</Button>
           <Button variant="outline" asChild>
-            <Link href="/">Go home</Link>
+            <Link href={HOME_ENDPOINT}>Go home</Link>
           </Button>
         </CardFooter>
       </Card>

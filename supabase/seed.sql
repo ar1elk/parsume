@@ -60,6 +60,19 @@ insert into auth.users (
     '{"name":"Pro User"}',
     'authenticated',
     'authenticated'
+  ),
+  (
+    'dddddddd-dddd-dddd-dddd-dddddddddddd',
+    '00000000-0000-0000-0000-000000000000',
+    'enterprise@test.local',
+    crypt('password123', gen_salt('bf')),
+    now(),
+    now(),
+    now(),
+    '{"provider":"email","providers":["email"]}',
+    '{"name":"Enterprise User"}',
+    'authenticated',
+    'authenticated'
   );
 
 -- Upgrade starter and pro users (unpaid plans were auto-created by trigger)
@@ -74,6 +87,20 @@ update public.user_plans
       requests_per_month = 2500,
       total_requests = null
   where user_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+
+update public.user_plans
+  set plan_tier = 'business',
+      requests_per_month = 5000,
+      total_requests = null
+  where user_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+
+-- Add some usage logs for the unpaid user (5 of 20 used)
+insert into public.usage_logs (user_id, endpoint, created_at) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/parse', now() - interval '4 days'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/score', now() - interval '3 days'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/match', now() - interval '2 days'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/gaps',  now() - interval '1 day'),
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/parse', now() - interval '12 hours');
 
 -- Add some usage logs for the starter user (3 this month)
 insert into public.usage_logs (user_id, endpoint, created_at) values

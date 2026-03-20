@@ -1,4 +1,4 @@
-from .client import CheetahRes
+from .client import AsyncCheetahRes, CheetahRes
 from .errors import CheetahResError
 from .types import (
     GapsResponse,
@@ -8,6 +8,7 @@ from .types import (
 )
 
 __all__ = [
+    "AsyncCheetahRes",
     "CheetahRes",
     "CheetahResError",
     "GapsResponse",

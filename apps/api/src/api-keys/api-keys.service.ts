@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'src/types/database.types';
-import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
+import { SUPABASE_CLIENT_TOKEN, SUPABASE_NOT_FOUND_CODE } from 'src/consts';
 import {
   API_KEY_PREFIX,
   API_KEY_RANDOM_BYTES,
@@ -21,6 +21,8 @@ import {
   API_KEY_NOT_FOUND,
   API_KEY_GENERATION_FAILED,
   API_KEY_LIST_FAILED,
+  API_KEY_REVOKE_FAILED,
+  API_KEY_VALIDATION_FAILED,
   API_KEY_NAME_ALREADY_EXISTS,
 } from './api-keys.constants';
 import type {
@@ -114,11 +116,21 @@ export class ApiKeysService {
       .is('revoked_at', null)
       .single();
 
-    if (error || !data) {
+    if (error) {
+      // PGRST116 = no rows found (key doesn't exist or is revoked)
+      if (error.code === SUPABASE_NOT_FOUND_CODE) {
+        return null;
+      }
+      // Real error (network, DB down, etc.) — throw so the caller knows
+      throw new InternalServerErrorException(API_KEY_VALIDATION_FAILED);
+    }
+
+    if (!data) {
       return null;
     }
 
-    // Update last_used_at in the background (fire-and-forget)
+    // Fire-and-forget: `void` discards the Promise without awaiting it,
+    // so the response is not delayed by this background update.
     void this.supabase
       .from('api_keys')
       .update({ last_used_at: new Date().toISOString() })
@@ -158,7 +170,15 @@ export class ApiKeysService {
       .select('id')
       .single();
 
-    if (error || !data) {
+    if (error) {
+      // PGRST116 = no matching row (key not found or already revoked)
+      if (error.code === SUPABASE_NOT_FOUND_CODE) {
+        throw new NotFoundException(API_KEY_NOT_FOUND);
+      }
+      throw new InternalServerErrorException(API_KEY_REVOKE_FAILED);
+    }
+
+    if (!data) {
       throw new NotFoundException(API_KEY_NOT_FOUND);
     }
   }

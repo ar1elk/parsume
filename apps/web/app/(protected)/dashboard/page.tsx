@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { listApiKeys, getUsage } from '@/lib/api-server';
-import type { ApiKeyListItem, UsageResponse } from '@/lib/api-server';
+import type { ApiKeyListItem, UsageResponse } from '@/lib/api-server.types';
 import { getFlash } from '@/lib/flash';
 import { AUTH_ROUTES } from '@/lib/constants';
 import { PLAN_TIERS } from '@/lib/plans';
@@ -15,7 +15,7 @@ const DEFAULT_USAGE: UsageResponse = {
   plan: 'unpaid',
   requestsUsed: 0,
   requestsLimit: 0,
-  isLifetime: true,
+  isStarterPack: false,
   periodStart: null,
   periodEnd: null,
   overageCount: 0,

@@ -1,9 +1,18 @@
 import Link from 'next/link';
 import { Terminal } from 'lucide-react';
+import { HOME_ENDPOINT } from '@/lib/constants';
+import { cn } from '@/lib/utils';
 
-export default function LogoLink() {
+interface LogoLinkProps {
+  className?: string;
+}
+
+export default function LogoLink({ className }: LogoLinkProps) {
   return (
-    <Link href="/" className="mx-auto mb-4 flex items-center gap-2">
+    <Link
+      href={HOME_ENDPOINT}
+      className={cn('flex items-center gap-2', className)}
+    >
       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
         <Terminal
           aria-hidden="true"

@@ -1,3 +1,8 @@
+import {
+  NO_JSON_OBJECT_FOUND,
+  UNTERMINATED_JSON_OBJECT,
+} from './extract-json.constants';
+
 /**
  * Extracts a JSON object from a raw AI response string.
  * Handles markdown fences, leading/trailing text, and other non-JSON content
@@ -6,7 +11,7 @@
 export function extractJSON(raw: string): string {
   const start = raw.indexOf('{');
   if (start === -1) {
-    throw new Error('No JSON object found in response');
+    throw new Error(NO_JSON_OBJECT_FOUND);
   }
 
   let depth = 0;
@@ -41,5 +46,5 @@ export function extractJSON(raw: string): string {
     }
   }
 
-  throw new Error('Unterminated JSON object in response');
+  throw new Error(UNTERMINATED_JSON_OBJECT);
 }
