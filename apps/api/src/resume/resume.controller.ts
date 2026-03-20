@@ -61,7 +61,8 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file type or corrupted file',
+    description:
+      'Invalid file type, corrupted file, or extracted text exceeds maximum length',
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -101,7 +102,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file or body provided',
+    description: 'Invalid file, body, or extracted text exceeds maximum length',
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -142,7 +143,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file or body provided',
+    description: 'Invalid file, body, or extracted text exceeds maximum length',
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -183,7 +184,8 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file type or corrupted file',
+    description:
+      'Invalid file type, corrupted file, or extracted text exceeds maximum length',
     type: ApiErrorDto,
   })
   @ApiResponse({

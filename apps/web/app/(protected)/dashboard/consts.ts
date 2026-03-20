@@ -1,0 +1,3 @@
+export const USAGE_FULL_PERCENT = 100;
+export const CHECKOUT_SUCCESS_PARAM = 'success';
+export const API_KEYS_CHANNEL_NAME = 'api_keys_channel';

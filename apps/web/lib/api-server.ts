@@ -1,0 +1,134 @@
+'use server';
+
+import { createClient } from '@/lib/supabase/server';
+import { API_URL } from '@/lib/constants';
+import type { ActionResult } from '@/app/types/action-result';
+import {
+  NOT_AUTHENTICATED,
+  GENERIC_AUTH_ERROR,
+  SUCCESSFULLY_REVOKED_KEY,
+  FAILED_TO_GENERATE_KEY,
+  FAILED_TO_REVOKE_KEY,
+} from '@/app/messages';
+import type {
+  ApiKeyResponse,
+  ApiKeyListItem,
+  UsageResponse,
+} from './api-server.types';
+
+async function getToken(): Promise<string> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error) {
+    throw new Error(GENERIC_AUTH_ERROR);
+  }
+
+  if (!user) {
+    throw new Error(NOT_AUTHENTICATED);
+  }
+
+  // getUser() validates the JWT server-side. We still need the access_token
+  // to forward to the API. getSession() is acceptable here because we already
+  // validated the user above — we only need the cached token string.
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.access_token) {
+    throw new Error(NOT_AUTHENTICATED);
+  }
+
+  return session.access_token;
+}
+
+async function apiFetch<T>(
+  path: string,
+  token: string,
+  options?: RequestInit,
+): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      ...options?.headers,
+    },
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.message ?? `Request failed`);
+  }
+
+  return res.json() as Promise<T>;
+}
+
+// ── API Key Actions ────────────────────────────────────
+
+export async function generateApiKey(
+  name: string,
+): Promise<ActionResult<ApiKeyResponse>> {
+  try {
+    const token = await getToken();
+    const data = await apiFetch<ApiKeyResponse>('/api-keys', token, {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    });
+    return { result: data };
+  } catch {
+    return { error: FAILED_TO_GENERATE_KEY };
+  }
+}
+
+export async function listApiKeys(): Promise<ApiKeyListItem[]> {
+  const token = await getToken();
+  return apiFetch<ApiKeyListItem[]>('/api-keys', token);
+}
+
+export async function revokeApiKey(id: string): Promise<ActionResult> {
+  try {
+    const token = await getToken();
+    await apiFetch(`/api-keys/${id}`, token, { method: 'DELETE' });
+    return { result: SUCCESSFULLY_REVOKED_KEY };
+  } catch {
+    return { error: FAILED_TO_REVOKE_KEY };
+  }
+}
+
+// ── Usage Actions ──────────────────────────────────────
+
+export async function getUsage(): Promise<UsageResponse> {
+  const token = await getToken();
+  return apiFetch<UsageResponse>('/usage', token);
+}
+
+// ── Billing Actions ────────────────────────────────────
+
+interface CheckoutResponse {
+  url: string;
+}
+
+interface PortalResponse {
+  url: string;
+}
+
+export async function createCheckoutSession(planTier: string): Promise<string> {
+  const token = await getToken();
+  const { url } = await apiFetch<CheckoutResponse>('/billing/checkout', token, {
+    method: 'POST',
+    body: JSON.stringify({ planTier }),
+  });
+  return url;
+}
+
+export async function createPortalSession(): Promise<string> {
+  const token = await getToken();
+  const { url } = await apiFetch<PortalResponse>('/billing/portal', token, {
+    method: 'POST',
+  });
+  return url;
+}

@@ -60,6 +60,19 @@ insert into auth.users (
     '{"name":"Pro User"}',
     'authenticated',
     'authenticated'
+  ),
+  (
+    'dddddddd-dddd-dddd-dddd-dddddddddddd',
+    '00000000-0000-0000-0000-000000000000',
+    'enterprise@test.local',
+    crypt('password123', gen_salt('bf')),
+    now(),
+    now(),
+    now(),
+    '{"provider":"email","providers":["email"]}',
+    '{"name":"Enterprise User"}',
+    'authenticated',
+    'authenticated'
   );
 
 -- Upgrade basic and pro users (free plans were auto-created by trigger)
@@ -74,6 +87,12 @@ update public.user_plans
       requests_per_month = 2000,
       total_requests = null
   where user_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+
+update public.user_plans
+  set plan_tier = 'enterprise',
+      requests_per_month = 5000,
+      total_requests = null
+  where user_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
 
 -- Add some usage logs for the free user (5 of 20 used)
 insert into public.usage_logs (user_id, endpoint, created_at) values

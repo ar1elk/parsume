@@ -33,9 +33,16 @@ import { PlanGuard } from './plan/plan.guard';
 import { PlanService } from './plan/plan.service';
 import { UsageRollbackInterceptor } from './plan/usage-rollback.interceptor';
 import { CustomThrottlerGuard } from './throttler/custom-throttler.guard';
+import { ApiKeysController } from './api-keys/api-keys.controller';
+import { ApiKeysService } from './api-keys/api-keys.service';
+import { BillingController } from './billing/billing.controller';
+import { BillingService } from './billing/billing.service';
+import { WebhookController } from './billing/webhook.controller';
 import { ResumeController } from './resume/resume.controller';
 import { ResumeService } from './resume/resume.service';
 import type { TextResolver } from './types';
+import { UsageController } from './usage/usage.controller';
+import { UsageService } from './usage/usage.service';
 
 const DEVELOPMENT_ENV = 'development';
 
@@ -57,7 +64,14 @@ const DEVELOPMENT_ENV = 'development';
       },
     }),
   ],
-  controllers: [ResumeController, HealthController],
+  controllers: [
+    ResumeController,
+    HealthController,
+    ApiKeysController,
+    UsageController,
+    BillingController,
+    WebhookController,
+  ],
   providers: [
     {
       provide: SUPABASE_CLIENT_TOKEN,
@@ -122,6 +136,9 @@ const DEVELOPMENT_ENV = 'development';
       },
       inject: [ConfigService],
     },
+    ApiKeysService,
+    UsageService,
+    BillingService,
     PlanService,
     {
       provide: APP_INTERCEPTOR,

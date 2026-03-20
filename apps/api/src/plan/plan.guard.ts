@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { AuthenticatedRequest } from 'src/auth/auth.types';
 import { IS_PUBLIC_KEY } from 'src/auth/public.decorator';
+import { SKIP_PLAN_CHECK_KEY } from 'src/auth/skip-plan-check.decorator';
 import { PlanService } from './plan.service';
 
 @Injectable()
@@ -12,11 +13,19 @@ export class PlanGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const targets = [context.getHandler(), context.getClass()];
+
+    const isPublic = this.reflector.getAllAndOverride<boolean>(
+      IS_PUBLIC_KEY,
+      targets,
+    );
     if (isPublic) return true;
+
+    const skipPlanCheck = this.reflector.getAllAndOverride<boolean>(
+      SKIP_PLAN_CHECK_KEY,
+      targets,
+    );
+    if (skipPlanCheck) return true;
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const userId = request.user.id;

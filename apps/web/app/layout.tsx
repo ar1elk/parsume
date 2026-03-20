@@ -1,15 +1,18 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
-import './globals.css'
+import type { Metadata } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
+import { Toaster } from '@/components/ui/sonner';
+import AccessibilityButton from '@/components/accessibility-button';
+import './globals.css';
 
-const _geist = Geist({ subsets: ["latin"] });
-const _geistMono = Geist_Mono({ subsets: ["latin"] });
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
-  title: 'ResumeAI API - AI-Powered Resume Parsing & Job Matching',
-  description: 'Add AI-powered resume parsing, job matching, skill gap analysis, and ATS scoring to your applications with a simple API.',
-  generator: 'v0.app',
+  metadataBase: new URL('https://cheetah-res.com'),
+  title: 'Cheetah-Res — AI Resume Parsing & Analysis API',
+  description:
+    'Add AI-powered resume parsing, job matching, skill gap analysis, and ATS scoring to your applications with a simple API.',
   icons: {
     icon: [
       {
@@ -27,19 +30,38 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-icon.png',
   },
-}
+  openGraph: {
+    title: 'Cheetah-Res — AI Resume Parsing & Analysis API',
+    description:
+      'Add AI-powered resume parsing, job matching, skill gap analysis, and ATS scoring to your applications with a simple API.',
+    url: 'https://cheetah-res.com',
+    siteName: 'Cheetah-Res',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Cheetah-Res — AI Resume Parsing & Analysis API',
+    description:
+      'Add AI-powered resume parsing, job matching, skill gap analysis, and ATS scoring to your applications with a simple API.',
+  },
+  alternates: {
+    canonical: 'https://cheetah-res.com',
+  },
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
       <body className="font-sans antialiased">
         {children}
+        <AccessibilityButton />
+        <Toaster />
         <Analytics />
       </body>
     </html>
-  )
+  );
 }

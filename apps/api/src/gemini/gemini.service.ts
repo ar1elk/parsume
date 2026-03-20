@@ -2,6 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { InternalServerErrorException } from '@nestjs/common';
 import type { AIService } from 'src/ai/ai.service';
 import { JSON_SYSTEM_PROMPT } from 'src/consts';
+import { extractJSON } from 'src/ai/extract-json';
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 
 export class GeminiService implements AIService {
@@ -41,12 +42,7 @@ export class GeminiService implements AIService {
     const raw = await this.complete(jsonSystemPrompt, userMessage);
 
     try {
-      const cleaned = raw
-        .replace(/^```json\s*/i, '')
-        .replace(/^```\s*/i, '')
-        .replace(/```\s*$/i, '')
-        .trim();
-      return JSON.parse(cleaned) as T;
+      return JSON.parse(extractJSON(raw)) as T;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       throw new InternalServerErrorException(

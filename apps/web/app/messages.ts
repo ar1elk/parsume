@@ -1,0 +1,30 @@
+export const SUCCESSFULLY_SIGNED_IN = 'Successfully signed in';
+export const SUCCESSFULLY_SIGNED_UP =
+  'Check your email to confirm your account';
+export const SUCCESSFULLY_SENT_RESET_LINK = 'Reset link sent! Check your email';
+export const SUCCESSFULLY_RESET_PASSWORD =
+  'Password updated! Please sign in with your new password';
+export const SUCCESSFULLY_GENERATED_KEY = 'API key generated successfully';
+export const SUCCESSFULLY_REVOKED_KEY = 'API key revoked';
+export const SUCCESSFULLY_COPIED_KEY = 'API key copied to clipboard';
+export const SUCCESSFULLY_SIGNED_OUT = 'Successfully signed out';
+export const FAILED_TO_SIGN_UP =
+  'Something went wrong. Please try again later.';
+export const FAILED_TO_GENERATE_KEY =
+  'Failed to generate API key. Please try again later.';
+export const FAILED_TO_REVOKE_KEY =
+  'Failed to revoke API key. Please try again later.';
+export const CHECKOUT_REDIRECT_MESSAGE = 'Redirecting to checkout...';
+export const PORTAL_REDIRECT_MESSAGE = 'Redirecting to billing portal...';
+export const PLAN_UPGRADED_MESSAGE =
+  'Your plan has been upgraded! It may take a moment to reflect.';
+export const FAILED_TO_START_CHECKOUT =
+  'Failed to start checkout. Please try again later.';
+export const FAILED_TO_OPEN_PORTAL =
+  'Failed to open billing portal. Please try again later.';
+export const PASSWORDS_DO_NOT_MATCH = 'Passwords do not match';
+export const GENERIC_AUTH_ERROR =
+  'Something went wrong. Please try again later.';
+export const INVALID_CREDENTIALS = 'Invalid email or password';
+export const SESSION_EXPIRED = 'Your session has expired. Please sign in again';
+export const NOT_AUTHENTICATED = 'Not authenticated';

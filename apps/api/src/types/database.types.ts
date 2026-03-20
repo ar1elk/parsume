@@ -35,6 +35,39 @@ export type Database = {
   };
   public: {
     Tables: {
+      api_keys: {
+        Row: {
+          id: string;
+          user_id: string;
+          key_hash: string;
+          key_prefix: string;
+          name: string;
+          last_used_at: string | null;
+          created_at: string;
+          revoked_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          key_hash: string;
+          key_prefix: string;
+          name?: string;
+          last_used_at?: string | null;
+          created_at?: string;
+          revoked_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          key_hash?: string;
+          key_prefix?: string;
+          name?: string;
+          last_used_at?: string | null;
+          created_at?: string;
+          revoked_at?: string | null;
+        };
+        Relationships: [];
+      };
       usage_logs: {
         Row: {
           created_at: string;
@@ -59,27 +92,42 @@ export type Database = {
       user_plans: {
         Row: {
           created_at: string;
+          current_period_end: string | null;
+          current_period_start: string | null;
           id: string;
           plan_tier: string;
           requests_per_month: number;
+          stripe_customer_id: string | null;
+          stripe_subscription_id: string | null;
+          subscription_status: string;
           total_requests: number | null;
           updated_at: string;
           user_id: string;
         };
         Insert: {
           created_at?: string;
+          current_period_end?: string | null;
+          current_period_start?: string | null;
           id?: string;
           plan_tier?: string;
           requests_per_month?: number;
+          stripe_customer_id?: string | null;
+          stripe_subscription_id?: string | null;
+          subscription_status?: string;
           total_requests?: number | null;
           updated_at?: string;
           user_id: string;
         };
         Update: {
           created_at?: string;
+          current_period_end?: string | null;
+          current_period_start?: string | null;
           id?: string;
           plan_tier?: string;
           requests_per_month?: number;
+          stripe_customer_id?: string | null;
+          stripe_subscription_id?: string | null;
+          subscription_status?: string;
           total_requests?: number | null;
           updated_at?: string;
           user_id?: string;

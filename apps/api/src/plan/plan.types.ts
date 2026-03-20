@@ -2,6 +2,7 @@ export enum PlanTier {
   FREE = 'free',
   BASIC = 'basic',
   PRO = 'pro',
+  ENTERPRISE = 'enterprise',
 }
 
 export interface PlanLimits {
@@ -20,6 +21,10 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
   },
   [PlanTier.PRO]: {
     requestsPerMonth: 2000,
+    totalRequests: null,
+  },
+  [PlanTier.ENTERPRISE]: {
+    requestsPerMonth: 5000,
     totalRequests: null,
   },
 };
@@ -58,11 +63,11 @@ export const PLAN_PRICING: Record<PlanTier, PlanPricing> = {
     avgCaseMarginPercent: -100,
   },
   [PlanTier.BASIC]: {
-    pricePerMonth: 19,
+    pricePerMonth: 29,
     maxAiCostPerMonth: 15.5, // 500 × $0.031/req
     avgAiCostPerMonth: 6, // 500 × $0.012/req
-    worstCaseMarginPercent: 18.4, // (19 - 15.5) / 19 × 100
-    avgCaseMarginPercent: 68.4, // (19 - 6) / 19 × 100
+    worstCaseMarginPercent: 46.6, // (29 - 15.5) / 29 × 100
+    avgCaseMarginPercent: 79.3, // (29 - 6) / 29 × 100
   },
   [PlanTier.PRO]: {
     pricePerMonth: 69,
@@ -70,6 +75,13 @@ export const PLAN_PRICING: Record<PlanTier, PlanPricing> = {
     avgAiCostPerMonth: 24, // 2000 × $0.012/req
     worstCaseMarginPercent: 10.1, // (69 - 62) / 69 × 100
     avgCaseMarginPercent: 65.2, // (69 - 24) / 69 × 100
+  },
+  [PlanTier.ENTERPRISE]: {
+    pricePerMonth: 199,
+    maxAiCostPerMonth: 155, // 5000 × $0.031/req
+    avgAiCostPerMonth: 60, // 5000 × $0.012/req
+    worstCaseMarginPercent: 22.1, // (199 - 155) / 199 × 100
+    avgCaseMarginPercent: 69.8, // (199 - 60) / 199 × 100
   },
 };
 

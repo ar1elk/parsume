@@ -31,7 +31,36 @@ cd apps/api && npm run format        # Prettier format
 npm run dev:web          # Start Next.js dev server
 npm run build:web        # Build web
 cd apps/web && npm run lint          # Lint web
+cd apps/web && npm run format        # Prettier format
+cd apps/web && npm run format:check  # Prettier check (CI)
 ```
+
+### CI/CD (`.github/workflows/ci.yml`)
+
+Runs on push/PR to `main` and `dev`:
+- **API job**: Format check → Lint → Test → Build
+- **Web job**: Format check → Lint → Build
+
+## Local Development
+
+### AI Provider
+- **Development (`NODE_ENV=development`):** Uses Gemini Flash (free) — requires `GEMINI_API_KEY`
+- **Production:** Uses Claude Haiku (paid) — requires `ANTHROPIC_API_KEY`
+- Switching is automatic via `NODE_ENV` in `app.module.ts`
+
+### Test Users (pre-seeded in seed.sql, password: `password123`)
+- `free@test.local` — Starter pack (50 lifetime requests)
+- `basic@test.local` — Starter tier (500/month)
+- `pro@test.local` — Pro tier (2000/month)
+- `enterprise@test.local` — Business tier (5000/month)
+
+### Billing
+Payment processor has not been decided yet. Stripe has been removed. Billing controller and service are placeholders.
+
+### Services
+- Supabase local: `supabase start` (API: 54321, DB: 54322, Inbucket: 54324)
+- API: `npm run dev:api` (port 3000)
+- Web: `npm run dev:web` (port 3001)
 
 ## Architecture
 
@@ -54,9 +83,13 @@ The API has a single module (`AppModule`) with three services and one controller
 
 ### Web — Next.js (`apps/web/`)
 
-Pure marketing landing page with no API calls. Uses the App Router (`app/`), shadcn/ui components (Radix UI + Tailwind), and `@vercel/analytics`. All page sections are standalone components in `components/`: `Header`, `Hero`, `Features`, `HowItWorks`, `CodeExample`, `Pricing`, `FAQ`, `Footer`.
+Marketing site + authenticated dashboard. Uses the App Router (`app/`), shadcn/ui (Radix UI + Tailwind), `@vercel/analytics`, and Supabase for auth. Landing page sections are in `components/`. Protected pages (dashboard, billing) are under `app/(protected)/`.
 
-The `CodeExample` component likely contains API usage examples — update it when the API URL or auth scheme changes.
+The `CodeExample` component contains API usage examples — update it when the API URL or auth scheme changes.
+
+## API Docs Visibility
+
+Swagger UI at `/docs` is public and shows only the 4 resume endpoints. Internal endpoints (api-keys, usage, billing, webhooks, health) use `@ApiExcludeController()` and are hidden from Swagger but still functional behind auth. This follows the Stripe/Twilio pattern: users see only what they pay for, internal endpoints are accessed via the dashboard.
 
 ## Key Design Decisions
 
@@ -71,6 +104,94 @@ The `CodeExample` component likely contains API usage examples — update it whe
 - **No `any` type** — Never use `any`. Define custom types/interfaces instead.
 - **Avoid magic strings** — Use constants for repeated or meaningful string values, but don't over-abstract single-use strings for no reason.
 - **Component declarations** — React components must be declared with `export default function ComponentName()` syntax, not `const ComponentName = () =>`.
+- **No FormData in server actions** — Never use `FormData`. Always use typed interfaces (preferably `interface` for DTOs, `type` for unions). Client forms use `useState` + `onSubmit` with `e.preventDefault()`.
+- **One component per file** — Never define two components in the same file. Extract subcomponents to their own files.
+- **Reuse components** — Always scan the codebase for existing components before creating new ones. Reuse shared components (e.g., `LogoLink`, `AuthButtons`) across pages. Never duplicate UI code.
+- **No inline success/error messages on auth pages** — Never render a success or error message component inline. Just `toast.success()` or `toast.error()` and redirect. Error rendering is only for forms inside dialogs/modals with zod + shadcn form controller.
+- **No consts inside components** — Move constants to a dedicated `consts.ts` file in the component's folder, or to `lib/constants.ts` for shared values.
+- **Don't duplicate Supabase validation** — Supabase enforces password length, email format, etc. Don't add redundant client-side validators like `minLength` for passwords.
+- **Remove Vercel UI comments** — Don't leave `{/* <ComponentName> */}` section comments from code generation.
+- **Always run prettier** — Run prettier after editing files and before creating PRs. CI must include a prettier check step.
+- **Default to server components** — Components are server components by default. Only add `"use client"` when the component needs hooks, event handlers, or browser APIs. Never fetch data client-side unless absolutely necessary (performance or real-time requirements).
+- **Never fetch user client-side** — Always fetch user with `supabase.auth.getUser()` in server components and pass as props. Client-side fetching causes UI flash. Never use `getSession()` server-side — it's deprecated and doesn't validate the JWT.
+- **Graceful error handling with `error.tsx`** — Never let the UI crash. Use Next.js `error.tsx` error boundaries to catch unexpected errors and show a user-friendly fallback. Every route group that fetches data must have an `error.tsx`.
+- **Never expose raw errors to users** — All user-facing error messages must come from constants in `app/messages.ts`. Never display `err.message`, HTTP status codes, or stack traces. Use try/catch in all async client-side handlers with toast of a friendly constant.
+- **Never hardcode messages** — All user-facing strings (error messages, success messages) must be exported from a constants file (`app/messages.ts` for web, feature-specific `.constants.ts` for API). Never inline string literals for messages.
+- **Main buttons need background** — Primary action buttons (e.g., Dashboard, Get API Key) should use `variant="outline"` or `variant="default"`, not `variant="ghost"`. Ghost buttons are for secondary/tertiary actions only.
+- **Run `npm audit`** — Always run `npm audit --omit=dev` after installing dependencies and before PRs. Zero production vulnerabilities is the target. Dev-only vulnerabilities are acceptable. Fix with `npm audit fix` (never `--force`). If a fix isn't available, use `overrides` in `package.json` to pin a safe version.
+- **No placeholder links** — Every `href` must point to a real destination. Never use `href="#"`. If a page doesn't exist yet, either create it or remove the link.
+- **CI must pass before review** — Always verify the CI pipeline passes (format, lint, test, build) before marking a PR as ready for review. Fix any failures before notifying the reviewer.
+- **Always commit and push CLAUDE.md changes** — Whenever CLAUDE.md is modified, commit and push it immediately. Don't leave CLAUDE.md changes uncommitted.
+
+## Frontend Architecture
+
+### Authentication (Supabase + Next.js)
+
+Cookie-based auth using `@supabase/ssr`. Three client files:
+- `lib/supabase/server.ts` — Server client (Server Components, Server Actions, Route Handlers)
+- `lib/supabase/client.ts` — Browser client (Client Components)
+- `lib/supabase/proxy.ts` — Proxy client (token refresh, route protection)
+
+Proxy (`proxy.ts`, renamed from `middleware.ts` in Next.js 16) runs on every request, calls `getUser()` to refresh tokens, and handles route protection via blacklist/whitelist. **The file must be `proxy.ts` (not `middleware.ts`) and the export must be `export function proxy()` (not `middleware`).** Using the old convention causes the proxy to silently not run.
+
+**Supabase auth methods:**
+- **`getSession()`** — DEPRECATED for server-side use. Does not validate JWT. Only acceptable on client for reading cached state.
+- **`getUser()`** — Hits auth server, most secure. Use in server actions, server components, and proxy.
+- **`getClaims()`** — Validates JWT signature locally (fast). Acceptable in proxy for speed, but doesn't detect server-side logouts.
+
+### Auth Flow
+
+- **After signup**: toast success ("Check email"), `redirect(HOME_ENDPOINT)` — NOT login, NOT dashboard
+- **After login**: `window.location.replace(DASHBOARD_ENDPOINT)` — full reload needed to pick up session cookies
+- **After email confirmation** (`/auth/callback`): `redirect(DASHBOARD_ENDPOINT)` via `verifyOtp()`
+- **After password reset**: `redirect(LOGIN_ENDPOINT)`
+
+### Redirect Rules
+
+- **`redirect()`** (Next.js) — Default for all navigation. Works in Server Components, Server Actions, and Client Components.
+- **`window.location.replace()`** — Only for post-login redirect to dashboard. Full page reload ensures middleware picks up new session cookies. Never use for other redirects.
+- **`NextResponse.redirect()`** — Only in proxy for route protection.
+- **Avoid infinite redirects** — Separate blacklisted (protected) and whitelisted (auth-only) routes in proxy. Landing page `/` is neither.
+
+### Server Actions
+
+- Every action file starts with `"use server"`
+- Actions return `Promise<ActionResult>` for mutations (caller toasts the result)
+- Data-fetching functions in Server Components throw on failure (error boundary catches)
+- Auth failures redirect to login; authorization failures call `forbidden()`
+- Use `headers()` from `next/headers` to get origin server-side — never pass origin from client
+
+### Client vs Server Components
+
+- **Server Components** (default): Pages that fetch data, layouts that check auth
+- **Client Components** (`"use client"`): Forms with state, dialogs, anything using hooks
+- Pattern: Server Component fetches data → passes as props to Client Component
+
+### Form Design (react-hook-form + zod + shadcn Field)
+
+- **Schema** in `{feature}/schema.ts` with zod, referencing constants from `{feature}/consts.ts`
+- **Type** inferred: `type FormSchema = z.infer<typeof schema>`
+- **Form component** receives `onSubmit` callback + `setIsSubmitting` from parent dialog
+- Uses shadcn `Field`, `FieldGroup`, `FieldSet`, `FieldLabel`, `FieldError`, `FieldDescription`
+- Form has an `id` attribute; submit button in dialog footer references it via `form="form-id"`
+
+### Dialog Patterns
+
+- **Create dialogs** own their trigger (`DialogTrigger` inside the dialog component)
+- **Edit dialogs** are controlled (parent passes `isOpen` + `setIsOpen` + entity data)
+- **Delete dialogs** use `AlertDialog`, `e.preventDefault()` on action to prevent auto-close
+- All dialogs: `disabled={isSubmitting}` on cancel + submit, `<Spinner />` during loading
+
+### Constants Organization
+
+- `lib/constants.ts` — Route endpoints, shared config
+- `app/messages.ts` — User-facing success/error messages
+- `{feature}/consts.ts` — Feature-specific: validation bounds, channel names, query keys
+- No magic numbers or strings anywhere
+
+### Multi-tab Experience
+
+Use `useBroadcastChannel<T>(channelName)` hook for multi-tab data sync on CRUD operations. Skip for ephemeral state. Channel names are constants in feature `consts.ts`.
 
 ## Security & Profitability
 
