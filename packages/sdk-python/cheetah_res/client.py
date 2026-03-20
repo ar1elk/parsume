@@ -20,6 +20,7 @@ from .constants import (
     SCORE_ENDPOINT,
     UNKNOWN_ERROR,
     UNKNOWN_ERROR_TYPE,
+    HTTP_ERROR_THRESHOLD,
 )
 from .errors import CheetahResError
 from .types import GapsResponse, MatchResponse, ParseResponse, ScoreResponse
@@ -119,7 +120,7 @@ class CheetahRes:
             )
 
         body = response.json()
-        if response.status_code >= 400:
+        if response.status_code >= HTTP_ERROR_THRESHOLD:
             raise CheetahResError(
                 status_code=response.status_code,
                 message=body.get("message", UNKNOWN_ERROR),
@@ -186,7 +187,7 @@ class AsyncCheetahRes:
             )
 
         body = response.json()
-        if response.status_code >= 400:
+        if response.status_code >= HTTP_ERROR_THRESHOLD:
             raise CheetahResError(
                 status_code=response.status_code,
                 message=body.get("message", UNKNOWN_ERROR),

@@ -11,3 +11,4 @@ DEFAULT_FILENAME = "resume.pdf"
 API_KEY_REQUIRED = "api_key is required"
 UNKNOWN_ERROR = "Unknown error"
 UNKNOWN_ERROR_TYPE = "UnknownError"
+HTTP_ERROR_THRESHOLD = 400
