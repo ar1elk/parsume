@@ -5,6 +5,7 @@ import { API_URL } from '@/lib/constants';
 import type { ActionResult } from '@/app/types/action-result';
 import {
   NOT_AUTHENTICATED,
+  GENERIC_AUTH_ERROR,
   SUCCESSFULLY_REVOKED_KEY,
   FAILED_TO_GENERATE_KEY,
   FAILED_TO_REVOKE_KEY,
@@ -22,7 +23,11 @@ async function getToken(): Promise<string> {
     error,
   } = await supabase.auth.getUser();
 
-  if (error || !user) {
+  if (error) {
+    throw new Error(GENERIC_AUTH_ERROR);
+  }
+
+  if (!user) {
     throw new Error(NOT_AUTHENTICATED);
   }
 
