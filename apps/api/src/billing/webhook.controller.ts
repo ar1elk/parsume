@@ -7,4 +7,4 @@ import { ApiExcludeController } from '@nestjs/swagger';
  */
 @ApiExcludeController()
 @Controller('billing/webhook')
-export class StripeWebhookController {}
+export class WebhookController {}

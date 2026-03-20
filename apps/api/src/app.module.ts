@@ -37,7 +37,7 @@ import { ApiKeysController } from './api-keys/api-keys.controller';
 import { ApiKeysService } from './api-keys/api-keys.service';
 import { BillingController } from './billing/billing.controller';
 import { BillingService } from './billing/billing.service';
-import { StripeWebhookController } from './billing/stripe-webhook.controller';
+import { WebhookController } from './billing/webhook.controller';
 import { ResumeController } from './resume/resume.controller';
 import { ResumeService } from './resume/resume.service';
 import type { TextResolver } from './types';
@@ -70,7 +70,7 @@ const DEVELOPMENT_ENV = 'development';
     ApiKeysController,
     UsageController,
     BillingController,
-    StripeWebhookController,
+    WebhookController,
   ],
   providers: [
     {
