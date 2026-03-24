@@ -35,7 +35,7 @@ export const PLANS: Plan[] = [
     period: '/month',
     features: [
       '500 requests/month',
-      '$0.07/req overage',
+      '$0.08/req overage',
       '30 req/min rate limit',
       'Email support',
     ],
@@ -47,8 +47,8 @@ export const PLANS: Plan[] = [
     period: '/month',
     popular: true,
     features: [
-      '2,500 requests/month',
-      '$0.05/req overage',
+      '2,000 requests/month',
+      '$0.06/req overage',
       '60 req/min rate limit',
       'Priority support',
     ],
@@ -59,7 +59,7 @@ export const PLANS: Plan[] = [
     price: '$199',
     period: '/month',
     features: [
-      '7,000 requests/month',
+      '6,000 requests/month',
       '$0.05/req overage',
       '120 req/min rate limit',
       'Priority support',

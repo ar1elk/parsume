@@ -36,7 +36,6 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
   const { requestsUsed } = useUsageRealtime({
     userId,
     initialRequestsUsed: usage.requestsUsed,
-    requestsLimit: usage.requestsLimit,
   });
 
   const usagePercent =
@@ -84,7 +83,7 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
               {requestsUsed} / {usage.requestsLimit} requests
             </span>
             <span className="text-muted-foreground">
-              {Math.round(usagePercent)}%
+              {Math.floor(usagePercent)}%
             </span>
           </div>
           <Progress
@@ -96,7 +95,8 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
             usage.overageCostPerRequest && (
               <p className="text-xs text-muted-foreground">
                 {overageCount} overage requests at $
-                {usage.overageCostPerRequest}/req
+                {usage.overageCostPerRequest}/req — $
+                {(overageCount * usage.overageCostPerRequest).toFixed(2)} total
               </p>
             )}
         </div>

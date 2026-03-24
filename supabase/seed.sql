@@ -10,70 +10,106 @@
 -- Create test users (Supabase Auth format)
 -- The trigger will auto-create unpaid plans for each user.
 insert into auth.users (
-  id,
-  instance_id,
-  email,
-  encrypted_password,
-  email_confirmed_at,
-  created_at,
-  updated_at,
-  raw_app_meta_data,
-  raw_user_meta_data,
-  aud,
-  role
+  id, instance_id, email, encrypted_password,
+  email_confirmed_at, created_at, updated_at,
+  raw_app_meta_data, raw_user_meta_data,
+  aud, role,
+  confirmation_token, recovery_token,
+  email_change, email_change_token_new, email_change_token_current,
+  reauthentication_token
 ) values
   (
     'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     '00000000-0000-0000-0000-000000000000',
-    'unpaid@test.local',
+    'unpaid@example.com',
     crypt('password123', gen_salt('bf')),
-    now(),
-    now(),
-    now(),
+    now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
     '{"name":"Unpaid User"}',
-    'authenticated',
-    'authenticated'
+    'authenticated', 'authenticated',
+    '', '', '', '', '', ''
   ),
   (
     'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     '00000000-0000-0000-0000-000000000000',
-    'starter@test.local',
+    'starter@example.com',
     crypt('password123', gen_salt('bf')),
-    now(),
-    now(),
-    now(),
+    now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
     '{"name":"Starter User"}',
-    'authenticated',
-    'authenticated'
+    'authenticated', 'authenticated',
+    '', '', '', '', '', ''
   ),
   (
     'cccccccc-cccc-cccc-cccc-cccccccccccc',
     '00000000-0000-0000-0000-000000000000',
-    'pro@test.local',
+    'pro@example.com',
     crypt('password123', gen_salt('bf')),
-    now(),
-    now(),
-    now(),
+    now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
     '{"name":"Pro User"}',
-    'authenticated',
-    'authenticated'
+    'authenticated', 'authenticated',
+    '', '', '', '', '', ''
   ),
   (
     'dddddddd-dddd-dddd-dddd-dddddddddddd',
     '00000000-0000-0000-0000-000000000000',
-    'enterprise@test.local',
+    'enterprise@example.com',
     crypt('password123', gen_salt('bf')),
-    now(),
-    now(),
-    now(),
+    now(), now(), now(),
     '{"provider":"email","providers":["email"]}',
     '{"name":"Enterprise User"}',
-    'authenticated',
-    'authenticated'
+    'authenticated', 'authenticated',
+    '', '', '', '', '', ''
   );
+
+-- Create identity records (required by GoTrue for authentication)
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at) values
+  (gen_random_uuid(), 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'unpaid@example.com',
+   jsonb_build_object('sub', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'email', 'unpaid@example.com'),
+   'email', now(), now(), now()),
+  (gen_random_uuid(), 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'starter@example.com',
+   jsonb_build_object('sub', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'email', 'starter@example.com'),
+   'email', now(), now(), now()),
+  (gen_random_uuid(), 'cccccccc-cccc-cccc-cccc-cccccccccccc', 'pro@example.com',
+   jsonb_build_object('sub', 'cccccccc-cccc-cccc-cccc-cccccccccccc', 'email', 'pro@example.com'),
+   'email', now(), now(), now()),
+  (gen_random_uuid(), 'dddddddd-dddd-dddd-dddd-dddddddddddd', 'enterprise@example.com',
+   jsonb_build_object('sub', 'dddddddd-dddd-dddd-dddd-dddddddddddd', 'email', 'enterprise@example.com'),
+   'email', now(), now(), now());
+
+-- Create starter_pack test user
+insert into auth.users (
+  id, instance_id, email, encrypted_password,
+  email_confirmed_at, created_at, updated_at,
+  raw_app_meta_data, raw_user_meta_data,
+  aud, role,
+  confirmation_token, recovery_token,
+  email_change, email_change_token_new, email_change_token_current,
+  reauthentication_token
+) values (
+  'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
+  '00000000-0000-0000-0000-000000000000',
+  'starterpack@example.com',
+  crypt('password123', gen_salt('bf')),
+  now(), now(), now(),
+  '{"provider":"email","providers":["email"]}',
+  '{"name":"Starter Pack User"}',
+  'authenticated', 'authenticated',
+  '', '', '', '', '', ''
+);
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at) values
+  (gen_random_uuid(), 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'starterpack@example.com',
+   jsonb_build_object('sub', 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'email', 'starterpack@example.com'),
+   'email', now(), now(), now());
+
+-- Upgrade users from unpaid (auto-created by trigger) to their test tiers
+update public.user_plans
+  set plan_tier = 'starter_pack',
+      requests_per_month = 0,
+      total_requests = 50
+  where user_id = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
 
 -- Upgrade starter and pro users (unpaid plans were auto-created by trigger)
 update public.user_plans
@@ -84,13 +120,13 @@ update public.user_plans
 
 update public.user_plans
   set plan_tier = 'pro',
-      requests_per_month = 2500,
+      requests_per_month = 2000,
       total_requests = null
   where user_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 
 update public.user_plans
   set plan_tier = 'business',
-      requests_per_month = 5000,
+      requests_per_month = 6000,
       total_requests = null
   where user_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
 

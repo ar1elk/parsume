@@ -8,14 +8,14 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
-import { User } from 'src/auth/user.decorator';
 import type { SupabaseUser } from 'src/auth/auth.types';
 import { SkipPlanCheck } from 'src/auth/skip-plan-check.decorator';
+import { User } from 'src/auth/user.decorator';
 import { PlanService } from 'src/plan/plan.service';
 import { PlanTier } from 'src/plan/plan.types';
+import { PURCHASE_REQUIRED_FOR_API_KEY } from './api-keys.constants';
 import { ApiKeysService } from './api-keys.service';
 import { CreateApiKeyDto } from './dto/create-api-key.dto';
-import { PURCHASE_REQUIRED_FOR_API_KEY } from './api-keys.constants';
 
 @ApiExcludeController()
 @SkipPlanCheck()

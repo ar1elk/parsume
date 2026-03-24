@@ -51,10 +51,10 @@ Runs on push/PR to `main` and `dev`:
 - Switching is automatic via `NODE_ENV` in `app.module.ts`
 
 ### Test Users (pre-seeded in seed.sql, password: `password123`)
-- `free@test.local` — Starter pack (50 lifetime requests)
-- `basic@test.local` — Starter tier (500/month)
-- `pro@test.local` — Pro tier (2000/month)
-- `enterprise@test.local` — Business tier (5000/month)
+- `free@example.com` — Starter pack (50 lifetime requests)
+- `basic@example.com` — Starter tier (500/month)
+- `pro@example.com` — Pro tier (2000/month)
+- `enterprise@example.com` — Business tier (6000/month)
 
 ### Billing
 Payment processor has not been decided yet. Stripe has been removed. Billing controller and service are placeholders.
@@ -211,9 +211,9 @@ The dashboard usage card updates in real-time via Supabase Realtime. The `usage_
 | Tier         | Price       | Requests | Rate Limit | Overage          |
 | ------------ | ----------- | -------- | ---------- | ---------------- |
 | Starter Pack | $5 one-time | 50       | 10/min     | Buy another pack |
-| Starter      | $29/mo      | 500/mo   | 30/min     | $0.07/req        |
-| Pro          | $79/mo      | 2,500/mo | 60/min     | $0.05/req        |
-| Business     | $199/mo     | 7,000/mo | 120/min    | $0.05/req        |
+| Starter      | $29/mo      | 500/mo   | 30/min     | $0.08/req        |
+| Pro          | $79/mo      | 2,000/mo | 60/min     | $0.06/req        |
+| Business     | $199/mo     | 6,000/mo | 120/min    | $0.05/req        |
 
 ### Signup Flow
 
@@ -234,9 +234,9 @@ The dashboard usage card updates in real-time via Supabase Realtime. The `usage_
 ### Unit Economics
 
 - Starter Pack: $5 - $0.75 (processor) - $0.75 (AI) = **$3.50 profit (70%)**
-- Starter $29/mo: $27.05 net - $7.50 AI = **$19.55 profit (72%)**
-- Pro $79/mo: $74.55 net - $37.50 AI = **$37.05 profit (50%)**
-- Business $199/mo: $188.55 net - $105.00 AI = **$83.55 profit (44%)**
+- Starter $29/mo: $27.05 net - $6.00 AI = **$21.05 profit (76%)**
+- Pro $79/mo: $74.55 net - $24.00 AI = **$50.55 profit (67%)**
+- Business $199/mo: $188.55 net - $72.00 AI = **$116.55 profit (62%)**
 
 ## Security & Profitability
 

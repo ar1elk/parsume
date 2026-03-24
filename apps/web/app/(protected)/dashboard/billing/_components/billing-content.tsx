@@ -39,7 +39,7 @@ export default function BillingContent({
   flash,
 }: BillingContentProps) {
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
-  const [portalLoading, setPortalLoading] = useState(false);
+  const [portalLoading, setPortalLoading] = useState<string | null>(null);
 
   const currentPlan = usage.plan;
 
@@ -70,15 +70,15 @@ export default function BillingContent({
     }
   }
 
-  async function handlePortal() {
-    setPortalLoading(true);
+  async function handlePortal(source: string) {
+    setPortalLoading(source);
     try {
       const url = await createPortalSession();
       toast.info(PORTAL_REDIRECT_MESSAGE);
       window.location.assign(url);
     } catch {
       toast.error(FAILED_TO_OPEN_PORTAL);
-      setPortalLoading(false);
+      setPortalLoading(null);
     }
   }
 
@@ -109,8 +109,8 @@ export default function BillingContent({
               </CardDescription>
             </CardHeader>
             <CardFooter>
-              <Button onClick={handlePortal} disabled={portalLoading}>
-                {portalLoading ? (
+              <Button onClick={() => handlePortal('manage')} disabled={portalLoading === 'manage'}>
+                {portalLoading === 'manage' ? (
                   <Spinner />
                 ) : (
                   <>
@@ -128,8 +128,14 @@ export default function BillingContent({
           const isCurrent = plan.tier === currentPlan;
           const currentIndex = TIER_ORDER.indexOf(currentPlan);
           const planIndex = TIER_ORDER.indexOf(plan.tier);
-          const isUpgrade = !isCurrent && planIndex > currentIndex;
-          const isDowngrade = !isCurrent && planIndex < currentIndex;
+          // Starter pack is a one-time purchase — never a downgrade target for subscription users
+          const isStarterPackForSubscriber =
+            plan.tier === PLAN_TIERS.STARTER_PACK &&
+            currentIndex > planIndex;
+          const isUpgrade =
+            !isCurrent && planIndex > currentIndex && !isStarterPackForSubscriber;
+          const isDowngrade =
+            !isCurrent && planIndex < currentIndex && !isStarterPackForSubscriber;
 
           return (
             <PlanCard
@@ -143,9 +149,9 @@ export default function BillingContent({
               isUpgrade={isUpgrade}
               isDowngrade={isDowngrade}
               checkoutLoading={checkoutLoading === plan.tier}
-              portalLoading={portalLoading}
+              portalLoading={portalLoading === plan.tier}
               onCheckout={() => handleCheckout(plan.tier)}
-              onPortal={handlePortal}
+              onPortal={() => handlePortal(plan.tier)}
             />
           );
         })}

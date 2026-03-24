@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
-import { createClient } from '@/lib/supabase/client';
 import {
   USAGE_LOGS_TABLE,
   USAGE_REALTIME_CHANNEL,
 } from '@/app/(protected)/dashboard/consts';
+import { createClient } from '@/lib/supabase/client';
+import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import { useEffect, useState } from 'react';
 
 interface UsageLogRecord {
   id: string;
@@ -18,7 +18,6 @@ interface UsageLogRecord {
 interface UseUsageRealtimeProps {
   userId: string;
   initialRequestsUsed: number;
-  requestsLimit: number;
 }
 
 interface UseUsageRealtimeReturn {
@@ -28,7 +27,6 @@ interface UseUsageRealtimeReturn {
 export function useUsageRealtime({
   userId,
   initialRequestsUsed,
-  requestsLimit,
 }: UseUsageRealtimeProps): UseUsageRealtimeReturn {
   const [requestsUsed, setRequestsUsed] = useState(initialRequestsUsed);
 
@@ -52,7 +50,7 @@ export function useUsageRealtime({
         (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
           const record = payload.new as UsageLogRecord;
           if (record.user_id === userId) {
-            setRequestsUsed((prev) => Math.min(prev + 1, requestsLimit));
+            setRequestsUsed((prev) => prev + 1);
           }
         },
       )
@@ -74,7 +72,7 @@ export function useUsageRealtime({
         if (status === 'SUBSCRIBED') {
           console.log('[Realtime] Subscribed to usage_logs changes');
         }
-        if (status === 'CHANNEL_ERROR') {
+        if (status === 'CHANNEL_ERROR' && err) {
           console.error('[Realtime] Channel error:', err);
         }
         if (status === 'TIMED_OUT') {
@@ -88,7 +86,7 @@ export function useUsageRealtime({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, requestsLimit]);
+  }, [userId]);
 
   return { requestsUsed };
 }

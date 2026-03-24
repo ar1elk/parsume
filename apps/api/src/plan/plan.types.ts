@@ -25,11 +25,11 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
     totalRequests: null,
   },
   [PlanTier.PRO]: {
-    requestsPerMonth: 2500,
+    requestsPerMonth: 2000,
     totalRequests: null,
   },
   [PlanTier.BUSINESS]: {
-    requestsPerMonth: 7000,
+    requestsPerMonth: 6000,
     totalRequests: null,
   },
 };
@@ -41,8 +41,8 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
 export const OVERAGE_COST_PER_REQUEST: Record<PlanTier, number | null> = {
   [PlanTier.UNPAID]: null,
   [PlanTier.STARTER_PACK]: null,
-  [PlanTier.STARTER]: 0.07,
-  [PlanTier.PRO]: 0.05,
+  [PlanTier.STARTER]: 0.08,
+  [PlanTier.PRO]: 0.06,
   [PlanTier.BUSINESS]: 0.05,
 };
 
@@ -104,17 +104,17 @@ export const PLAN_PRICING: Record<PlanTier, PlanPricing> = {
   },
   [PlanTier.PRO]: {
     pricePerMonth: 79,
-    maxAiCostPerMonth: 77.5, // 2500 × $0.031
-    avgAiCostPerMonth: 30, // 2500 × $0.012
-    worstCaseMarginPercent: 1.9, // (79 - 77.5) / 79 × 100 — thin; overage revenue helps
-    avgCaseMarginPercent: 62, // (79 - 30) / 79 × 100
+    maxAiCostPerMonth: 62, // 2000 × $0.031
+    avgAiCostPerMonth: 24, // 2000 × $0.012
+    worstCaseMarginPercent: 21.5, // (79 - 62) / 79 × 100
+    avgCaseMarginPercent: 69.6, // (79 - 24) / 79 × 100
   },
   [PlanTier.BUSINESS]: {
     pricePerMonth: 199,
-    maxAiCostPerMonth: 217, // 7000 × $0.031 — worst-case exceeds price; avg is profitable
-    avgAiCostPerMonth: 84, // 7000 × $0.012
-    worstCaseMarginPercent: -9, // Relies on avg usage + overage revenue
-    avgCaseMarginPercent: 57.8, // (199 - 84) / 199 × 100
+    maxAiCostPerMonth: 186, // 6000 × $0.031
+    avgAiCostPerMonth: 72, // 6000 × $0.012
+    worstCaseMarginPercent: 6.5, // (199 - 186) / 199 × 100
+    avgCaseMarginPercent: 63.8, // (199 - 72) / 199 × 100
   },
 };
 

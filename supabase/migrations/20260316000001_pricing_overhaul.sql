@@ -87,38 +87,4 @@ REVOKE EXECUTE ON FUNCTION public.check_and_log_usage(uuid, text) FROM public;
 REVOKE EXECUTE ON FUNCTION public.check_and_log_usage(uuid, text) FROM anon;
 REVOKE EXECUTE ON FUNCTION public.check_and_log_usage(uuid, text) FROM authenticated;
 
--- -----------------------------------------------
--- 5. Add starter_pack test user
--- -----------------------------------------------
-INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, confirmation_token, raw_app_meta_data, raw_user_meta_data, is_super_admin)
-VALUES (
-  'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
-  '00000000-0000-0000-0000-000000000000',
-  'authenticated',
-  'authenticated',
-  'starterpack@test.local',
-  crypt('password123', gen_salt('bf')),
-  now(),
-  now(),
-  now(),
-  '',
-  '{"provider":"email","providers":["email"]}',
-  '{}',
-  false
-) ON CONFLICT (id) DO NOTHING;
-
-INSERT INTO auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
-VALUES (
-  gen_random_uuid(),
-  'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
-  'starterpack@test.local',
-  jsonb_build_object('sub', 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'email', 'starterpack@test.local'),
-  'email',
-  now(),
-  now(),
-  now()
-) ON CONFLICT DO NOTHING;
-
-INSERT INTO public.user_plans (user_id, plan_tier, requests_per_month, total_requests)
-VALUES ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'starter_pack', 0, 50)
-ON CONFLICT (user_id) DO NOTHING;
+-- Note: Test users for starter_pack belong in seed.sql, not in migrations.
