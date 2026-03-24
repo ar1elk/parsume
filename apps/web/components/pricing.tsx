@@ -22,7 +22,7 @@ import {
 } from '@/app/messages';
 import { AUTH_ROUTES, SUPPORT_EMAIL } from '@/lib/constants';
 import { cn } from '@/lib/utils';
-import { PLANS, PLAN_TIERS } from '@/lib/plans';
+import { PLANS, PLAN_TIERS, TIER_ORDER } from '@/lib/plans';
 
 const PLAN_DESCRIPTIONS: Record<string, string> = {
   [PLAN_TIERS.STARTER_PACK]: 'Try the API risk-free',
@@ -31,19 +31,17 @@ const PLAN_DESCRIPTIONS: Record<string, string> = {
   [PLAN_TIERS.BUSINESS]: 'For high-volume applications',
 };
 
-const PLAN_CTAS: Record<string, string> = {
-  [PLAN_TIERS.STARTER_PACK]: 'Buy Starter Pack',
-  [PLAN_TIERS.STARTER]: 'Subscribe',
-  [PLAN_TIERS.PRO]: 'Subscribe',
-  [PLAN_TIERS.BUSINESS]: 'Subscribe',
-};
-
 interface PricingProps {
   user: User | null;
+  currentPlanTier?: string;
 }
 
-export default function Pricing({ user }: PricingProps) {
+export default function Pricing({ user, currentPlanTier }: PricingProps) {
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
+
+  const currentIndex = currentPlanTier
+    ? TIER_ORDER.indexOf(currentPlanTier)
+    : -1;
 
   async function handlePlanClick(tier: string) {
     setCheckoutLoading(tier);
@@ -55,6 +53,23 @@ export default function Pricing({ user }: PricingProps) {
       toast.error(FAILED_TO_START_CHECKOUT);
       setCheckoutLoading(null);
     }
+  }
+
+  function getButtonLabel(planTier: string): string {
+    if (!user)
+      return planTier === PLAN_TIERS.STARTER_PACK
+        ? 'Buy Starter Pack'
+        : 'Subscribe';
+
+    const planIndex = TIER_ORDER.indexOf(planTier);
+    if (planTier === currentPlanTier) return 'Current Plan';
+    if (planIndex > currentIndex) return 'Upgrade';
+    return 'Downgrade';
+  }
+
+  function isDisabled(planTier: string): boolean {
+    if (!user) return false;
+    return planTier === currentPlanTier || checkoutLoading === planTier;
   }
 
   return (
@@ -73,79 +88,89 @@ export default function Pricing({ user }: PricingProps) {
         </div>
 
         <div className="mx-auto mt-16 grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {PLANS.map((plan) => (
-            <Card
-              key={plan.name}
-              className={cn(
-                'relative flex flex-col',
-                plan.popular
-                  ? 'border-primary bg-card shadow-lg shadow-primary/10'
-                  : 'border-border bg-card',
-              )}
-            >
-              {plan.popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-                    Most Popular
-                  </span>
-                </div>
-              )}
+          {PLANS.map((plan) => {
+            const isCurrent = user && plan.tier === currentPlanTier;
 
-              <CardHeader className="text-center">
-                <CardTitle className="text-xl">{plan.name}</CardTitle>
-                <CardDescription>
-                  {PLAN_DESCRIPTIONS[plan.tier]}
-                </CardDescription>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">{plan.price}</span>
-                  <span className="text-muted-foreground">{plan.period}</span>
-                </div>
-              </CardHeader>
-
-              <CardContent className="flex-1">
-                <ul className="space-y-3">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-center gap-3">
-                      <Check
-                        aria-hidden="true"
-                        className="h-4 w-4 shrink-0 text-primary"
-                      />
-                      <span className="text-sm text-muted-foreground">
-                        {feature}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-
-              <CardFooter>
-                {user ? (
-                  <Button
-                    className="w-full"
-                    variant={plan.popular ? 'default' : 'outline'}
-                    onClick={() => handlePlanClick(plan.tier)}
-                    disabled={checkoutLoading === plan.tier}
-                  >
-                    {checkoutLoading === plan.tier ? (
-                      <Spinner />
-                    ) : (
-                      PLAN_CTAS[plan.tier]
-                    )}
-                  </Button>
-                ) : (
-                  <Button
-                    className="w-full"
-                    variant={plan.popular ? 'default' : 'outline'}
-                    asChild
-                  >
-                    <Link href={AUTH_ROUTES.SIGNUP}>
-                      {PLAN_CTAS[plan.tier]}
-                    </Link>
-                  </Button>
+            return (
+              <Card
+                key={plan.name}
+                className={cn(
+                  'relative flex flex-col',
+                  plan.popular
+                    ? 'border-primary bg-card shadow-lg shadow-primary/10'
+                    : 'border-border bg-card',
                 )}
-              </CardFooter>
-            </Card>
-          ))}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                      Most Popular
+                    </span>
+                  </div>
+                )}
+
+                <CardHeader className="text-center">
+                  <CardTitle className="text-xl">{plan.name}</CardTitle>
+                  <CardDescription>
+                    {PLAN_DESCRIPTIONS[plan.tier]}
+                  </CardDescription>
+                  <div className="mt-4">
+                    <span className="text-4xl font-bold">{plan.price}</span>
+                    <span className="text-muted-foreground">{plan.period}</span>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="flex-1">
+                  <ul className="space-y-3">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-center gap-3">
+                        <Check
+                          aria-hidden="true"
+                          className="h-4 w-4 shrink-0 text-primary"
+                        />
+                        <span className="text-sm text-muted-foreground">
+                          {feature}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+
+                <CardFooter>
+                  {user ? (
+                    <Button
+                      className="w-full"
+                      variant={
+                        isCurrent
+                          ? 'outline'
+                          : plan.popular
+                            ? 'default'
+                            : 'outline'
+                      }
+                      onClick={() => handlePlanClick(plan.tier)}
+                      disabled={isDisabled(plan.tier)}
+                    >
+                      {checkoutLoading === plan.tier ? (
+                        <Spinner />
+                      ) : (
+                        getButtonLabel(plan.tier)
+                      )}
+                    </Button>
+                  ) : (
+                    <Button
+                      className="w-full"
+                      variant={plan.popular ? 'default' : 'outline'}
+                      asChild
+                    >
+                      <Link href={AUTH_ROUTES.SIGNUP}>
+                        {getButtonLabel(plan.tier)}
+                      </Link>
+                    </Button>
+                  )}
+                </CardFooter>
+              </Card>
+            );
+          })}
         </div>
 
         <p className="mt-12 text-center text-sm text-muted-foreground">

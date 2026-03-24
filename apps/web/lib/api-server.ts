@@ -16,6 +16,8 @@ import type {
   UsageResponse,
 } from './api-server.types';
 
+const HTTP_STATUS_CONFLICT = 409;
+
 interface ApiError extends Error {
   statusCode: number;
 }
@@ -87,7 +89,7 @@ export async function generateApiKey(
     return { result: data };
   } catch (err) {
     const apiError = err as ApiError;
-    if (apiError.statusCode === 409) {
+    if (apiError.statusCode === HTTP_STATUS_CONFLICT) {
       return { error: apiError.message };
     }
     return { error: FAILED_TO_GENERATE_KEY };

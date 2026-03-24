@@ -14,8 +14,8 @@ UPDATE public.user_plans SET plan_tier = 'starter' WHERE plan_tier = 'basic';
 UPDATE public.user_plans SET plan_tier = 'business' WHERE plan_tier = 'enterprise';
 
 -- Update request limits for renamed/adjusted tiers
-UPDATE public.user_plans SET requests_per_month = 2500 WHERE plan_tier = 'pro';
-UPDATE public.user_plans SET requests_per_month = 7000 WHERE plan_tier = 'business';
+UPDATE public.user_plans SET requests_per_month = 2000 WHERE plan_tier = 'pro';
+UPDATE public.user_plans SET requests_per_month = 6000 WHERE plan_tier = 'business';
 
 ALTER TABLE public.user_plans ADD CONSTRAINT user_plans_plan_tier_check
   CHECK (plan_tier IN ('unpaid', 'starter_pack', 'starter', 'pro', 'business'));

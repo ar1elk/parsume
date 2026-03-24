@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  SUPABASE_SCHEMA,
   USAGE_LOGS_TABLE,
   USAGE_REALTIME_CHANNEL,
 } from '@/app/(protected)/dashboard/consts';
@@ -44,7 +45,7 @@ export function useUsageRealtime({
         'postgres_changes',
         {
           event: 'INSERT',
-          schema: 'public',
+          schema: SUPABASE_SCHEMA,
           table: USAGE_LOGS_TABLE,
         },
         (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
@@ -58,7 +59,7 @@ export function useUsageRealtime({
         'postgres_changes',
         {
           event: 'DELETE',
-          schema: 'public',
+          schema: SUPABASE_SCHEMA,
           table: USAGE_LOGS_TABLE,
         },
         (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
@@ -68,20 +69,7 @@ export function useUsageRealtime({
           }
         },
       )
-      .subscribe((status, err) => {
-        if (status === 'SUBSCRIBED') {
-          console.log('[Realtime] Subscribed to usage_logs changes');
-        }
-        if (status === 'CHANNEL_ERROR' && err) {
-          console.error('[Realtime] Channel error:', err);
-        }
-        if (status === 'TIMED_OUT') {
-          console.error('[Realtime] Subscription timed out');
-        }
-        if (status === 'CLOSED') {
-          console.log('[Realtime] Channel closed');
-        }
-      });
+      .subscribe();
 
     return () => {
       supabase.removeChannel(channel);

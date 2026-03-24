@@ -46,7 +46,12 @@ export const OVERAGE_COST_PER_REQUEST: Record<PlanTier, number | null> = {
   [PlanTier.BUSINESS]: 0.05,
 };
 
-/** Per-tier rate limits (requests per minute). */
+/**
+ * Per-tier rate limits (requests per minute).
+ * TODO: Research optimal rate limits per tier based on competitor benchmarks
+ * (e.g. OpenAI, Anthropic, Twilio) and actual usage patterns post-launch.
+ * Current values are conservative estimates — revisit after gathering production data.
+ */
 export const RATE_LIMITS_PER_MINUTE: Record<PlanTier, number> = {
   [PlanTier.UNPAID]: 0,
   [PlanTier.STARTER_PACK]: 10,

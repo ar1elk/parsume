@@ -51,12 +51,14 @@ Runs on push/PR to `main` and `dev`:
 - Switching is automatic via `NODE_ENV` in `app.module.ts`
 
 ### Test Users (pre-seeded in seed.sql, password: `password123`)
+
 - `free@example.com` — Starter pack (50 lifetime requests)
 - `basic@example.com` — Starter tier (500/month)
 - `pro@example.com` — Pro tier (2000/month)
 - `enterprise@example.com` — Business tier (6000/month)
 
 ### Billing
+
 Payment processor has not been decided yet. Stripe has been removed. Billing controller and service are placeholders.
 
 ### Services
@@ -208,12 +210,12 @@ The dashboard usage card updates in real-time via Supabase Realtime. The `usage_
 
 ### Pricing Tiers
 
-| Tier         | Price       | Requests | Rate Limit | Overage          |
-| ------------ | ----------- | -------- | ---------- | ---------------- |
-| Starter Pack | $5 one-time | 50       | 10/min     | Buy another pack |
-| Starter      | $29/mo      | 500/mo   | 30/min     | $0.08/req        |
-| Pro          | $79/mo      | 2,000/mo | 60/min     | $0.06/req        |
-| Business     | $199/mo     | 6,000/mo | 120/min    | $0.05/req        |
+| Tier         | Price       | Requests | Rate Limit | Overage                            |
+| ------------ | ----------- | -------- | ---------- | ---------------------------------- |
+| Starter Pack | $5 one-time | 50       | 10/min     | Hard cap — upgrade to subscription |
+| Starter      | $29/mo      | 500/mo   | 30/min     | $0.08/req                          |
+| Pro          | $79/mo      | 2,000/mo | 60/min     | $0.06/req                          |
+| Business     | $199/mo     | 6,000/mo | 120/min    | $0.05/req                          |
 
 ### Signup Flow
 

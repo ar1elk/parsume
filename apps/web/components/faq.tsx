@@ -29,7 +29,7 @@ const faqs = [
   {
     question: 'What happens if I exceed my request limit?',
     answer:
-      "For the Starter Pack, requests are blocked once all 50 are used. For subscription plans (Starter, Pro, Business), you can exceed your included requests and overage is billed at your tier's per-request rate ($0.07, $0.05, or $0.05 respectively).",
+      "For the Starter Pack, requests are blocked once all 50 are used. For subscription plans (Starter, Pro, Business), you can exceed your included requests and overage is billed at your tier's per-request rate ($0.08, $0.06, or $0.05 respectively).",
   },
   {
     question: 'Can I test the API before committing to a subscription?',

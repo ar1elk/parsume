@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Zap } from 'lucide-react';
+import { Check, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -48,10 +48,28 @@ export default function UnpaidCta() {
           <span className="text-5xl font-bold">$5</span>
           <span className="ml-2 text-muted-foreground">one-time</span>
         </div>
-        <ul className="text-sm text-muted-foreground space-y-1">
-          <li>50 API requests</li>
-          <li>Access to all 4 endpoints</li>
-          <li>No expiration</li>
+        <ul className="text-sm text-muted-foreground space-y-2">
+          <li className="flex items-center gap-2">
+            <Check
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0 text-primary"
+            />
+            50 API requests
+          </li>
+          <li className="flex items-center gap-2">
+            <Check
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0 text-primary"
+            />
+            Access to all 4 endpoints
+          </li>
+          <li className="flex items-center gap-2">
+            <Check
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0 text-primary"
+            />
+            No expiration
+          </li>
         </ul>
         <Button
           size="lg"

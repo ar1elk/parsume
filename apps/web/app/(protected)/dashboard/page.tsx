@@ -43,8 +43,7 @@ export default async function DashboardPage() {
     // API unavailable — render with defaults
   }
 
-  // 'free' is the legacy tier name before the pricing overhaul migration
-  const isUnpaid = usage.plan === PLAN_TIERS.UNPAID || usage.plan === 'free';
+  const isUnpaid = usage.plan === PLAN_TIERS.UNPAID;
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-12">

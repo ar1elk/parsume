@@ -109,7 +109,10 @@ export default function BillingContent({
               </CardDescription>
             </CardHeader>
             <CardFooter>
-              <Button onClick={() => handlePortal('manage')} disabled={portalLoading === 'manage'}>
+              <Button
+                onClick={() => handlePortal('manage')}
+                disabled={portalLoading === 'manage'}
+              >
                 {portalLoading === 'manage' ? (
                   <Spinner />
                 ) : (
@@ -130,12 +133,15 @@ export default function BillingContent({
           const planIndex = TIER_ORDER.indexOf(plan.tier);
           // Starter pack is a one-time purchase — never a downgrade target for subscription users
           const isStarterPackForSubscriber =
-            plan.tier === PLAN_TIERS.STARTER_PACK &&
-            currentIndex > planIndex;
+            plan.tier === PLAN_TIERS.STARTER_PACK && currentIndex > planIndex;
           const isUpgrade =
-            !isCurrent && planIndex > currentIndex && !isStarterPackForSubscriber;
+            !isCurrent &&
+            planIndex > currentIndex &&
+            !isStarterPackForSubscriber;
           const isDowngrade =
-            !isCurrent && planIndex < currentIndex && !isStarterPackForSubscriber;
+            !isCurrent &&
+            planIndex < currentIndex &&
+            !isStarterPackForSubscriber;
 
           return (
             <PlanCard

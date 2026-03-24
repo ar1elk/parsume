@@ -42,40 +42,45 @@ export class ApiKeysService {
     return createHash(SHA256_ALGORITHM).update(rawKey).digest(HEX_ENCODING);
   }
 
-  async generateKey(
-    userId: string,
-    name: string,
-  ): Promise<GenerateKeyResponse> {
-    // Check active key count
-    const { count, error: countError } = await this.supabase
+  private async enforceKeyLimit(userId: string): Promise<void> {
+    const { count, error } = await this.supabase
       .from('api_keys')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
       .is('revoked_at', null);
 
-    if (countError) {
+    if (error) {
       throw new InternalServerErrorException(API_KEY_GENERATION_FAILED);
     }
 
     if ((count ?? 0) >= MAX_API_KEYS_PER_USER) {
       throw new ForbiddenException(API_KEY_LIMIT_REACHED);
     }
+  }
 
-    // Check for duplicate name among active keys
-    const { count: nameCount, error: nameError } = await this.supabase
+  private async enforceUniqueName(userId: string, name: string): Promise<void> {
+    const { count, error } = await this.supabase
       .from('api_keys')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
       .eq('name', name)
       .is('revoked_at', null);
 
-    if (nameError) {
+    if (error) {
       throw new InternalServerErrorException(API_KEY_GENERATION_FAILED);
     }
 
-    if ((nameCount ?? 0) > 0) {
+    if ((count ?? 0) > 0) {
       throw new ConflictException(API_KEY_NAME_ALREADY_EXISTS);
     }
+  }
+
+  async generateKey(
+    userId: string,
+    name: string,
+  ): Promise<GenerateKeyResponse> {
+    await this.enforceKeyLimit(userId);
+    await this.enforceUniqueName(userId, name);
 
     const randomPart = randomBytes(API_KEY_RANDOM_BYTES).toString(HEX_ENCODING);
     const rawKey = `${API_KEY_PREFIX}${randomPart}`;

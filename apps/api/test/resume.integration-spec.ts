@@ -39,7 +39,7 @@ import {
 } from 'src/exceptions';
 import { PlanGuard } from 'src/plan/plan.guard';
 import { PlanService } from 'src/plan/plan.service';
-import { PlanTier } from 'src/plan/plan.types';
+import { PLAN_LIMITS, PlanTier } from 'src/plan/plan.types';
 import { UsageRollbackInterceptor } from 'src/plan/usage-rollback.interceptor';
 import { HealthController } from 'src/health/health.controller';
 import { ResumeController } from 'src/resume/resume.controller';
@@ -785,7 +785,11 @@ describe('Resume endpoints (e2e)', () => {
 
     // E2E-027: Pro tier monthly limit exceeded
     it('rejects when pro-tier monthly limit is reached', async () => {
-      setupPlanRejection(PlanTier.PRO, 2500, null);
+      setupPlanRejection(
+        PlanTier.PRO,
+        PLAN_LIMITS[PlanTier.PRO].requestsPerMonth,
+        null,
+      );
 
       const res = await postWithFile('/resume/parse').expect(403);
 
@@ -796,7 +800,11 @@ describe('Resume endpoints (e2e)', () => {
 
     // E2E-031: plan gating applies to all 4 endpoints
     it('rejects exhausted free user on /resume/match', async () => {
-      setupPlanRejection(PlanTier.STARTER_PACK, 0, 50);
+      setupPlanRejection(
+        PlanTier.STARTER_PACK,
+        0,
+        PLAN_LIMITS[PlanTier.STARTER_PACK].totalRequests,
+      );
 
       const res = await postWithFileAndJD('/resume/match').expect(403);
 
@@ -805,7 +813,11 @@ describe('Resume endpoints (e2e)', () => {
     });
 
     it('rejects exhausted free user on /resume/gaps', async () => {
-      setupPlanRejection(PlanTier.STARTER_PACK, 0, 50);
+      setupPlanRejection(
+        PlanTier.STARTER_PACK,
+        0,
+        PLAN_LIMITS[PlanTier.STARTER_PACK].totalRequests,
+      );
 
       const res = await postWithFileAndJD('/resume/gaps').expect(403);
 
@@ -813,7 +825,11 @@ describe('Resume endpoints (e2e)', () => {
     });
 
     it('rejects exhausted free user on /resume/score', async () => {
-      setupPlanRejection(PlanTier.STARTER_PACK, 0, 50);
+      setupPlanRejection(
+        PlanTier.STARTER_PACK,
+        0,
+        PLAN_LIMITS[PlanTier.STARTER_PACK].totalRequests,
+      );
 
       const res = await postWithFile('/resume/score').expect(403);
 
@@ -1861,7 +1877,10 @@ describe('Plan gating on gaps and score endpoints', () => {
   }
 
   it('rejects basic-tier user on /resume/gaps when monthly limit reached', async () => {
-    setupMonthlyLimitExhausted(PlanTier.STARTER, 500);
+    setupMonthlyLimitExhausted(
+      PlanTier.STARTER,
+      PLAN_LIMITS[PlanTier.STARTER].requestsPerMonth,
+    );
 
     const res = await postPdf('/resume/gaps')
       .field('job_description', VALID_JOB_DESCRIPTION)
@@ -1873,7 +1892,10 @@ describe('Plan gating on gaps and score endpoints', () => {
   });
 
   it('rejects basic-tier user on /resume/score when monthly limit reached', async () => {
-    setupMonthlyLimitExhausted(PlanTier.STARTER, 500);
+    setupMonthlyLimitExhausted(
+      PlanTier.STARTER,
+      PLAN_LIMITS[PlanTier.STARTER].requestsPerMonth,
+    );
 
     const res = await postPdf('/resume/score').expect(403);
 
@@ -1882,7 +1904,10 @@ describe('Plan gating on gaps and score endpoints', () => {
   });
 
   it('rejects pro-tier user on /resume/gaps when monthly limit reached', async () => {
-    setupMonthlyLimitExhausted(PlanTier.PRO, 2000);
+    setupMonthlyLimitExhausted(
+      PlanTier.PRO,
+      PLAN_LIMITS[PlanTier.PRO].requestsPerMonth,
+    );
 
     const res = await postPdf('/resume/gaps')
       .field('job_description', VALID_JOB_DESCRIPTION)
@@ -1894,7 +1919,10 @@ describe('Plan gating on gaps and score endpoints', () => {
   });
 
   it('rejects pro-tier user on /resume/score when monthly limit reached', async () => {
-    setupMonthlyLimitExhausted(PlanTier.PRO, 2000);
+    setupMonthlyLimitExhausted(
+      PlanTier.PRO,
+      PLAN_LIMITS[PlanTier.PRO].requestsPerMonth,
+    );
 
     const res = await postPdf('/resume/score').expect(403);
 

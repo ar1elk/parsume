@@ -10,6 +10,9 @@ interface RateLimitEntry {
 
 @Injectable()
 export class RateLimitService {
+  // TODO: Replace in-memory Map with Redis for multi-instance scalability.
+  // In-memory store loses state on restart and doesn't share across instances.
+  // Use Redis ZRANGEBYSCORE with sliding window for distributed rate limiting.
   private readonly store = new Map<string, RateLimitEntry>();
 
   constructor() {

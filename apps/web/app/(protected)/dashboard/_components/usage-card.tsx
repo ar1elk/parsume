@@ -12,20 +12,13 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { PROTECTED_ROUTES } from '@/lib/constants';
-import { PLANS, PLAN_TIERS } from '@/lib/plans';
-import { USAGE_FULL_PERCENT } from '../consts';
+import {
+  USAGE_FULL_PERCENT,
+  PLAN_DISPLAY_NAMES,
+  SUBSCRIPTION_TIERS,
+} from '../consts';
 import { useUsageRealtime } from '@/hooks/use-usage-realtime';
 import type { UsageResponse } from '@/lib/api-server.types';
-
-const PLAN_DISPLAY_NAMES: Record<string, string> = Object.fromEntries(
-  PLANS.map((plan) => [plan.tier, plan.name]),
-);
-
-const SUBSCRIPTION_TIERS: Set<string> = new Set([
-  PLAN_TIERS.STARTER,
-  PLAN_TIERS.PRO,
-  PLAN_TIERS.BUSINESS,
-]);
 
 interface UsageCardProps {
   userId: string;
