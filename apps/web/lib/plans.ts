@@ -63,7 +63,6 @@ export const PLANS: Plan[] = [
       '$0.05/req overage',
       '120 req/min rate limit',
       'Priority support',
-      'SLA guarantee',
     ],
   },
 ];

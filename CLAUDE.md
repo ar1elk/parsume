@@ -231,6 +231,17 @@ The dashboard usage card updates in real-time via Supabase Realtime. The `usage_
 - Google Gemini had to cut their free tier 50-80% due to abuse
 - The $5 starter pack is the "free trial" — cheap enough for serious developers, expensive enough to filter out everyone else
 
+### Overage Billing — Wallet/Credits Model
+
+Overage is billed via a **prepaid wallet**, not end-of-cycle invoicing. This eliminates the risk of fronting AI costs for overage requests that may never be paid.
+
+- User tops up a wallet/balance (like OpenAI, Twilio)
+- Each overage request deducts from the balance in real-time
+- When balance hits $0, overage requests are blocked
+- Never allow overage without prepaid funds
+- Starter Pack has no overage — hard cap at 50 requests
+- Implementation deferred until payment processor is chosen
+
 ### Unit Economics
 
 - Starter Pack: $5 - $0.75 (processor) - $0.75 (AI) = **$3.50 profit (70%)**
