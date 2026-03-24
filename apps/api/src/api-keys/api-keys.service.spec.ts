@@ -69,9 +69,7 @@ describe('ApiKeysService', () => {
 
   describe('enforceKeyLimit (via generateKey)', () => {
     it('should throw ForbiddenException when key limit reached', async () => {
-      mockFrom.mockReturnValue(
-        buildCountChain(MAX_API_KEYS_PER_USER),
-      );
+      mockFrom.mockReturnValue(buildCountChain(MAX_API_KEYS_PER_USER));
 
       await expect(
         service.generateKey(MOCK_USER_ID, MOCK_KEY_NAME),
@@ -82,9 +80,7 @@ describe('ApiKeysService', () => {
     });
 
     it('should throw InternalServerErrorException on count query error', async () => {
-      mockFrom.mockReturnValue(
-        buildCountChain(null, { message: 'db error' }),
-      );
+      mockFrom.mockReturnValue(buildCountChain(null, { message: 'db error' }));
 
       await expect(
         service.generateKey(MOCK_USER_ID, MOCK_KEY_NAME),
