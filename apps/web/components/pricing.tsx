@@ -55,6 +55,13 @@ export default function Pricing({ user, currentPlanTier }: PricingProps) {
     }
   }
 
+  function isStarterPackForSubscriber(planTier: string): boolean {
+    return (
+      planTier === PLAN_TIERS.STARTER_PACK &&
+      currentIndex > TIER_ORDER.indexOf(planTier)
+    );
+  }
+
   function getButtonLabel(planTier: string): string {
     if (!user)
       return planTier === PLAN_TIERS.STARTER_PACK
@@ -63,13 +70,18 @@ export default function Pricing({ user, currentPlanTier }: PricingProps) {
 
     const planIndex = TIER_ORDER.indexOf(planTier);
     if (planTier === currentPlanTier) return 'Current Plan';
+    if (isStarterPackForSubscriber(planTier)) return 'Starter Pack';
     if (planIndex > currentIndex) return 'Upgrade';
     return 'Downgrade';
   }
 
   function isDisabled(planTier: string): boolean {
     if (!user) return false;
-    return planTier === currentPlanTier || checkoutLoading === planTier;
+    return (
+      planTier === currentPlanTier ||
+      isStarterPackForSubscriber(planTier) ||
+      checkoutLoading === planTier
+    );
   }
 
   return (
