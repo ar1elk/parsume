@@ -10,13 +10,12 @@ import {
   FAILED_TO_GENERATE_KEY,
   FAILED_TO_REVOKE_KEY,
 } from '@/app/messages';
+import { StatusCodes } from 'http-status-codes';
 import type {
   ApiKeyResponse,
   ApiKeyListItem,
   UsageResponse,
 } from './api-server.types';
-
-const HTTP_STATUS_CONFLICT = 409;
 
 interface ApiError extends Error {
   statusCode: number;
@@ -89,7 +88,7 @@ export async function generateApiKey(
     return { result: data };
   } catch (err) {
     const apiError = err as ApiError;
-    if (apiError.statusCode === HTTP_STATUS_CONFLICT) {
+    if (apiError.statusCode === StatusCodes.CONFLICT) {
       return { error: apiError.message };
     }
     return { error: FAILED_TO_GENERATE_KEY };
