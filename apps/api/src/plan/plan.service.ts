@@ -50,7 +50,7 @@ export class PlanService {
       .from('user_plans')
       .insert({
         user_id: userId,
-        plan_tier: PlanTier.UNPAID as string,
+        plan_tier: PlanTier.UNPAID,
         requests_per_month: defaults.requestsPerMonth,
         total_requests: defaults.totalRequests,
       })
@@ -79,11 +79,11 @@ export class PlanService {
     if (logId === null) {
       const plan = await this.getUserPlan(userId);
 
-      if (plan.plan_tier === (PlanTier.UNPAID as string)) {
+      if ((plan.plan_tier as PlanTier) === PlanTier.UNPAID) {
         throw new ForbiddenException(PURCHASE_REQUIRED);
       }
 
-      if (plan.plan_tier === (PlanTier.STARTER_PACK as string)) {
+      if ((plan.plan_tier as PlanTier) === PlanTier.STARTER_PACK) {
         throw new ForbiddenException(STARTER_PACK_EXHAUSTED);
       }
 
