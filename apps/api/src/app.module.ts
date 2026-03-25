@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { createClient } from '@supabase/supabase-js';
+import Redis from 'ioredis';
 import type { Database } from './types/database.types';
 import { LoggerModule } from 'nestjs-pino';
 import type { AIService } from './ai/ai.service';
@@ -18,6 +19,7 @@ import {
   MSWORD_MIME_TYPE,
   NEW_WORD_MIME_TYPE,
   PDF_MIME_TYPE,
+  REDIS_CLIENT_TOKEN,
   SUPABASE_CLIENT_TOKEN,
   TEXT_RESOLVER_TOKEN,
   THROTTLE_LIMIT,
@@ -114,6 +116,15 @@ const DEVELOPMENT_ENV = 'development';
     {
       provide: APP_GUARD,
       useClass: PlanGuard,
+    },
+    {
+      provide: REDIS_CLIENT_TOKEN,
+      useFactory: (config: ConfigService) => {
+        const redisUrl = config.get<string>('REDIS_URL');
+        if (!redisUrl) return null;
+        return new Redis(redisUrl, { maxRetriesPerRequest: 3 });
+      },
+      inject: [ConfigService],
     },
     DocumentService,
     {

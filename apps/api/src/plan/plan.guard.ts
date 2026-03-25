@@ -35,7 +35,7 @@ export class PlanGuard implements CanActivate {
 
     // Check per-tier rate limit before logging usage
     const plan = await this.planService.getUserPlan(userId);
-    this.rateLimitService.checkRateLimit(userId, plan.plan_tier);
+    await this.rateLimitService.checkRateLimit(userId, plan.plan_tier);
 
     request.usageLogId = await this.planService.checkAndLogUsage(
       userId,

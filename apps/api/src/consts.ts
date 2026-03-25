@@ -48,6 +48,8 @@ export const BEARER_PREFIX_LENGTH = 7;
 
 export const SUPABASE_NOT_FOUND_CODE = 'PGRST116';
 
+export const REDIS_CLIENT_TOKEN = 'REDIS_CLIENT';
+
 export const THROTTLE_TTL_MS = 60_000;
 export const THROTTLE_LIMIT = 30;
 
