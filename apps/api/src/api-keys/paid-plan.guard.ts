@@ -17,7 +17,7 @@ export class PaidPlanGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const plan = await this.planService.getUserPlan(request.user.id);
 
-    if (plan.plan_tier === (PlanTier.UNPAID as string)) {
+    if (plan.plan_tier === PlanTier.UNPAID) {
       throw new ForbiddenException(PURCHASE_REQUIRED_FOR_API_KEY);
     }
 

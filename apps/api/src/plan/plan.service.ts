@@ -9,17 +9,14 @@ import type { Database } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN, SUPABASE_NOT_FOUND_CODE } from 'src/consts';
 import {
   PLAN_LOOKUP_FAILED,
+  PURCHASE_REQUIRED,
   REQUEST_LIMIT_REACHED,
+  STARTER_PACK_EXHAUSTED,
   USAGE_QUERY_FAILED,
   USAGE_ROLLBACK_FAILED,
 } from 'src/exceptions';
 import type { UserPlanRow } from './plan.types';
 import { PLAN_LIMITS, PlanTier } from './plan.types';
-
-const PURCHASE_REQUIRED =
-  'Purchase a plan to access the API. Get started with the $5 Starter Pack.';
-const STARTER_PACK_EXHAUSTED =
-  'You have used all 50 starter pack requests. Upgrade to a subscription to continue.';
 
 @Injectable()
 export class PlanService {

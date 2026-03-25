@@ -130,7 +130,7 @@ update public.user_plans
       total_requests = null
   where user_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
 
--- Add some usage logs for the unpaid user (5 of 20 used)
+-- Add some usage logs for the unpaid user (testing — unpaid users can't actually make requests)
 insert into public.usage_logs (user_id, endpoint, created_at) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/parse', now() - interval '4 days'),
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '/resume/score', now() - interval '3 days'),

@@ -52,8 +52,9 @@ Runs on push/PR to `main` and `dev`:
 
 ### Test Users (pre-seeded in seed.sql, password: `password123`)
 
-- `free@example.com` — Starter pack (50 lifetime requests)
-- `basic@example.com` — Starter tier (500/month)
+- `unpaid@example.com` — Unpaid (no plan)
+- `starterpack@example.com` — Starter pack (50 lifetime requests)
+- `starter@example.com` — Starter tier (500/month)
 - `pro@example.com` — Pro tier (2000/month)
 - `enterprise@example.com` — Business tier (6000/month)
 

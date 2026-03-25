@@ -1,4 +1,10 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  OnModuleDestroy,
+} from '@nestjs/common';
+import { RATE_LIMIT_EXCEEDED } from 'src/exceptions';
 import { RATE_LIMITS_PER_MINUTE, PlanTier } from './plan.types';
 
 const WINDOW_MS = 60_000;
@@ -9,15 +15,22 @@ interface RateLimitEntry {
 }
 
 @Injectable()
-export class RateLimitService {
+export class RateLimitService implements OnModuleDestroy {
   // TODO: Replace in-memory Map with Redis for multi-instance scalability.
   // In-memory store loses state on restart and doesn't share across instances.
   // Use Redis ZRANGEBYSCORE with sliding window for distributed rate limiting.
   private readonly store = new Map<string, RateLimitEntry>();
+  private readonly cleanupInterval: NodeJS.Timeout;
 
   constructor() {
-    // Periodic cleanup of stale entries
-    setInterval(() => this.cleanup(), CLEANUP_INTERVAL_MS);
+    this.cleanupInterval = setInterval(
+      () => this.cleanup(),
+      CLEANUP_INTERVAL_MS,
+    );
+  }
+
+  onModuleDestroy(): void {
+    clearInterval(this.cleanupInterval);
   }
 
   checkRateLimit(userId: string, planTier: string): void {
@@ -32,7 +45,7 @@ export class RateLimitService {
 
     if (entry.timestamps.length >= limit) {
       throw new HttpException(
-        `Rate limit exceeded. Maximum ${limit} requests per minute for your plan.`,
+        `${RATE_LIMIT_EXCEEDED}. Maximum ${limit} requests per minute for your plan.`,
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }

@@ -17,12 +17,12 @@ import { PaidPlanGuard } from './paid-plan.guard';
 
 @ApiExcludeController()
 @SkipPlanCheck()
-@UseGuards(PaidPlanGuard)
 @Controller('api-keys')
 export class ApiKeysController {
   constructor(private readonly apiKeysService: ApiKeysService) {}
 
   @Post()
+  @UseGuards(PaidPlanGuard)
   async create(@User() user: SupabaseUser, @Body() dto: CreateApiKeyDto) {
     return this.apiKeysService.generateKey(user.id, dto.name);
   }
