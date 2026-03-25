@@ -64,7 +64,7 @@ export default function PlanCard({
         <CardTitle className="text-xl">
           {name}
           {isCurrent && (
-            <Badge variant="outline" className="ml-2 text-xs">
+            <Badge variant="default" className="ml-2 text-xs">
               Current
             </Badge>
           )}
@@ -115,7 +115,7 @@ export default function PlanCard({
             onClick={onPortal}
             disabled={portalLoading}
           >
-            {portalLoading ? <Spinner /> : 'Manage in Portal'}
+            {portalLoading ? <Spinner /> : 'Downgrade'}
           </Button>
         ) : (
           <Button className="w-full" variant="outline" disabled>

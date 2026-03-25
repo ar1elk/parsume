@@ -28,3 +28,5 @@ export const SUPPORT_EMAIL = 'support@cheetah-res.com';
 
 export const API_KEY_PREFIX = 'cr_live_';
 export const MAX_API_KEYS_PER_USER = 5;
+
+export const AUTH_ROUTES_PREFIX = '/auth/';

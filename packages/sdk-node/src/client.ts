@@ -1,3 +1,18 @@
+import { readFileSync } from "fs";
+import {
+  API_KEY_REQUIRED,
+  AUTH_HEADER,
+  BEARER_PREFIX,
+  DEFAULT_BASE_URL,
+  GAPS_ENDPOINT,
+  JOB_DESCRIPTION_FIELD_NAME,
+  MATCH_ENDPOINT,
+  PARSE_ENDPOINT,
+  RESUME_FIELD_NAME,
+  SCORE_ENDPOINT,
+  UNKNOWN_ERROR,
+  UNKNOWN_ERROR_TYPE,
+} from "./constants";
 import { CheetahResError } from "./errors";
 import type {
   CheetahResOptions,
@@ -9,23 +24,13 @@ import type {
   ScoreResponse,
 } from "./types";
 
-const DEFAULT_BASE_URL = "https://api.cheetah-res.com";
-const PARSE_ENDPOINT = "/resume/parse";
-const MATCH_ENDPOINT = "/resume/match";
-const GAPS_ENDPOINT = "/resume/gaps";
-const SCORE_ENDPOINT = "/resume/score";
-const RESUME_FIELD_NAME = "resume";
-const JOB_DESCRIPTION_FIELD_NAME = "job_description";
-const AUTH_HEADER = "Authorization";
-const BEARER_PREFIX = "Bearer";
-
 export class CheetahRes {
   private readonly apiKey: string;
   private readonly baseUrl: string;
 
   constructor(options: CheetahResOptions) {
     if (!options.apiKey) {
-      throw new Error("apiKey is required");
+      throw new Error(API_KEY_REQUIRED);
     }
     this.apiKey = options.apiKey;
     this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
@@ -47,12 +52,18 @@ export class CheetahRes {
     return this.sendResume<ScoreResponse>(SCORE_ENDPOINT, input);
   }
 
-  private async sendResume<T>(endpoint: string, input: ResumeInput): Promise<T> {
+  private async sendResume<T>(
+    endpoint: string,
+    input: ResumeInput,
+  ): Promise<T> {
     const form = this.buildForm(input);
     return this.request<T>(endpoint, form);
   }
 
-  private async sendResumeWithJob<T>(endpoint: string, input: JobMatchInput): Promise<T> {
+  private async sendResumeWithJob<T>(
+    endpoint: string,
+    input: JobMatchInput,
+  ): Promise<T> {
     const form = this.buildForm(input);
     form.append(JOB_DESCRIPTION_FIELD_NAME, input.jobDescription);
     return this.request<T>(endpoint, form);
@@ -60,11 +71,19 @@ export class CheetahRes {
 
   private buildForm(input: ResumeInput): FormData {
     const form = new FormData();
-    const blob =
-      input.file instanceof Blob
-        ? input.file
-        : new Blob([input.file]);
-    form.append(RESUME_FIELD_NAME, blob, input.filename);
+    let blob: Blob;
+
+    if (typeof input.file === "string") {
+      // File path — read from disk
+      const buffer = readFileSync(input.file);
+      blob = new Blob([buffer]);
+    } else if (input.file instanceof Blob) {
+      blob = input.file;
+    } else {
+      blob = new Blob([input.file]);
+    }
+
+    form.append(RESUME_FIELD_NAME, blob);
     return form;
   }
 
@@ -84,8 +103,8 @@ export class CheetahRes {
     if (!response.ok) {
       throw new CheetahResError(
         response.status,
-        (data.message as string) ?? "Unknown error",
-        (data.error as string) ?? "UnknownError"
+        (data.message as string) ?? UNKNOWN_ERROR,
+        (data.error as string) ?? UNKNOWN_ERROR_TYPE,
       );
     }
 

@@ -1,0 +1,20 @@
+Junior Systems Developer
+
+We are looking for a junior systems developer to join our infrastructure team. You will work on low-level networking components, memory-safe rewrites of legacy C++ modules, and performance-critical data pipelines.
+
+Requirements:
+- 1-2 years experience with Rust and/or C++
+- Understanding of memory management, pointers, and ownership models
+- Familiarity with Linux systems programming (sockets, file I/O, threading)
+- Experience with build systems (CMake, Cargo)
+- Basic understanding of TCP/IP networking
+
+Nice to have:
+- Contributions to open-source Rust crates or C++ libraries
+- Experience with embedded systems or RTOS
+- Familiarity with profiling tools (perf, Valgrind, flamegraphs)
+- Knowledge of unsafe Rust and FFI interop between Rust and C++
+
+Tech stack: Rust, C++17, Linux, Docker, gRPC, Protocol Buffers
+
+Location: Remote | Salary: $70,000-$90,000

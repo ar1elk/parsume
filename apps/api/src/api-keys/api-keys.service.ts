@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto';
 import {
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -8,7 +9,7 @@ import {
 } from '@nestjs/common';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'src/types/database.types';
-import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
+import { SUPABASE_CLIENT_TOKEN, SUPABASE_NOT_FOUND_CODE } from 'src/consts';
 import {
   API_KEY_PREFIX,
   API_KEY_RANDOM_BYTES,
@@ -20,6 +21,9 @@ import {
   API_KEY_NOT_FOUND,
   API_KEY_GENERATION_FAILED,
   API_KEY_LIST_FAILED,
+  API_KEY_REVOKE_FAILED,
+  API_KEY_VALIDATION_FAILED,
+  API_KEY_NAME_ALREADY_EXISTS,
 } from './api-keys.constants';
 import type {
   GenerateKeyResponse,
@@ -38,24 +42,45 @@ export class ApiKeysService {
     return createHash(SHA256_ALGORITHM).update(rawKey).digest(HEX_ENCODING);
   }
 
-  async generateKey(
-    userId: string,
-    name: string,
-  ): Promise<GenerateKeyResponse> {
-    // Check active key count
-    const { count, error: countError } = await this.supabase
+  private async enforceKeyLimit(userId: string): Promise<void> {
+    const { count, error } = await this.supabase
       .from('api_keys')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
       .is('revoked_at', null);
 
-    if (countError) {
+    if (error) {
       throw new InternalServerErrorException(API_KEY_GENERATION_FAILED);
     }
 
     if ((count ?? 0) >= MAX_API_KEYS_PER_USER) {
       throw new ForbiddenException(API_KEY_LIMIT_REACHED);
     }
+  }
+
+  private async enforceUniqueName(userId: string, name: string): Promise<void> {
+    const { count, error } = await this.supabase
+      .from('api_keys')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('name', name)
+      .is('revoked_at', null);
+
+    if (error) {
+      throw new InternalServerErrorException(API_KEY_GENERATION_FAILED);
+    }
+
+    if ((count ?? 0) > 0) {
+      throw new ConflictException(API_KEY_NAME_ALREADY_EXISTS);
+    }
+  }
+
+  async generateKey(
+    userId: string,
+    name: string,
+  ): Promise<GenerateKeyResponse> {
+    await this.enforceKeyLimit(userId);
+    await this.enforceUniqueName(userId, name);
 
     const randomPart = randomBytes(API_KEY_RANDOM_BYTES).toString(HEX_ENCODING);
     const rawKey = `${API_KEY_PREFIX}${randomPart}`;
@@ -96,11 +121,21 @@ export class ApiKeysService {
       .is('revoked_at', null)
       .single();
 
-    if (error || !data) {
+    if (error) {
+      // PGRST116 = no rows found (key doesn't exist or is revoked)
+      if (error.code === SUPABASE_NOT_FOUND_CODE) {
+        return null;
+      }
+      // Real error (network, DB down, etc.) — throw so the caller knows
+      throw new InternalServerErrorException(API_KEY_VALIDATION_FAILED);
+    }
+
+    if (!data) {
       return null;
     }
 
-    // Update last_used_at in the background (fire-and-forget)
+    // Fire-and-forget: `void` discards the Promise without awaiting it,
+    // so the response is not delayed by this background update.
     void this.supabase
       .from('api_keys')
       .update({ last_used_at: new Date().toISOString() })
@@ -140,7 +175,15 @@ export class ApiKeysService {
       .select('id')
       .single();
 
-    if (error || !data) {
+    if (error) {
+      // PGRST116 = no matching row (key not found or already revoked)
+      if (error.code === SUPABASE_NOT_FOUND_CODE) {
+        throw new NotFoundException(API_KEY_NOT_FOUND);
+      }
+      throw new InternalServerErrorException(API_KEY_REVOKE_FAILED);
+    }
+
+    if (!data) {
       throw new NotFoundException(API_KEY_NOT_FOUND);
     }
   }

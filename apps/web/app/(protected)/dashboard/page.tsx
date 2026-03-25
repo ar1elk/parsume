@@ -1,21 +1,25 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { listApiKeys, getUsage } from '@/lib/api-server';
-import type { ApiKeyListItem, UsageResponse } from '@/lib/api-server';
+import type { ApiKeyListItem, UsageResponse } from '@/lib/api-server.types';
 import { getFlash } from '@/lib/flash';
 import { AUTH_ROUTES } from '@/lib/constants';
+import { PLAN_TIERS } from '@/lib/plans';
 import FlashToast from '@/components/flash-toast';
 import DashboardHeader from './_components/dashboard-header';
 import UsageCard from './_components/usage-card';
 import ApiKeyList from './_components/api-key-list';
+import UnpaidCta from './_components/unpaid-cta';
 
 const DEFAULT_USAGE: UsageResponse = {
-  plan: 'free',
+  plan: 'unpaid',
   requestsUsed: 0,
-  requestsLimit: 20,
-  isLifetime: true,
+  requestsLimit: 0,
+  isStarterPack: false,
   periodStart: null,
   periodEnd: null,
+  overageCount: 0,
+  overageCostPerRequest: null,
 };
 
 export default async function DashboardPage() {
@@ -39,12 +43,20 @@ export default async function DashboardPage() {
     // API unavailable — render with defaults
   }
 
+  const isUnpaid = usage.plan === PLAN_TIERS.UNPAID;
+
   return (
     <div className="container mx-auto max-w-4xl px-4 py-12">
       <FlashToast flash={flash} />
       <DashboardHeader email={user.email ?? ''} />
-      <UsageCard usage={usage} />
-      <ApiKeyList initialKeys={keys} />
+      {isUnpaid ? (
+        <UnpaidCta />
+      ) : (
+        <>
+          <UsageCard userId={user.id} usage={usage} />
+          <ApiKeyList initialKeys={keys} />
+        </>
+      )}
     </div>
   );
 }

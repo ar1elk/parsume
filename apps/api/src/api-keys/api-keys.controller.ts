@@ -1,10 +1,19 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
-import { User } from 'src/auth/user.decorator';
 import type { SupabaseUser } from 'src/auth/auth.types';
 import { SkipPlanCheck } from 'src/auth/skip-plan-check.decorator';
+import { User } from 'src/auth/user.decorator';
 import { ApiKeysService } from './api-keys.service';
 import { CreateApiKeyDto } from './dto/create-api-key.dto';
+import { PaidPlanGuard } from './paid-plan.guard';
 
 @ApiExcludeController()
 @SkipPlanCheck()
@@ -13,6 +22,7 @@ export class ApiKeysController {
   constructor(private readonly apiKeysService: ApiKeysService) {}
 
   @Post()
+  @UseGuards(PaidPlanGuard)
   async create(@User() user: SupabaseUser, @Body() dto: CreateApiKeyDto) {
     return this.apiKeysService.generateKey(user.id, dto.name);
   }

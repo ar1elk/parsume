@@ -68,7 +68,7 @@ function createMockSupabaseClient() {
     single: jest.fn().mockResolvedValue({
       data: {
         user_id: VALID_USER_ID,
-        plan_tier: PlanTier.BASIC,
+        plan_tier: PlanTier.STARTER,
         requests_per_month: 500,
         total_requests: null,
       },

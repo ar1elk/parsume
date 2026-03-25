@@ -17,3 +17,8 @@ export const USAGE_QUERY_FAILED = 'Failed to query usage data';
 export const USAGE_ROLLBACK_FAILED = 'Failed to rollback usage log';
 export const RESUME_TEXT_TOO_LONG =
   'Extracted resume text exceeds maximum length';
+export const RATE_LIMIT_EXCEEDED = 'Rate limit exceeded';
+export const PURCHASE_REQUIRED =
+  'Purchase a plan to access the API. Get started with the $5 Starter Pack.';
+export const STARTER_PACK_EXHAUSTED =
+  'You have used all your starter pack requests. Upgrade to a subscription to continue.';

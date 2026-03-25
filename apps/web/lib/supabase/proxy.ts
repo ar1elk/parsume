@@ -1,10 +1,13 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { AUTH_ROUTES, HOME_ENDPOINT, PROTECTED_ROUTES } from '@/lib/constants';
+import {
+  AUTH_ROUTES,
+  AUTH_ROUTES_PREFIX,
+  HOME_ENDPOINT,
+  PROTECTED_ROUTES,
+} from '@/lib/constants';
 
-const AUTH_ROUTES_PREFIX = '/auth/';
-
-export async function updateSession(request: NextRequest) {
+function refreshSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -28,11 +31,13 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // Refresh the session — do not remove this line
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  return { supabase, getResponse: () => supabaseResponse };
+}
 
+function handleRedirects(
+  request: NextRequest,
+  user: { id: string } | null,
+): NextResponse | null {
   const pathname = request.nextUrl.pathname;
 
   // Forward auth code from root to /auth/callback (Supabase redirects to site_url with ?code=)
@@ -54,5 +59,21 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  return supabaseResponse;
+  return null;
+}
+
+export async function updateSession(request: NextRequest) {
+  const { supabase, getResponse } = refreshSession(request);
+
+  // Refresh the session — do not remove this line
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const redirect = handleRedirects(request, user);
+  if (redirect) {
+    return redirect;
+  }
+
+  return getResponse();
 }

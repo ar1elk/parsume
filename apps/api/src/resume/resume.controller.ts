@@ -21,6 +21,7 @@ import {
   API_MATCH_BODY,
   API_PARSE_BODY,
   API_SCORE_BODY,
+  MAX_RESUME_TEXT_LENGTH,
   RESUME_API_GAPS_DESCRIPTION,
   RESUME_API_GAPS_SUMMARY,
   RESUME_API_MATCH_DESCRIPTION,
@@ -30,7 +31,6 @@ import {
   RESUME_API_SCORE_DESCRIPTION,
   RESUME_API_SCORE_SUMMARY,
   RESUME_ROUTE_PREFIX,
-  MAX_RESUME_TEXT_LENGTH,
 } from 'src/consts';
 import { ApiErrorDto } from 'src/dto/api-error.dto';
 import { GapsResponseDto, GapsResumeRequestDto } from 'src/dto/gaps.dto';
@@ -102,7 +102,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file or body provided',
+    description: `Invalid file, body, or extracted text exceeds ${MAX_RESUME_TEXT_LENGTH.toLocaleString()} characters`,
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -143,7 +143,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file or body provided',
+    description: `Invalid file, body, or extracted text exceeds ${MAX_RESUME_TEXT_LENGTH.toLocaleString()} characters`,
     type: ApiErrorDto,
   })
   @ApiResponse({

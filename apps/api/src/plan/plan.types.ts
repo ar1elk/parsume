@@ -1,8 +1,9 @@
 export enum PlanTier {
-  FREE = 'free',
-  BASIC = 'basic',
+  UNPAID = 'unpaid',
+  STARTER_PACK = 'starter_pack',
+  STARTER = 'starter',
   PRO = 'pro',
-  ENTERPRISE = 'enterprise',
+  BUSINESS = 'business',
 }
 
 export interface PlanLimits {
@@ -11,11 +12,15 @@ export interface PlanLimits {
 }
 
 export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
-  [PlanTier.FREE]: {
+  [PlanTier.UNPAID]: {
     requestsPerMonth: 0,
-    totalRequests: 20,
+    totalRequests: 0,
   },
-  [PlanTier.BASIC]: {
+  [PlanTier.STARTER_PACK]: {
+    requestsPerMonth: 0,
+    totalRequests: 50,
+  },
+  [PlanTier.STARTER]: {
     requestsPerMonth: 500,
     totalRequests: null,
   },
@@ -23,10 +28,36 @@ export const PLAN_LIMITS: Record<PlanTier, PlanLimits> = {
     requestsPerMonth: 2000,
     totalRequests: null,
   },
-  [PlanTier.ENTERPRISE]: {
-    requestsPerMonth: 5000,
+  [PlanTier.BUSINESS]: {
+    requestsPerMonth: 6000,
     totalRequests: null,
   },
+};
+
+/**
+ * Overage cost per request for subscription tiers. null = no overage (hard cap).
+ * Must always exceed worst-case AI cost ($0.031/req) to guarantee profitability.
+ */
+export const OVERAGE_COST_PER_REQUEST: Record<PlanTier, number | null> = {
+  [PlanTier.UNPAID]: null,
+  [PlanTier.STARTER_PACK]: null,
+  [PlanTier.STARTER]: 0.08,
+  [PlanTier.PRO]: 0.06,
+  [PlanTier.BUSINESS]: 0.05,
+};
+
+/**
+ * Per-tier rate limits (requests per minute).
+ * TODO: Research optimal rate limits per tier based on competitor benchmarks
+ * (e.g. OpenAI, Anthropic, Twilio) and actual usage patterns post-launch.
+ * Current values are conservative estimates — revisit after gathering production data.
+ */
+export const RATE_LIMITS_PER_MINUTE: Record<PlanTier, number> = {
+  [PlanTier.UNPAID]: 0,
+  [PlanTier.STARTER_PACK]: 10,
+  [PlanTier.STARTER]: 30,
+  [PlanTier.PRO]: 60,
+  [PlanTier.BUSINESS]: 120,
 };
 
 /**
@@ -55,33 +86,40 @@ export const WORST_CASE_COST_PER_REQUEST = 0.031;
 export const AVG_COST_PER_REQUEST = 0.012;
 
 export const PLAN_PRICING: Record<PlanTier, PlanPricing> = {
-  [PlanTier.FREE]: {
+  [PlanTier.UNPAID]: {
     pricePerMonth: 0,
-    maxAiCostPerMonth: 0.62, // 20 lifetime requests × $0.031/req (one-time CAC)
-    avgAiCostPerMonth: 0.24, // 20 × $0.012/req
-    worstCaseMarginPercent: -100,
-    avgCaseMarginPercent: -100,
+    maxAiCostPerMonth: 0,
+    avgAiCostPerMonth: 0,
+    worstCaseMarginPercent: 0,
+    avgCaseMarginPercent: 0,
   },
-  [PlanTier.BASIC]: {
+  [PlanTier.STARTER_PACK]: {
+    pricePerMonth: 5, // one-time, not monthly
+    maxAiCostPerMonth: 1.55, // 50 × $0.031
+    avgAiCostPerMonth: 0.6, // 50 × $0.012
+    worstCaseMarginPercent: 69, // (5 - 1.55) / 5 × 100
+    avgCaseMarginPercent: 88, // (5 - 0.6) / 5 × 100
+  },
+  [PlanTier.STARTER]: {
     pricePerMonth: 29,
-    maxAiCostPerMonth: 15.5, // 500 × $0.031/req
-    avgAiCostPerMonth: 6, // 500 × $0.012/req
+    maxAiCostPerMonth: 15.5, // 500 × $0.031
+    avgAiCostPerMonth: 6, // 500 × $0.012
     worstCaseMarginPercent: 46.6, // (29 - 15.5) / 29 × 100
     avgCaseMarginPercent: 79.3, // (29 - 6) / 29 × 100
   },
   [PlanTier.PRO]: {
-    pricePerMonth: 69,
-    maxAiCostPerMonth: 62, // 2000 × $0.031/req
-    avgAiCostPerMonth: 24, // 2000 × $0.012/req
-    worstCaseMarginPercent: 10.1, // (69 - 62) / 69 × 100
-    avgCaseMarginPercent: 65.2, // (69 - 24) / 69 × 100
+    pricePerMonth: 79,
+    maxAiCostPerMonth: 62, // 2000 × $0.031
+    avgAiCostPerMonth: 24, // 2000 × $0.012
+    worstCaseMarginPercent: 21.5, // (79 - 62) / 79 × 100
+    avgCaseMarginPercent: 69.6, // (79 - 24) / 79 × 100
   },
-  [PlanTier.ENTERPRISE]: {
+  [PlanTier.BUSINESS]: {
     pricePerMonth: 199,
-    maxAiCostPerMonth: 155, // 5000 × $0.031/req
-    avgAiCostPerMonth: 60, // 5000 × $0.012/req
-    worstCaseMarginPercent: 22.1, // (199 - 155) / 199 × 100
-    avgCaseMarginPercent: 69.8, // (199 - 60) / 199 × 100
+    maxAiCostPerMonth: 186, // 6000 × $0.031
+    avgAiCostPerMonth: 72, // 6000 × $0.012
+    worstCaseMarginPercent: 6.5, // (199 - 186) / 199 × 100
+    avgCaseMarginPercent: 63.8, // (199 - 72) / 199 × 100
   },
 };
 
