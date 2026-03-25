@@ -21,6 +21,7 @@ import {
   API_MATCH_BODY,
   API_PARSE_BODY,
   API_SCORE_BODY,
+  MAX_RESUME_TEXT_LENGTH,
   RESUME_API_GAPS_DESCRIPTION,
   RESUME_API_GAPS_SUMMARY,
   RESUME_API_MATCH_DESCRIPTION,
@@ -61,8 +62,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description:
-      'Invalid file type, corrupted file, or extracted text exceeds maximum length',
+    description: `Invalid file type, corrupted file, or extracted text exceeds ${MAX_RESUME_TEXT_LENGTH.toLocaleString()} characters`,
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -102,7 +102,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file, body, or extracted text exceeds maximum length',
+    description: `Invalid file, body, or extracted text exceeds ${MAX_RESUME_TEXT_LENGTH.toLocaleString()} characters`,
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -143,7 +143,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid file, body, or extracted text exceeds maximum length',
+    description: `Invalid file, body, or extracted text exceeds ${MAX_RESUME_TEXT_LENGTH.toLocaleString()} characters`,
     type: ApiErrorDto,
   })
   @ApiResponse({
@@ -184,8 +184,7 @@ export class ResumeController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description:
-      'Invalid file type, corrupted file, or extracted text exceeds maximum length',
+    description: `Invalid file type, corrupted file, or extracted text exceeds ${MAX_RESUME_TEXT_LENGTH.toLocaleString()} characters`,
     type: ApiErrorDto,
   })
   @ApiResponse({
