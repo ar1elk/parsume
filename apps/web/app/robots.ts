@@ -5,6 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
+      disallow: ['/dashboard', '/auth'],
     },
     sitemap: 'https://cheetah-res.com/sitemap.xml',
   };

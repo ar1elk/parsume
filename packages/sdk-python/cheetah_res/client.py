@@ -6,18 +6,24 @@ from typing import BinaryIO, TypeVar, get_type_hints
 
 import httpx
 
+from .constants import (
+    API_KEY_REQUIRED,
+    AUTH_HEADER,
+    BEARER_PREFIX,
+    DEFAULT_BASE_URL,
+    DEFAULT_FILENAME,
+    GAPS_ENDPOINT,
+    JOB_DESCRIPTION_FIELD,
+    MATCH_ENDPOINT,
+    PARSE_ENDPOINT,
+    RESUME_FIELD,
+    SCORE_ENDPOINT,
+    UNKNOWN_ERROR,
+    UNKNOWN_ERROR_TYPE,
+    HTTP_ERROR_THRESHOLD,
+)
 from .errors import CheetahResError
 from .types import GapsResponse, MatchResponse, ParseResponse, ScoreResponse
-
-_DEFAULT_BASE_URL = "https://api.cheetah-res.com"
-_PARSE_ENDPOINT = "/resume/parse"
-_MATCH_ENDPOINT = "/resume/match"
-_GAPS_ENDPOINT = "/resume/gaps"
-_SCORE_ENDPOINT = "/resume/score"
-_RESUME_FIELD = "resume"
-_JOB_DESCRIPTION_FIELD = "job_description"
-_AUTH_HEADER = "Authorization"
-_BEARER_PREFIX = "Bearer"
 
 T = TypeVar("T")
 
@@ -49,99 +55,143 @@ def _to_dataclass(cls: type[T], data: dict) -> T:
     return cls(**kwargs)
 
 
-class CheetahRes:
-    """Official Python client for the Cheetah-Res API."""
+def _prepare_file(file: str | Path | BinaryIO) -> tuple[str, BinaryIO]:
+    """Prepare a file for upload. Accepts a path string, Path object, or file-like object."""
+    if isinstance(file, (str, Path)):
+        path = Path(file)
+        return (path.name, open(path, "rb"))
+    return (DEFAULT_FILENAME, file)
 
-    def __init__(self, api_key: str, *, base_url: str = _DEFAULT_BASE_URL) -> None:
+
+class CheetahRes:
+    """Official Python client for the Cheetah-Res API (synchronous)."""
+
+    def __init__(self, *, api_key: str, base_url: str = DEFAULT_BASE_URL) -> None:
         if not api_key:
-            raise ValueError("api_key is required")
+            raise ValueError(API_KEY_REQUIRED)
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
 
-    def parse(self, file: str | Path | BinaryIO, filename: str | None = None) -> ParseResponse:
+    def parse(self, file: str | Path | BinaryIO) -> ParseResponse:
         """Extract structured data from a resume."""
-        return self._send_resume(_PARSE_ENDPOINT, file, filename, ParseResponse)
+        return self._post(PARSE_ENDPOINT, file, ParseResponse)
 
     def match(
         self,
         file: str | Path | BinaryIO,
         job_description: str,
-        filename: str | None = None,
     ) -> MatchResponse:
         """Match a resume against a job description."""
-        return self._send_resume_with_job(
-            _MATCH_ENDPOINT, file, job_description, filename, MatchResponse
-        )
+        return self._post(MATCH_ENDPOINT, file, MatchResponse, job_description=job_description)
 
     def gaps(
         self,
         file: str | Path | BinaryIO,
         job_description: str,
-        filename: str | None = None,
     ) -> GapsResponse:
         """Analyze skill gaps for a job."""
-        return self._send_resume_with_job(
-            _GAPS_ENDPOINT, file, job_description, filename, GapsResponse
-        )
+        return self._post(GAPS_ENDPOINT, file, GapsResponse, job_description=job_description)
 
-    def score(self, file: str | Path | BinaryIO, filename: str | None = None) -> ScoreResponse:
+    def score(self, file: str | Path | BinaryIO) -> ScoreResponse:
         """Score resume quality and ATS readiness."""
-        return self._send_resume(_SCORE_ENDPOINT, file, filename, ScoreResponse)
+        return self._post(SCORE_ENDPOINT, file, ScoreResponse)
 
-    def _send_resume(
-        self, endpoint: str, file: str | Path | BinaryIO, filename: str | None, cls: type[T]
-    ) -> T:
-        file_tuple = self._prepare_file(file, filename)
-        return self._request(endpoint, {_RESUME_FIELD: file_tuple}, {}, cls)
-
-    def _send_resume_with_job(
+    def _post(
         self,
         endpoint: str,
         file: str | Path | BinaryIO,
-        job_description: str,
-        filename: str | None,
         cls: type[T],
+        *,
+        job_description: str | None = None,
     ) -> T:
-        file_tuple = self._prepare_file(file, filename)
-        return self._request(
-            endpoint,
-            {_RESUME_FIELD: file_tuple},
-            {_JOB_DESCRIPTION_FIELD: job_description},
-            cls,
-        )
+        filename, file_obj = _prepare_file(file)
+        files = {RESUME_FIELD: (filename, file_obj)}
+        data = {}
+        if job_description is not None:
+            data[JOB_DESCRIPTION_FIELD] = job_description
 
-    def _prepare_file(
-        self, file: str | Path | BinaryIO, filename: str | None
-    ) -> tuple[str, BinaryIO]:
-        if isinstance(file, (str, Path)):
-            path = Path(file)
-            return (filename or path.name, open(path, "rb"))
-        return (filename or "resume.pdf", file)
-
-    def _request(
-        self,
-        endpoint: str,
-        files: dict,
-        data: dict,
-        cls: type[T],
-    ) -> T:
         url = f"{self._base_url}{endpoint}"
-
         with httpx.Client() as client:
             response = client.post(
                 url,
-                headers={_AUTH_HEADER: f"{_BEARER_PREFIX} {self._api_key}"},
+                headers={AUTH_HEADER: f"{BEARER_PREFIX} {self._api_key}"},
                 files=files,
                 data=data,
             )
 
         body = response.json()
-
-        if response.status_code >= 400:
+        if response.status_code >= HTTP_ERROR_THRESHOLD:
             raise CheetahResError(
                 status_code=response.status_code,
-                message=body.get("message", "Unknown error"),
-                error_type=body.get("error", "UnknownError"),
+                message=body.get("message", UNKNOWN_ERROR),
+                error_type=body.get("error", UNKNOWN_ERROR_TYPE),
+            )
+
+        return _to_dataclass(cls, body)
+
+
+class AsyncCheetahRes:
+    """Official Python client for the Cheetah-Res API (asynchronous)."""
+
+    def __init__(self, *, api_key: str, base_url: str = DEFAULT_BASE_URL) -> None:
+        if not api_key:
+            raise ValueError(API_KEY_REQUIRED)
+        self._api_key = api_key
+        self._base_url = base_url.rstrip("/")
+
+    async def parse(self, file: str | Path | BinaryIO) -> ParseResponse:
+        """Extract structured data from a resume."""
+        return await self._post(PARSE_ENDPOINT, file, ParseResponse)
+
+    async def match(
+        self,
+        file: str | Path | BinaryIO,
+        job_description: str,
+    ) -> MatchResponse:
+        """Match a resume against a job description."""
+        return await self._post(MATCH_ENDPOINT, file, MatchResponse, job_description=job_description)
+
+    async def gaps(
+        self,
+        file: str | Path | BinaryIO,
+        job_description: str,
+    ) -> GapsResponse:
+        """Analyze skill gaps for a job."""
+        return await self._post(GAPS_ENDPOINT, file, GapsResponse, job_description=job_description)
+
+    async def score(self, file: str | Path | BinaryIO) -> ScoreResponse:
+        """Score resume quality and ATS readiness."""
+        return await self._post(SCORE_ENDPOINT, file, ScoreResponse)
+
+    async def _post(
+        self,
+        endpoint: str,
+        file: str | Path | BinaryIO,
+        cls: type[T],
+        *,
+        job_description: str | None = None,
+    ) -> T:
+        filename, file_obj = _prepare_file(file)
+        files = {RESUME_FIELD: (filename, file_obj)}
+        data = {}
+        if job_description is not None:
+            data[JOB_DESCRIPTION_FIELD] = job_description
+
+        url = f"{self._base_url}{endpoint}"
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                url,
+                headers={AUTH_HEADER: f"{BEARER_PREFIX} {self._api_key}"},
+                files=files,
+                data=data,
+            )
+
+        body = response.json()
+        if response.status_code >= HTTP_ERROR_THRESHOLD:
+            raise CheetahResError(
+                status_code=response.status_code,
+                message=body.get("message", UNKNOWN_ERROR),
+                error_type=body.get("error", UNKNOWN_ERROR_TYPE),
             )
 
         return _to_dataclass(cls, body)

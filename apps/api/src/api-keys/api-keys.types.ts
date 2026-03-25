@@ -22,5 +22,4 @@ export interface ApiKeyListItem {
 
 export interface ValidatedApiKeyUser {
   id: string;
-  email?: string;
 }

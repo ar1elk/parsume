@@ -29,12 +29,12 @@ const faqs = [
   {
     question: 'What happens if I exceed my request limit?',
     answer:
-      "You'll receive a 429 error indicating your quota has been exceeded. You can upgrade your plan anytime, and the new limits apply immediately.",
+      "For the Starter Pack, requests are blocked once all 50 are used. For subscription plans (Starter, Pro, Business), you can exceed your included requests and overage is billed at your tier's per-request rate ($0.08, $0.06, or $0.05 respectively).",
   },
   {
-    question: 'Can I test the API before committing?',
+    question: 'Can I test the API before committing to a subscription?',
     answer:
-      'Yes! Our Trial plan gives you 20 free requests with full access to all endpoints. No credit card required.',
+      "Yes! Our $5 Starter Pack gives you 50 API requests with full access to all 4 endpoints. No subscription, no expiration. It's the easiest way to evaluate the API before committing to a monthly plan.",
   },
   {
     question: 'How fast are the API responses?',

@@ -8,69 +8,22 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { API_URL, AUTH_ROUTES } from '@/lib/constants';
-
-const SWAGGER_URL = `${API_URL}/docs`;
-
-const ENDPOINTS = [
-  {
-    method: 'POST',
-    path: '/resume/parse',
-    description: 'Extract structured data from a resume (PDF or DOCX)',
-  },
-  {
-    method: 'POST',
-    path: '/resume/match',
-    description:
-      'Match a resume against a job description and get a compatibility score',
-  },
-  {
-    method: 'POST',
-    path: '/resume/gaps',
-    description:
-      'Analyze skill gaps between a resume and a job description with actionable recommendations',
-  },
-  {
-    method: 'POST',
-    path: '/resume/score',
-    description:
-      'Score resume quality and ATS readiness with section-by-section breakdown',
-  },
-];
-
-const NODE_INSTALL = 'npm install @cheetah-res/sdk';
-const PYTHON_INSTALL = 'pip install cheetah-res';
-
-const NODE_EXAMPLE = `import { CheetahRes } from '@cheetah-res/sdk';
-import { readFileSync } from 'fs';
-
-const client = new CheetahRes({
-  apiKey: 'YOUR_API_KEY',
-});
-
-const parsed = await client.parse({
-  file: readFileSync('resume.pdf'),
-  filename: 'resume.pdf',
-});
-
-console.log(parsed.personal_info?.full_name);
-console.log(parsed.skills?.technical);`;
-
-const PYTHON_EXAMPLE = `from cheetah_res import CheetahRes
-
-client = CheetahRes(api_key="YOUR_API_KEY")
-
-parsed = client.parse("resume.pdf")
-
-print(parsed.personal_info.full_name)
-print(parsed.skills.technical)`;
+import { AUTH_ROUTES, HOME_ENDPOINT } from '@/lib/constants';
+import {
+  SWAGGER_URL,
+  ENDPOINTS,
+  NODE_INSTALL,
+  PYTHON_INSTALL,
+  NODE_EXAMPLE,
+  PYTHON_EXAMPLE,
+} from './constants';
 
 export default function DocsPage() {
   return (
     <main className="min-h-screen bg-background">
       <div className="container mx-auto max-w-4xl px-4 py-12">
         <Link
-          href="/"
+          href={HOME_ENDPOINT}
           className="mb-8 inline-flex min-h-[44px] items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
@@ -122,9 +75,8 @@ export default function DocsPage() {
           <section>
             <h2 className="mb-4 text-xl font-semibold">2. Get your API key</h2>
             <p className="mb-4 text-muted-foreground">
-              Sign up for a free account and generate an API key from your
-              dashboard. The free tier includes 20 lifetime requests — no credit
-              card required.
+              Sign up and purchase the $5 starter pack to generate your API key
+              from the dashboard. Includes 50 API requests to get started.
             </p>
             <Button asChild>
               <Link href={AUTH_ROUTES.SIGNUP}>Get your API key</Link>

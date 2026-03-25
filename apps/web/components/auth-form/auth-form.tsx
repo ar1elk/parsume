@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { PASSWORDS_DO_NOT_MATCH } from '@/app/messages';
 import { AUTH_ROUTES, HOME_ENDPOINT, PROTECTED_ROUTES } from '@/lib/constants';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -38,7 +39,7 @@ export default function AuthForm({ authType, handleSubmit }: AuthFormProps) {
     setLoading(true);
 
     if (!isLogin && password !== confirmPassword) {
-      toast.error('Passwords do not match');
+      toast.error(PASSWORDS_DO_NOT_MATCH);
       setLoading(false);
       return;
     }
@@ -55,23 +56,24 @@ export default function AuthForm({ authType, handleSubmit }: AuthFormProps) {
 
     if (isLogin) {
       window.location.replace(PROTECTED_ROUTES.DASHBOARD);
-    } else {
-      router.push(HOME_ENDPOINT);
+      return;
     }
+
+    router.push(HOME_ENDPOINT);
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <LogoLink />
+          <LogoLink className="mx-auto mb-4" />
           <CardTitle className="text-xl">
             {isLogin ? 'Sign in to your account' : 'Create your account'}
           </CardTitle>
           <CardDescription>
             {isLogin
               ? 'Enter your email and password to continue'
-              : 'Sign up to get your API key and start building'}
+              : 'Sign up to start parsing resumes in minutes'}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleFormSubmit}>

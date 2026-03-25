@@ -1,6 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Anthropic from '@anthropic-ai/sdk';
-import Stripe from 'stripe';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -32,14 +31,14 @@ import { HealthController } from './health/health.controller';
 import { getMaxFileSizeBytes } from './helpers';
 import { PlanGuard } from './plan/plan.guard';
 import { PlanService } from './plan/plan.service';
+import { RateLimitService } from './plan/rate-limit.service';
 import { UsageRollbackInterceptor } from './plan/usage-rollback.interceptor';
 import { CustomThrottlerGuard } from './throttler/custom-throttler.guard';
 import { ApiKeysController } from './api-keys/api-keys.controller';
 import { ApiKeysService } from './api-keys/api-keys.service';
 import { BillingController } from './billing/billing.controller';
-import { STRIPE_CLIENT_TOKEN } from './billing/billing.constants';
 import { BillingService } from './billing/billing.service';
-import { StripeWebhookController } from './billing/stripe-webhook.controller';
+import { WebhookController } from './billing/webhook.controller';
 import { ResumeController } from './resume/resume.controller';
 import { ResumeService } from './resume/resume.service';
 import type { TextResolver } from './types';
@@ -72,7 +71,7 @@ const DEVELOPMENT_ENV = 'development';
     ApiKeysController,
     UsageController,
     BillingController,
-    StripeWebhookController,
+    WebhookController,
   ],
   providers: [
     {
@@ -138,23 +137,11 @@ const DEVELOPMENT_ENV = 'development';
       },
       inject: [ConfigService],
     },
-    {
-      provide: STRIPE_CLIENT_TOKEN,
-      useFactory: (config: ConfigService) => {
-        const key = config.get<string>('STRIPE_SECRET_KEY');
-        if (!key) {
-          return null;
-        }
-        return new Stripe(key, {
-          apiVersion: '2026-02-25.clover',
-        });
-      },
-      inject: [ConfigService],
-    },
     ApiKeysService,
     UsageService,
     BillingService,
     PlanService,
+    RateLimitService,
     {
       provide: APP_INTERCEPTOR,
       useClass: UsageRollbackInterceptor,

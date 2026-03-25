@@ -4,10 +4,22 @@ import { createClient } from '@/lib/supabase/server';
 import { API_URL } from '@/lib/constants';
 import type { ActionResult } from '@/app/types/action-result';
 import {
+  NOT_AUTHENTICATED,
+  GENERIC_AUTH_ERROR,
   SUCCESSFULLY_REVOKED_KEY,
   FAILED_TO_GENERATE_KEY,
   FAILED_TO_REVOKE_KEY,
 } from '@/app/messages';
+import { StatusCodes } from 'http-status-codes';
+import type {
+  ApiKeyResponse,
+  ApiKeyListItem,
+  UsageResponse,
+} from './api-server.types';
+
+interface ApiError extends Error {
+  statusCode: number;
+}
 
 async function getToken(): Promise<string> {
   const supabase = await createClient();
@@ -15,15 +27,26 @@ async function getToken(): Promise<string> {
     data: { user },
     error,
   } = await supabase.auth.getUser();
-  if (error || !user) {
-    throw new Error('Not authenticated');
+
+  if (error) {
+    throw new Error(GENERIC_AUTH_ERROR);
   }
+
+  if (!user) {
+    throw new Error(NOT_AUTHENTICATED);
+  }
+
+  // getUser() validates the JWT server-side. We still need the access_token
+  // to forward to the API. getSession() is acceptable here because we already
+  // validated the user above — we only need the cached token string.
   const {
     data: { session },
   } = await supabase.auth.getSession();
+
   if (!session?.access_token) {
-    throw new Error('Not authenticated');
+    throw new Error(NOT_AUTHENTICATED);
   }
+
   return session.access_token;
 }
 
@@ -43,49 +66,15 @@ async function apiFetch<T>(
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.message ?? `Request failed`);
+    const error = new Error(body.message ?? 'Request failed');
+    (error as ApiError).statusCode = res.status;
+    throw error;
   }
 
   return res.json() as Promise<T>;
 }
 
-// ─── Types ──────────────────────────────────────────────
-
-export interface ApiKeyResponse {
-  id: string;
-  key: string;
-  prefix: string;
-  name: string;
-  createdAt: string;
-}
-
-export interface ApiKeyListItem {
-  id: string;
-  prefix: string;
-  name: string;
-  createdAt: string;
-  lastUsedAt: string | null;
-  revoked: boolean;
-}
-
-export interface UsageResponse {
-  plan: string;
-  requestsUsed: number;
-  requestsLimit: number;
-  isLifetime: boolean;
-  periodStart: string | null;
-  periodEnd: string | null;
-}
-
-interface CheckoutResponse {
-  url: string;
-}
-
-interface PortalResponse {
-  url: string;
-}
-
-// ─── API Key Actions ────────────────────────────────────
+// ── API Key Actions ────────────────────────────────────
 
 export async function generateApiKey(
   name: string,
@@ -97,7 +86,11 @@ export async function generateApiKey(
       body: JSON.stringify({ name }),
     });
     return { result: data };
-  } catch {
+  } catch (err) {
+    const apiError = err as ApiError;
+    if (apiError.statusCode === StatusCodes.CONFLICT) {
+      return { error: apiError.message };
+    }
     return { error: FAILED_TO_GENERATE_KEY };
   }
 }
@@ -117,14 +110,22 @@ export async function revokeApiKey(id: string): Promise<ActionResult> {
   }
 }
 
-// ─── Usage Actions ──────────────────────────────────────
+// ── Usage Actions ──────────────────────────────────────
 
 export async function getUsage(): Promise<UsageResponse> {
   const token = await getToken();
   return apiFetch<UsageResponse>('/usage', token);
 }
 
-// ─── Billing Actions ────────────────────────────────────
+// ── Billing Actions ────────────────────────────────────
+
+interface CheckoutResponse {
+  url: string;
+}
+
+interface PortalResponse {
+  url: string;
+}
 
 export async function createCheckoutSession(planTier: string): Promise<string> {
   const token = await getToken();

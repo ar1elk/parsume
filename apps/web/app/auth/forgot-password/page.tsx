@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
               />
             </div>
           </CardContent>
-          <CardFooter className="flex flex-col gap-4">
+          <CardFooter className="mt-4 flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? <Spinner /> : 'Send Reset Link'}
             </Button>

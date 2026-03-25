@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HOME_ENDPOINT } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -26,7 +27,7 @@ export default function NotFound() {
         </CardHeader>
         <CardFooter className="justify-center">
           <Button asChild>
-            <Link href="/">Go home</Link>
+            <Link href={HOME_ENDPOINT}>Go home</Link>
           </Button>
         </CardFooter>
       </Card>

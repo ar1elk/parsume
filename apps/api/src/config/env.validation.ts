@@ -45,36 +45,6 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   NODE_ENV?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  STRIPE_SECRET_KEY?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  STRIPE_WEBHOOK_SECRET?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  STRIPE_PRICE_BASIC?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  STRIPE_PRICE_PRO?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  STRIPE_PRICE_ENTERPRISE?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  WEB_URL?: string;
 }
 
 export function validate(

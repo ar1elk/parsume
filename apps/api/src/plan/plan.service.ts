@@ -9,7 +9,9 @@ import type { Database } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN, SUPABASE_NOT_FOUND_CODE } from 'src/consts';
 import {
   PLAN_LOOKUP_FAILED,
+  PURCHASE_REQUIRED,
   REQUEST_LIMIT_REACHED,
+  STARTER_PACK_EXHAUSTED,
   USAGE_QUERY_FAILED,
   USAGE_ROLLBACK_FAILED,
 } from 'src/exceptions';
@@ -42,13 +44,13 @@ export class PlanService {
   }
 
   private async createDefaultPlan(userId: string): Promise<UserPlanRow> {
-    const defaults = PLAN_LIMITS[PlanTier.FREE];
+    const defaults = PLAN_LIMITS[PlanTier.UNPAID];
 
     const { data, error } = await this.supabase
       .from('user_plans')
       .insert({
         user_id: userId,
-        plan_tier: PlanTier.FREE as string,
+        plan_tier: PlanTier.UNPAID,
         requests_per_month: defaults.requestsPerMonth,
         total_requests: defaults.totalRequests,
       })
@@ -76,11 +78,16 @@ export class PlanService {
 
     if (logId === null) {
       const plan = await this.getUserPlan(userId);
-      if (plan.total_requests !== null) {
-        throw new ForbiddenException(
-          `${REQUEST_LIMIT_REACHED}. You have used all ${plan.total_requests} trial requests. Please upgrade your plan.`,
-        );
+
+      if ((plan.plan_tier as PlanTier) === PlanTier.UNPAID) {
+        throw new ForbiddenException(PURCHASE_REQUIRED);
       }
+
+      if ((plan.plan_tier as PlanTier) === PlanTier.STARTER_PACK) {
+        throw new ForbiddenException(STARTER_PACK_EXHAUSTED);
+      }
+
+      // Subscription tiers should never reach here (RPC allows overage)
       throw new ForbiddenException(
         `${REQUEST_LIMIT_REACHED}. Limit: ${plan.requests_per_month} requests/month (${plan.plan_tier} plan)`,
       );
