@@ -115,7 +115,7 @@ export default function PlanCard({
             onClick={onPortal}
             disabled={portalLoading}
           >
-            {portalLoading ? <Spinner /> : 'Manage in Portal'}
+            {portalLoading ? <Spinner /> : 'Downgrade'}
           </Button>
         ) : (
           <Button className="w-full" variant="outline" disabled>

@@ -39,7 +39,7 @@ import {
 } from 'src/exceptions';
 import { PlanGuard } from 'src/plan/plan.guard';
 import { PlanService } from 'src/plan/plan.service';
-import { PlanTier } from 'src/plan/plan.types';
+import { PLAN_LIMITS, PlanTier } from 'src/plan/plan.types';
 import { UsageRollbackInterceptor } from 'src/plan/usage-rollback.interceptor';
 import { HealthController } from 'src/health/health.controller';
 import { ResumeController } from 'src/resume/resume.controller';
@@ -242,7 +242,7 @@ function createMockSupabaseClient(overrides: {
       overrides.getUserPlanResult ?? {
         data: {
           user_id: VALID_USER_ID,
-          plan_tier: PlanTier.BASIC,
+          plan_tier: PlanTier.STARTER,
           requests_per_month: 500,
           total_requests: null,
         },
@@ -482,9 +482,9 @@ describe('Resume endpoints (e2e)', () => {
         single: jest.fn().mockResolvedValue({
           data: {
             user_id: VALID_USER_ID,
-            plan_tier: PlanTier.FREE,
+            plan_tier: PlanTier.STARTER_PACK,
             requests_per_month: 0,
-            total_requests: 20,
+            total_requests: 50,
           },
           error: null,
         }),
@@ -504,7 +504,7 @@ describe('Resume endpoints (e2e)', () => {
         single: jest.fn().mockResolvedValue({
           data: {
             user_id: VALID_USER_ID,
-            plan_tier: PlanTier.BASIC,
+            plan_tier: PlanTier.STARTER,
             requests_per_month: 500,
             total_requests: null,
           },
@@ -516,7 +516,7 @@ describe('Resume endpoints (e2e)', () => {
 
       expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
       expect(res.body.message).toContain('500 requests/month');
-      expect(res.body.message).toContain(PlanTier.BASIC);
+      expect(res.body.message).toContain(PlanTier.STARTER);
     });
   });
 
@@ -785,7 +785,11 @@ describe('Resume endpoints (e2e)', () => {
 
     // E2E-027: Pro tier monthly limit exceeded
     it('rejects when pro-tier monthly limit is reached', async () => {
-      setupPlanRejection(PlanTier.PRO, 2000, null);
+      setupPlanRejection(
+        PlanTier.PRO,
+        PLAN_LIMITS[PlanTier.PRO].requestsPerMonth,
+        null,
+      );
 
       const res = await postWithFile('/resume/parse').expect(403);
 
@@ -796,7 +800,11 @@ describe('Resume endpoints (e2e)', () => {
 
     // E2E-031: plan gating applies to all 4 endpoints
     it('rejects exhausted free user on /resume/match', async () => {
-      setupPlanRejection(PlanTier.FREE, 0, 20);
+      setupPlanRejection(
+        PlanTier.STARTER_PACK,
+        0,
+        PLAN_LIMITS[PlanTier.STARTER_PACK].totalRequests,
+      );
 
       const res = await postWithFileAndJD('/resume/match').expect(403);
 
@@ -805,7 +813,11 @@ describe('Resume endpoints (e2e)', () => {
     });
 
     it('rejects exhausted free user on /resume/gaps', async () => {
-      setupPlanRejection(PlanTier.FREE, 0, 20);
+      setupPlanRejection(
+        PlanTier.STARTER_PACK,
+        0,
+        PLAN_LIMITS[PlanTier.STARTER_PACK].totalRequests,
+      );
 
       const res = await postWithFileAndJD('/resume/gaps').expect(403);
 
@@ -813,7 +825,11 @@ describe('Resume endpoints (e2e)', () => {
     });
 
     it('rejects exhausted free user on /resume/score', async () => {
-      setupPlanRejection(PlanTier.FREE, 0, 20);
+      setupPlanRejection(
+        PlanTier.STARTER_PACK,
+        0,
+        PLAN_LIMITS[PlanTier.STARTER_PACK].totalRequests,
+      );
 
       const res = await postWithFile('/resume/score').expect(403);
 
@@ -1320,9 +1336,9 @@ describe('Resume endpoints (e2e)', () => {
         single: jest.fn().mockResolvedValue({
           data: {
             user_id: VALID_USER_ID,
-            plan_tier: PlanTier.FREE,
+            plan_tier: PlanTier.STARTER_PACK,
             requests_per_month: 0,
-            total_requests: 20,
+            total_requests: 50,
           },
           error: null,
         }),
@@ -1434,9 +1450,9 @@ describe('Resume endpoints (e2e)', () => {
         single: jest.fn().mockResolvedValue({
           data: {
             user_id: VALID_USER_ID,
-            plan_tier: PlanTier.FREE,
+            plan_tier: PlanTier.STARTER_PACK,
             requests_per_month: 0,
-            total_requests: 20,
+            total_requests: 50,
           },
           error: null,
         }),
@@ -1456,9 +1472,9 @@ describe('Resume endpoints (e2e)', () => {
         single: jest.fn().mockResolvedValue({
           data: {
             user_id: VALID_USER_ID,
-            plan_tier: PlanTier.FREE,
+            plan_tier: PlanTier.STARTER_PACK,
             requests_per_month: 0,
-            total_requests: 20,
+            total_requests: 50,
           },
           error: null,
         }),
@@ -1861,7 +1877,10 @@ describe('Plan gating on gaps and score endpoints', () => {
   }
 
   it('rejects basic-tier user on /resume/gaps when monthly limit reached', async () => {
-    setupMonthlyLimitExhausted(PlanTier.BASIC, 500);
+    setupMonthlyLimitExhausted(
+      PlanTier.STARTER,
+      PLAN_LIMITS[PlanTier.STARTER].requestsPerMonth,
+    );
 
     const res = await postPdf('/resume/gaps')
       .field('job_description', VALID_JOB_DESCRIPTION)
@@ -1869,11 +1888,14 @@ describe('Plan gating on gaps and score endpoints', () => {
 
     expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
     expect(res.body.message).toContain('500 requests/month');
-    expect(res.body.message).toContain(PlanTier.BASIC);
+    expect(res.body.message).toContain(PlanTier.STARTER);
   });
 
   it('rejects basic-tier user on /resume/score when monthly limit reached', async () => {
-    setupMonthlyLimitExhausted(PlanTier.BASIC, 500);
+    setupMonthlyLimitExhausted(
+      PlanTier.STARTER,
+      PLAN_LIMITS[PlanTier.STARTER].requestsPerMonth,
+    );
 
     const res = await postPdf('/resume/score').expect(403);
 
@@ -1882,7 +1904,10 @@ describe('Plan gating on gaps and score endpoints', () => {
   });
 
   it('rejects pro-tier user on /resume/gaps when monthly limit reached', async () => {
-    setupMonthlyLimitExhausted(PlanTier.PRO, 2000);
+    setupMonthlyLimitExhausted(
+      PlanTier.PRO,
+      PLAN_LIMITS[PlanTier.PRO].requestsPerMonth,
+    );
 
     const res = await postPdf('/resume/gaps')
       .field('job_description', VALID_JOB_DESCRIPTION)
@@ -1894,7 +1919,10 @@ describe('Plan gating on gaps and score endpoints', () => {
   });
 
   it('rejects pro-tier user on /resume/score when monthly limit reached', async () => {
-    setupMonthlyLimitExhausted(PlanTier.PRO, 2000);
+    setupMonthlyLimitExhausted(
+      PlanTier.PRO,
+      PLAN_LIMITS[PlanTier.PRO].requestsPerMonth,
+    );
 
     const res = await postPdf('/resume/score').expect(403);
 
@@ -1976,9 +2004,9 @@ describe('Default plan creation', () => {
     const createdPlan = {
       id: 'new-plan-id',
       user_id: 'test-user-id',
-      plan_tier: 'free',
+      plan_tier: 'unpaid',
       requests_per_month: 0,
-      total_requests: 20,
+      total_requests: 0,
       created_at: '2026-01-01T00:00:00Z',
       updated_at: '2026-01-01T00:00:00Z',
     };

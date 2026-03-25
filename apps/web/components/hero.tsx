@@ -33,7 +33,7 @@ export default function Hero({ user }: HeroProps) {
               <Link
                 href={user ? PROTECTED_ROUTES.DASHBOARD : AUTH_ROUTES.SIGNUP}
               >
-                {user ? 'Go to Dashboard' : 'Start Free Trial'}
+                {user ? 'Go to Dashboard' : 'Get Started'}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </Button>

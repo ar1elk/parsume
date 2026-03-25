@@ -2,20 +2,33 @@ import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PlanGuard } from './plan.guard';
 import { PlanService } from './plan.service';
+import { RateLimitService } from './rate-limit.service';
 
 const MOCK_LOG_ID = '550e8400-e29b-41d4-a716-446655440000';
 
 describe('PlanGuard', () => {
   let guard: PlanGuard;
-  let mockPlanService: { checkAndLogUsage: jest.Mock };
+  let mockPlanService: {
+    checkAndLogUsage: jest.Mock;
+    getUserPlan: jest.Mock;
+  };
+  let mockRateLimitService: { checkRateLimit: jest.Mock };
   let reflector: Reflector;
 
   beforeEach(() => {
     mockPlanService = {
       checkAndLogUsage: jest.fn().mockResolvedValue(MOCK_LOG_ID),
+      getUserPlan: jest.fn().mockResolvedValue({ plan_tier: 'starter' }),
+    };
+    mockRateLimitService = {
+      checkRateLimit: jest.fn(),
     };
     reflector = new Reflector();
-    guard = new PlanGuard(mockPlanService as unknown as PlanService, reflector);
+    guard = new PlanGuard(
+      mockPlanService as unknown as PlanService,
+      mockRateLimitService as unknown as RateLimitService,
+      reflector,
+    );
   });
 
   function createContext(
@@ -49,6 +62,10 @@ describe('PlanGuard', () => {
     const result = await guard.canActivate(context);
 
     expect(result).toBe(true);
+    expect(mockRateLimitService.checkRateLimit).toHaveBeenCalledWith(
+      'user-123',
+      'starter',
+    );
     expect(mockPlanService.checkAndLogUsage).toHaveBeenCalledWith(
       'user-123',
       'POST /resume/parse',

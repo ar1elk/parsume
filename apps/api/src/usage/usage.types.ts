@@ -5,4 +5,6 @@ export interface UsageResponse {
   isStarterPack: boolean;
   periodStart: string | null;
   periodEnd: string | null;
+  overageCount: number;
+  overageCostPerRequest: number | null;
 }

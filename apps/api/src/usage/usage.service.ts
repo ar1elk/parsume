@@ -6,6 +6,7 @@ import {
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import { PlanService } from 'src/plan/plan.service';
+import { OVERAGE_COST_PER_REQUEST, PlanTier } from 'src/plan/plan.types';
 import type { Database } from 'src/types/database.types';
 import { USAGE_QUERY_FAILED } from './usage.constants';
 import type { UsageResponse } from './usage.types';
@@ -20,6 +21,7 @@ export class UsageService {
 
   async getUsage(userId: string): Promise<UsageResponse> {
     const plan = await this.planService.getUserPlan(userId);
+    const tier = plan.plan_tier as PlanTier;
     const isStarterPack = plan.total_requests !== null;
 
     let requestsUsed: number;
@@ -60,6 +62,9 @@ export class UsageService {
       ? (plan.total_requests ?? 0)
       : plan.requests_per_month;
 
+    const overageCount = Math.max(requestsUsed - requestsLimit, 0);
+    const overageCostPerRequest = OVERAGE_COST_PER_REQUEST[tier] ?? null;
+
     const now = new Date();
     const periodStart = isStarterPack
       ? null
@@ -77,6 +82,8 @@ export class UsageService {
       isStarterPack,
       periodStart,
       periodEnd,
+      overageCount,
+      overageCostPerRequest,
     };
   }
 }

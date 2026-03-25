@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { getUsage } from '@/lib/api-server';
 import Header from '@/components/header';
 import Hero from '@/components/hero';
 import Features from '@/components/features';
@@ -14,6 +15,16 @@ export default async function Home() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  let currentPlanTier: string | undefined;
+  if (user) {
+    try {
+      const usage = await getUsage();
+      currentPlanTier = usage.plan;
+    } catch {
+      // API unavailable — pricing buttons fall back to generic labels
+    }
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header user={user} />
@@ -22,7 +33,7 @@ export default async function Home() {
         <Features />
         <HowItWorks />
         <CodeExample />
-        <Pricing user={user} />
+        <Pricing user={user} currentPlanTier={currentPlanTier} />
         <FAQ />
       </main>
       <Footer />

@@ -1,8 +1,9 @@
 export const PLAN_TIERS = {
-  FREE: 'starter',
-  BASIC: 'basic',
+  UNPAID: 'unpaid',
+  STARTER_PACK: 'starter_pack',
+  STARTER: 'starter',
   PRO: 'pro',
-  ENTERPRISE: 'enterprise',
+  BUSINESS: 'business',
 } as const;
 
 export interface Plan {
@@ -16,22 +17,28 @@ export interface Plan {
 
 export const PLANS: Plan[] = [
   {
-    tier: PLAN_TIERS.FREE,
+    tier: PLAN_TIERS.STARTER_PACK,
     name: 'Starter Pack',
     price: '$5',
     period: ' one-time',
     features: [
       '50 API requests',
       'Access to all 4 endpoints',
-      'One-time purchase',
+      'No expiration',
+      '10 req/min rate limit',
     ],
   },
   {
-    tier: PLAN_TIERS.BASIC,
+    tier: PLAN_TIERS.STARTER,
     name: 'Starter',
     price: '$29',
     period: '/month',
-    features: ['500 requests/month', 'Email support', 'Standard rate limit'],
+    features: [
+      '500 requests/month',
+      '$0.08/req overage',
+      '30 req/min rate limit',
+      'Email support',
+    ],
   },
   {
     tier: PLAN_TIERS.PRO,
@@ -39,25 +46,31 @@ export const PLANS: Plan[] = [
     price: '$79',
     period: '/month',
     popular: true,
-    features: ['2,000 requests/month', 'Priority support', '2x rate limit'],
+    features: [
+      '2,000 requests/month',
+      '$0.06/req overage',
+      '60 req/min rate limit',
+      'Priority support',
+    ],
   },
   {
-    tier: PLAN_TIERS.ENTERPRISE,
+    tier: PLAN_TIERS.BUSINESS,
     name: 'Business',
     price: '$199',
     period: '/month',
     features: [
-      '5,000 requests/month',
-      'Priority email support',
-      '5x rate limit',
-      'SLA guarantee',
+      '6,000 requests/month',
+      '$0.05/req overage',
+      '120 req/min rate limit',
+      'Priority support',
     ],
   },
 ];
 
 export const TIER_ORDER: string[] = [
-  PLAN_TIERS.FREE,
-  PLAN_TIERS.BASIC,
+  PLAN_TIERS.UNPAID,
+  PLAN_TIERS.STARTER_PACK,
+  PLAN_TIERS.STARTER,
   PLAN_TIERS.PRO,
-  PLAN_TIERS.ENTERPRISE,
+  PLAN_TIERS.BUSINESS,
 ];

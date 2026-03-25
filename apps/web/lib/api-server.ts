@@ -10,11 +10,16 @@ import {
   FAILED_TO_GENERATE_KEY,
   FAILED_TO_REVOKE_KEY,
 } from '@/app/messages';
+import { StatusCodes } from 'http-status-codes';
 import type {
   ApiKeyResponse,
   ApiKeyListItem,
   UsageResponse,
 } from './api-server.types';
+
+interface ApiError extends Error {
+  statusCode: number;
+}
 
 async function getToken(): Promise<string> {
   const supabase = await createClient();
@@ -61,7 +66,9 @@ async function apiFetch<T>(
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.message ?? `Request failed`);
+    const error = new Error(body.message ?? 'Request failed');
+    (error as ApiError).statusCode = res.status;
+    throw error;
   }
 
   return res.json() as Promise<T>;
@@ -79,7 +86,11 @@ export async function generateApiKey(
       body: JSON.stringify({ name }),
     });
     return { result: data };
-  } catch {
+  } catch (err) {
+    const apiError = err as ApiError;
+    if (apiError.statusCode === StatusCodes.CONFLICT) {
+      return { error: apiError.message };
+    }
     return { error: FAILED_TO_GENERATE_KEY };
   }
 }

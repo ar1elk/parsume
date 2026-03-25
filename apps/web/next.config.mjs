@@ -8,7 +8,7 @@ const cspHeader = `
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' blob: data:;
   font-src 'self' https://fonts.gstatic.com;
-  connect-src 'self' https://va.vercel-scripts.com https://*.supabase.co;
+  connect-src 'self' https://va.vercel-scripts.com https://*.supabase.co wss://*.supabase.co${isDev ? ' http://127.0.0.1:54321 ws://127.0.0.1:54321 http://localhost:3000' : ''};
   object-src 'none';
   base-uri 'self';
   form-action 'self';

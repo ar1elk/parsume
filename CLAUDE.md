@@ -38,26 +38,32 @@ cd apps/web && npm run format:check  # Prettier check (CI)
 ### CI/CD (`.github/workflows/ci.yml`)
 
 Runs on push/PR to `main` and `dev`:
+
 - **API job**: Format check → Lint → Test → Build
 - **Web job**: Format check → Lint → Build
 
 ## Local Development
 
 ### AI Provider
+
 - **Development (`NODE_ENV=development`):** Uses Gemini Flash (free) — requires `GEMINI_API_KEY`
 - **Production:** Uses Claude Haiku (paid) — requires `ANTHROPIC_API_KEY`
 - Switching is automatic via `NODE_ENV` in `app.module.ts`
 
 ### Test Users (pre-seeded in seed.sql, password: `password123`)
-- `free@test.local` — Starter pack (50 lifetime requests)
-- `basic@test.local` — Starter tier (500/month)
-- `pro@test.local` — Pro tier (2000/month)
-- `enterprise@test.local` — Business tier (5000/month)
+
+- `unpaid@example.com` — Unpaid (no plan)
+- `starterpack@example.com` — Starter pack (50 lifetime requests)
+- `starter@example.com` — Starter tier (500/month)
+- `pro@example.com` — Pro tier (2000/month)
+- `enterprise@example.com` — Business tier (6000/month)
 
 ### Billing
+
 Payment processor has not been decided yet. Stripe has been removed. Billing controller and service are placeholders.
 
 ### Services
+
 - Supabase local: `supabase start` (API: 54321, DB: 54322, Inbucket: 54324)
 - API: `npm run dev:api` (port 3000)
 - Web: `npm run dev:web` (port 3001)
@@ -128,6 +134,7 @@ Swagger UI at `/docs` is public and shows only the 4 resume endpoints. Internal 
 ### Authentication (Supabase + Next.js)
 
 Cookie-based auth using `@supabase/ssr`. Three client files:
+
 - `lib/supabase/server.ts` — Server client (Server Components, Server Actions, Route Handlers)
 - `lib/supabase/client.ts` — Browser client (Client Components)
 - `lib/supabase/proxy.ts` — Proxy client (token refresh, route protection)
@@ -135,6 +142,7 @@ Cookie-based auth using `@supabase/ssr`. Three client files:
 Proxy (`proxy.ts`, renamed from `middleware.ts` in Next.js 16) runs on every request, calls `getUser()` to refresh tokens, and handles route protection via blacklist/whitelist. **The file must be `proxy.ts` (not `middleware.ts`) and the export must be `export function proxy()` (not `middleware`).** Using the old convention causes the proxy to silently not run.
 
 **Supabase auth methods:**
+
 - **`getSession()`** — DEPRECATED for server-side use. Does not validate JWT. Only acceptable on client for reading cached state.
 - **`getUser()`** — Hits auth server, most secure. Use in server actions, server components, and proxy.
 - **`getClaims()`** — Validates JWT signature locally (fast). Acceptable in proxy for speed, but doesn't detect server-side logouts.
@@ -193,13 +201,65 @@ Proxy (`proxy.ts`, renamed from `middleware.ts` in Next.js 16) runs on every req
 
 Use `useBroadcastChannel<T>(channelName)` hook for multi-tab data sync on CRUD operations. Skip for ephemeral state. Channel names are constants in feature `consts.ts`.
 
+### Real-Time Dashboard Updates
+
+The dashboard usage card updates in real-time via Supabase Realtime. The `usage_logs` table is added to the `supabase_realtime` publication, and the `useUsageRealtime` hook subscribes to INSERT/DELETE events filtered by `user_id`. RLS ensures per-user filtering. When adding new real-time features, follow this pattern: SSR fetches initial data → pass to client component → hook subscribes to Realtime changes and adjusts local state optimistically.
+
+## Pricing Model — Pay-First, Zero-Risk
+
+**No free API requests. Ever.** Every request that hits the AI model must be pre-paid. This is non-negotiable.
+
+### Pricing Tiers
+
+| Tier         | Price       | Requests | Rate Limit | Overage                            |
+| ------------ | ----------- | -------- | ---------- | ---------------------------------- |
+| Starter Pack | $5 one-time | 50       | 10/min     | Hard cap — upgrade to subscription |
+| Starter      | $29/mo      | 500/mo   | 30/min     | $0.08/req                          |
+| Pro          | $79/mo      | 2,000/mo | 60/min     | $0.06/req                          |
+| Business     | $199/mo     | 6,000/mo | 120/min    | $0.05/req                          |
+
+### Signup Flow
+
+- Users can create an account for free (email + password via Supabase)
+- Dashboard is accessible but **no API key is generated until they purchase the $5 starter pack**
+- Zero API requests without payment — the API key is gated behind payment
+- This follows the Twilio/OpenAI pattern: free account, pay to unlock
+
+### Why No Free Tier
+
+- AI cost per request: $0.012-$0.031 (Claude Haiku)
+- Free tiers on AI-powered APIs are a financial black hole
+- 8,000 free users × 20 requests × $0.031 = $4,960 loss
+- Bots, scrapers, competitors, students — all burn tokens, never convert
+- Google Gemini had to cut their free tier 50-80% due to abuse
+- The $5 starter pack is the "free trial" — cheap enough for serious developers, expensive enough to filter out everyone else
+
+### Overage Billing — Wallet/Credits Model
+
+Overage is billed via a **prepaid wallet**, not end-of-cycle invoicing. This eliminates the risk of fronting AI costs for overage requests that may never be paid.
+
+- User tops up a wallet/balance (like OpenAI, Twilio)
+- Each overage request deducts from the balance in real-time
+- When balance hits $0, overage requests are blocked
+- Never allow overage without prepaid funds
+- Starter Pack has no overage — hard cap at 50 requests
+- Implementation deferred until payment processor is chosen
+
+### Unit Economics
+
+- Starter Pack: $5 - $0.75 (processor) - $0.75 (AI) = **$3.50 profit (70%)**
+- Starter $29/mo: $27.05 net - $6.00 AI = **$21.05 profit (76%)**
+- Pro $79/mo: $74.55 net - $24.00 AI = **$50.55 profit (67%)**
+- Business $199/mo: $188.55 net - $72.00 AI = **$116.55 profit (62%)**
+
 ## Security & Profitability
 
 Every API plan tier **must** be profitable. Non-negotiable requirements:
 
+- **Pay-first model** — No API requests without payment. API keys are only generated after purchasing at minimum the $5 starter pack.
 - **Plan gating** — All API endpoints must enforce the user's plan tier. No unauthenticated or ungated access to AI-powered routes.
-- **Rate limiting** — Per-user rate limits must be enforced at every tier (including free).
+- **Rate limiting** — Per-user rate limits must be enforced at every tier.
 - **Token enforcement** — Track and cap AI token usage per user per billing period. Hard-cut when limits are reached.
-- **Cost analysis** — Before setting or adjusting any tier's limits, calculate the exact per-request AI cost (model input + output tokens) and ensure the tier's pricing covers it with margin. The free tier must be capped tightly enough that total free-tier usage stays profitable even at maximum adoption.
+- **Cost analysis** — Before setting or adjusting any tier's limits, calculate the exact per-request AI cost (model input + output tokens) and ensure the tier's pricing covers it with margin.
 - **Database** — This project uses **Supabase**. The free tier supports up to 50k members — always verify current Supabase limits before relying on this number.
 - **No abusive usage** — There must be zero risk of unprofitable AI usage. Every path that calls Claude must pass through plan gating, rate limiting, and token tracking.
