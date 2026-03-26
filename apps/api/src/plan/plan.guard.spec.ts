@@ -2,7 +2,7 @@ import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PlanGuard } from './plan.guard';
 import { PlanService } from './plan.service';
-import { RateLimitService } from './rate-limit.service';
+import type { RateLimiter } from './rate-limit.interface';
 
 const MOCK_LOG_ID = '550e8400-e29b-41d4-a716-446655440000';
 
@@ -26,7 +26,7 @@ describe('PlanGuard', () => {
     reflector = new Reflector();
     guard = new PlanGuard(
       mockPlanService as unknown as PlanService,
-      mockRateLimitService as unknown as RateLimitService,
+      mockRateLimitService as unknown as RateLimiter,
       reflector,
     );
   });
@@ -64,7 +64,7 @@ describe('PlanGuard', () => {
     expect(result).toBe(true);
     expect(mockRateLimitService.checkRateLimit).toHaveBeenCalledWith(
       'user-123',
-      'starter',
+      30, // RATE_LIMITS_PER_MINUTE[PlanTier.STARTER]
     );
     expect(mockPlanService.checkAndLogUsage).toHaveBeenCalledWith(
       'user-123',

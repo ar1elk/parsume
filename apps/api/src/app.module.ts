@@ -32,8 +32,11 @@ import { GeminiService } from './gemini/gemini.service';
 import { HealthController } from './health/health.controller';
 import { getMaxFileSizeBytes } from './helpers';
 import { PlanGuard } from './plan/plan.guard';
+import { InMemoryRateLimitService } from './plan/in-memory-rate-limit.service';
+import { RATE_LIMITER_TOKEN } from './plan/rate-limit.interface';
+import { REDIS_MAX_RETRIES_PER_REQUEST } from './plan/rate-limit.constants';
+import { RedisRateLimitService } from './plan/redis-rate-limit.service';
 import { PlanService } from './plan/plan.service';
-import { RateLimitService } from './plan/rate-limit.service';
 import { UsageRollbackInterceptor } from './plan/usage-rollback.interceptor';
 import { CustomThrottlerGuard } from './throttler/custom-throttler.guard';
 import { ApiKeysController } from './api-keys/api-keys.controller';
@@ -122,9 +125,22 @@ const DEVELOPMENT_ENV = 'development';
       useFactory: (config: ConfigService) => {
         const redisUrl = config.get<string>('REDIS_URL');
         if (!redisUrl) return null;
-        return new Redis(redisUrl, { maxRetriesPerRequest: 3 });
+        return new Redis(redisUrl, {
+          maxRetriesPerRequest: REDIS_MAX_RETRIES_PER_REQUEST,
+        });
       },
       inject: [ConfigService],
+    },
+    {
+      provide: RATE_LIMITER_TOKEN,
+      useFactory: (config: ConfigService, redis: Redis | null) => {
+        const redisUrl = config.get<string>('REDIS_URL');
+        if (redisUrl && redis) {
+          return new RedisRateLimitService(redis);
+        }
+        return new InMemoryRateLimitService();
+      },
+      inject: [ConfigService, REDIS_CLIENT_TOKEN],
     },
     DocumentService,
     {
@@ -152,7 +168,6 @@ const DEVELOPMENT_ENV = 'development';
     UsageService,
     BillingService,
     PlanService,
-    RateLimitService,
     {
       provide: APP_INTERCEPTOR,
       useClass: UsageRollbackInterceptor,
