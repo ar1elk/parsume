@@ -9,7 +9,7 @@ import type { AuthenticatedRequest } from 'src/auth/auth.types';
 import { IS_PUBLIC_KEY } from 'src/auth/public.decorator';
 import { SKIP_PLAN_CHECK_KEY } from 'src/auth/skip-plan-check.decorator';
 import type { RateLimiter } from './rate-limit.interface';
-import { RATE_LIMITER_TOKEN } from './rate-limit.interface';
+import { RATE_LIMITER_TOKEN } from './rate-limit.constants';
 import { PlanService } from './plan.service';
 import { RATE_LIMITS_PER_MINUTE, PlanTier } from './plan.types';
 

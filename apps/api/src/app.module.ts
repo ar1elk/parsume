@@ -33,8 +33,10 @@ import { HealthController } from './health/health.controller';
 import { getMaxFileSizeBytes } from './helpers';
 import { PlanGuard } from './plan/plan.guard';
 import { InMemoryRateLimitService } from './plan/in-memory-rate-limit.service';
-import { RATE_LIMITER_TOKEN } from './plan/rate-limit.interface';
-import { REDIS_MAX_RETRIES_PER_REQUEST } from './plan/rate-limit.constants';
+import {
+  RATE_LIMITER_TOKEN,
+  REDIS_MAX_RETRIES_PER_REQUEST,
+} from './plan/rate-limit.constants';
 import { RedisRateLimitService } from './plan/redis-rate-limit.service';
 import { PlanService } from './plan/plan.service';
 import { UsageRollbackInterceptor } from './plan/usage-rollback.interceptor';

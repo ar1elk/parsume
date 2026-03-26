@@ -1,13 +1,13 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { InMemoryRateLimitService } from './in-memory-rate-limit.service';
-import { RATE_LIMITS_PER_MINUTE, PlanTier } from './plan.types';
 import { RATE_LIMIT_EXCEEDED } from 'src/exceptions';
-
-const STARTER_PACK_LIMIT = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER_PACK];
-const STARTER_LIMIT = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER];
-const PRO_LIMIT = RATE_LIMITS_PER_MINUTE[PlanTier.PRO];
-const BUSINESS_LIMIT = RATE_LIMITS_PER_MINUTE[PlanTier.BUSINESS];
-const UNPAID_LIMIT = RATE_LIMITS_PER_MINUTE[PlanTier.UNPAID];
+import { InMemoryRateLimitService } from './in-memory-rate-limit.service';
+import {
+  STARTER_PACK_LIMIT,
+  STARTER_LIMIT,
+  PRO_LIMIT,
+  BUSINESS_LIMIT,
+  UNPAID_LIMIT,
+} from './rate-limit.test-constants';
 
 describe('InMemoryRateLimitService', () => {
   let service: InMemoryRateLimitService;
