@@ -4,12 +4,12 @@ import {
   Injectable,
   OnModuleDestroy,
 } from '@nestjs/common';
-import { RATE_LIMIT_EXCEEDED } from 'src/exceptions';
 import type { RateLimiter } from './rate-limit.interface';
 import {
   RATE_LIMIT_WINDOW_MS,
   RATE_LIMIT_CLEANUP_INTERVAL_MS,
 } from './rate-limit.constants';
+import { rateLimitExceededMessage } from './rate-limit.utils';
 
 interface RateLimitEntry {
   timestamps: number[];
@@ -44,7 +44,7 @@ export class InMemoryRateLimitService implements RateLimiter, OnModuleDestroy {
 
     if (entry.timestamps.length >= limit) {
       throw new HttpException(
-        `${RATE_LIMIT_EXCEEDED}. Maximum ${limit} requests per minute for your plan.`,
+        rateLimitExceededMessage(limit),
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }

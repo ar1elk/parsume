@@ -127,9 +127,16 @@ const DEVELOPMENT_ENV = 'development';
       useFactory: (config: ConfigService) => {
         const redisUrl = config.get<string>('REDIS_URL');
         if (!redisUrl) return null;
-        return new Redis(redisUrl, {
+        const redis = new Redis(redisUrl, {
           maxRetriesPerRequest: REDIS_MAX_RETRIES_PER_REQUEST,
+          lazyConnect: true,
         });
+        redis.on('error', (err: Error) => {
+          // Logged but not thrown — fail-open design
+          console.error('[Redis] Connection error:', err.message);
+        });
+        void redis.connect();
+        return redis;
       },
       inject: [ConfigService],
     },

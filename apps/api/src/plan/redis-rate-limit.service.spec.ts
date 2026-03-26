@@ -1,5 +1,4 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { RATE_LIMIT_EXCEEDED } from 'src/exceptions';
 import {
   STARTER_PACK_LIMIT,
   STARTER_LIMIT,
@@ -7,50 +6,27 @@ import {
   BUSINESS_LIMIT,
   UNPAID_LIMIT,
 } from './rate-limit.test-constants';
+import { rateLimitExceededMessage } from './rate-limit.utils';
 import { RedisRateLimitService } from './redis-rate-limit.service';
 
-interface MockPipeline {
-  zremrangebyscore: jest.Mock;
-  zcard: jest.Mock;
-  zadd: jest.Mock;
-  expire: jest.Mock;
-  exec: jest.Mock;
-}
-
 interface MockRedis {
-  multi: jest.Mock;
-  zremrangebyscore: jest.Mock;
+  eval: jest.Mock;
 }
 
 describe('RedisRateLimitService', () => {
   let service: RedisRateLimitService;
   let mockRedis: MockRedis;
-  let mockPipeline: MockPipeline;
 
   beforeEach(() => {
-    mockPipeline = {
-      zremrangebyscore: jest.fn().mockReturnThis(),
-      zcard: jest.fn().mockReturnThis(),
-      zadd: jest.fn().mockReturnThis(),
-      expire: jest.fn().mockReturnThis(),
-      exec: jest.fn(),
-    };
-
     mockRedis = {
-      multi: jest.fn().mockReturnValue(mockPipeline),
-      zremrangebyscore: jest.fn(),
+      eval: jest.fn(),
     };
 
     service = new RedisRateLimitService(mockRedis as unknown as never);
   });
 
-  it('should allow requests when Redis count is below limit', async () => {
-    mockPipeline.exec.mockResolvedValue([
-      [null, 0],
-      [null, 5],
-      [null, 1],
-      [null, 1],
-    ]);
+  it('should allow requests when Lua script returns count below limit', async () => {
+    mockRedis.eval.mockResolvedValue(5);
 
     await expect(
       service.checkRateLimit('user-1', STARTER_PACK_LIMIT),
@@ -63,23 +39,18 @@ describe('RedisRateLimitService', () => {
     ['pro', PRO_LIMIT],
     ['business', BUSINESS_LIMIT],
   ])('should block at exactly the %s tier limit (%i/min)', async (_, limit) => {
-    mockPipeline.exec.mockResolvedValue([
-      [null, 0],
-      [null, limit],
-      [null, 1],
-      [null, 1],
-    ]);
+    mockRedis.eval.mockResolvedValue(limit);
 
     await expect(service.checkRateLimit('user-1', limit)).rejects.toThrow(
       new HttpException(
-        `${RATE_LIMIT_EXCEEDED}. Maximum ${limit} requests per minute for your plan.`,
+        rateLimitExceededMessage(limit),
         HttpStatus.TOO_MANY_REQUESTS,
       ),
     );
   });
 
-  it('should allow request when Redis pipeline fails (fail-open)', async () => {
-    mockPipeline.exec.mockResolvedValue(null);
+  it('should allow request when Redis throws (fail-open)', async () => {
+    mockRedis.eval.mockRejectedValue(new Error('Connection refused'));
 
     await expect(
       service.checkRateLimit('user-1', STARTER_PACK_LIMIT),
@@ -91,6 +62,6 @@ describe('RedisRateLimitService', () => {
       service.checkRateLimit('unpaid-user', UNPAID_LIMIT),
     ).resolves.toBeUndefined();
 
-    expect(mockRedis.multi).not.toHaveBeenCalled();
+    expect(mockRedis.eval).not.toHaveBeenCalled();
   });
 });

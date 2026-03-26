@@ -1,33 +1,48 @@
-import {
-  HttpException,
-  HttpStatus,
-  Inject,
-  Injectable,
-  Logger,
-} from '@nestjs/common';
+import { randomUUID } from 'crypto';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import type Redis from 'ioredis';
-import { REDIS_CLIENT_TOKEN } from 'src/consts';
-import { RATE_LIMIT_EXCEEDED } from 'src/exceptions';
 import type { RateLimiter } from './rate-limit.interface';
 import {
   RATE_LIMIT_WINDOW_MS,
   REDIS_RATE_LIMIT_KEY_PREFIX,
   REDIS_RATE_LIMIT_KEY_TTL_SECONDS,
 } from './rate-limit.constants';
+import { rateLimitExceededMessage } from './rate-limit.utils';
+
+/**
+ * Lua script for atomic sliding window rate limiting.
+ * Prunes old entries, checks the count, and only adds the new entry
+ * if the limit has not been reached. Returns the current count.
+ *
+ * KEYS[1] = rate_limit:{userId}
+ * ARGV[1] = windowStart (oldest allowed timestamp)
+ * ARGV[2] = now (current timestamp, used as score)
+ * ARGV[3] = member (unique identifier for this request)
+ * ARGV[4] = limit (max requests per window)
+ * ARGV[5] = ttl (key expiry in seconds)
+ *
+ * Returns: count after pruning (before adding). If count < limit, the member is added.
+ */
+const SLIDING_WINDOW_LUA = `
+  redis.call('ZREMRANGEBYSCORE', KEYS[1], 0, ARGV[1])
+  local count = redis.call('ZCARD', KEYS[1])
+  if count < tonumber(ARGV[4]) then
+    redis.call('ZADD', KEYS[1], ARGV[2], ARGV[3])
+  end
+  redis.call('EXPIRE', KEYS[1], ARGV[5])
+  return count
+`;
 
 @Injectable()
 export class RedisRateLimitService implements RateLimiter {
   private readonly logger = new Logger(RedisRateLimitService.name);
 
-  constructor(
-    @Inject(REDIS_CLIENT_TOKEN)
-    private readonly redis: Redis,
-  ) {}
+  constructor(private readonly redis: Redis) {}
 
   /**
-   * Redis sliding window using sorted sets.
-   * Each request adds a timestamped member. Old members are pruned.
-   * ZCARD gives the current count within the window.
+   * Redis sliding window using sorted sets + Lua script.
+   * The Lua script runs atomically: prune → count → conditionally add → set TTL.
+   * If the count is at or above the limit, the member is NOT added.
    */
   async checkRateLimit(userId: string, limit: number): Promise<void> {
     if (limit === 0) return;
@@ -35,27 +50,31 @@ export class RedisRateLimitService implements RateLimiter {
     const key = `${REDIS_RATE_LIMIT_KEY_PREFIX}${userId}`;
     const now = Date.now();
     const windowStart = now - RATE_LIMIT_WINDOW_MS;
+    const member = `${now}:${randomUUID()}`;
 
-    const pipeline = this.redis.multi();
-    pipeline.zremrangebyscore(key, 0, windowStart);
-    pipeline.zcard(key);
-    pipeline.zadd(key, now, `${now}:${Math.random()}`);
-    pipeline.expire(key, REDIS_RATE_LIMIT_KEY_TTL_SECONDS);
-
-    const results = await pipeline.exec();
-    if (!results) {
+    let count: number;
+    try {
+      count = (await this.redis.eval(
+        SLIDING_WINDOW_LUA,
+        1,
+        key,
+        windowStart,
+        now,
+        member,
+        limit,
+        REDIS_RATE_LIMIT_KEY_TTL_SECONDS,
+      )) as number;
+    } catch (err) {
       this.logger.error(
-        'Redis pipeline returned null — allowing request (fail-open)',
+        'Redis rate limit check failed — allowing request (fail-open)',
+        err,
       );
       return;
     }
 
-    const count = results[1][1] as number;
-
     if (count >= limit) {
-      void this.redis.zremrangebyscore(key, now, now + 1);
       throw new HttpException(
-        `${RATE_LIMIT_EXCEEDED}. Maximum ${limit} requests per minute for your plan.`,
+        rateLimitExceededMessage(limit),
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }

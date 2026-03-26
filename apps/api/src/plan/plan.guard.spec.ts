@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { PlanGuard } from './plan.guard';
 import { PlanService } from './plan.service';
 import type { RateLimiter } from './rate-limit.interface';
+import { STARTER_LIMIT } from './rate-limit.test-constants';
 
 const MOCK_LOG_ID = '550e8400-e29b-41d4-a716-446655440000';
 
@@ -64,7 +65,7 @@ describe('PlanGuard', () => {
     expect(result).toBe(true);
     expect(mockRateLimitService.checkRateLimit).toHaveBeenCalledWith(
       'user-123',
-      30, // RATE_LIMITS_PER_MINUTE[PlanTier.STARTER]
+      STARTER_LIMIT,
     );
     expect(mockPlanService.checkAndLogUsage).toHaveBeenCalledWith(
       'user-123',

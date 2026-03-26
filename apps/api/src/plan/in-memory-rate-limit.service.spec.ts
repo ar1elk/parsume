@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { RATE_LIMIT_EXCEEDED } from 'src/exceptions';
 import { InMemoryRateLimitService } from './in-memory-rate-limit.service';
+import { rateLimitExceededMessage } from './rate-limit.utils';
 import {
   STARTER_PACK_LIMIT,
   STARTER_LIMIT,
@@ -37,7 +37,7 @@ describe('InMemoryRateLimitService', () => {
       service.checkRateLimit('user-1', STARTER_PACK_LIMIT),
     ).rejects.toThrow(
       new HttpException(
-        `${RATE_LIMIT_EXCEEDED}. Maximum ${STARTER_PACK_LIMIT} requests per minute for your plan.`,
+        rateLimitExceededMessage(STARTER_PACK_LIMIT),
         HttpStatus.TOO_MANY_REQUESTS,
       ),
     );
