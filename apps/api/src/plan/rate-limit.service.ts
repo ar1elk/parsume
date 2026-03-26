@@ -10,7 +10,6 @@ import {
 import type Redis from 'ioredis';
 import { REDIS_CLIENT_TOKEN } from 'src/consts';
 import { RATE_LIMIT_EXCEEDED } from 'src/exceptions';
-import { RATE_LIMITS_PER_MINUTE, PlanTier } from './plan.types';
 
 const WINDOW_MS = 60_000;
 const CLEANUP_INTERVAL_MS = 300_000; // 5 minutes
@@ -52,8 +51,7 @@ export class RateLimitService implements OnModuleDestroy {
     clearInterval(this.cleanupInterval);
   }
 
-  async checkRateLimit(userId: string, planTier: string): Promise<void> {
-    const limit = RATE_LIMITS_PER_MINUTE[planTier as PlanTier] ?? 0;
+  async checkRateLimit(userId: string, limit: number): Promise<void> {
     if (limit === 0) return;
 
     if (this.redis) {

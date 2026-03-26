@@ -1,7 +1,11 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { RateLimitService } from './rate-limit.service';
-import { PlanTier, RATE_LIMITS_PER_MINUTE } from './plan.types';
+import { RATE_LIMITS_PER_MINUTE, PlanTier } from './plan.types';
 import { RATE_LIMIT_EXCEEDED } from 'src/exceptions';
+
+const STARTER_PACK_LIMIT = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER_PACK];
+const STARTER_LIMIT = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER];
+const UNPAID_LIMIT = RATE_LIMITS_PER_MINUTE[PlanTier.UNPAID];
 
 describe('RateLimitService (in-memory fallback)', () => {
   let service: RateLimitService;
@@ -15,71 +19,62 @@ describe('RateLimitService (in-memory fallback)', () => {
   });
 
   it('should allow requests within the limit', async () => {
-    const limit = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER_PACK];
-
-    for (let i = 0; i < limit; i++) {
+    for (let i = 0; i < STARTER_PACK_LIMIT; i++) {
       await expect(
-        service.checkRateLimit('user-1', PlanTier.STARTER_PACK),
+        service.checkRateLimit('user-1', STARTER_PACK_LIMIT),
       ).resolves.toBeUndefined();
     }
   });
 
   it('should block the request that exceeds the limit', async () => {
-    const limit = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER_PACK];
-
-    for (let i = 0; i < limit; i++) {
-      await service.checkRateLimit('user-1', PlanTier.STARTER_PACK);
+    for (let i = 0; i < STARTER_PACK_LIMIT; i++) {
+      await service.checkRateLimit('user-1', STARTER_PACK_LIMIT);
     }
 
     await expect(
-      service.checkRateLimit('user-1', PlanTier.STARTER_PACK),
+      service.checkRateLimit('user-1', STARTER_PACK_LIMIT),
     ).rejects.toThrow(
       new HttpException(
-        `${RATE_LIMIT_EXCEEDED}. Maximum ${limit} requests per minute for your plan.`,
+        `${RATE_LIMIT_EXCEEDED}. Maximum ${STARTER_PACK_LIMIT} requests per minute for your plan.`,
         HttpStatus.TOO_MANY_REQUESTS,
       ),
     );
   });
 
   it('should track users independently', async () => {
-    const limit = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER_PACK];
-
-    for (let i = 0; i < limit; i++) {
-      await service.checkRateLimit('user-1', PlanTier.STARTER_PACK);
+    for (let i = 0; i < STARTER_PACK_LIMIT; i++) {
+      await service.checkRateLimit('user-1', STARTER_PACK_LIMIT);
     }
 
     await expect(
-      service.checkRateLimit('user-2', PlanTier.STARTER_PACK),
+      service.checkRateLimit('user-2', STARTER_PACK_LIMIT),
     ).resolves.toBeUndefined();
   });
 
   it('should enforce different limits per tier', async () => {
-    const starterPackLimit = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER_PACK];
-    const starterLimit = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER];
-
-    for (let i = 0; i < starterPackLimit; i++) {
-      await service.checkRateLimit('sp-user', PlanTier.STARTER_PACK);
+    for (let i = 0; i < STARTER_PACK_LIMIT; i++) {
+      await service.checkRateLimit('sp-user', STARTER_PACK_LIMIT);
     }
 
     await expect(
-      service.checkRateLimit('sp-user', PlanTier.STARTER_PACK),
+      service.checkRateLimit('sp-user', STARTER_PACK_LIMIT),
     ).rejects.toThrow();
 
-    for (let i = 0; i < starterLimit; i++) {
+    for (let i = 0; i < STARTER_LIMIT; i++) {
       await expect(
-        service.checkRateLimit('starter-user', PlanTier.STARTER),
+        service.checkRateLimit('starter-user', STARTER_LIMIT),
       ).resolves.toBeUndefined();
     }
 
     await expect(
-      service.checkRateLimit('starter-user', PlanTier.STARTER),
+      service.checkRateLimit('starter-user', STARTER_LIMIT),
     ).rejects.toThrow();
   });
 
-  it('should skip rate limiting for unpaid users', async () => {
+  it('should skip rate limiting when limit is 0', async () => {
     for (let i = 0; i < 100; i++) {
       await expect(
-        service.checkRateLimit('unpaid-user', PlanTier.UNPAID),
+        service.checkRateLimit('unpaid-user', UNPAID_LIMIT),
       ).resolves.toBeUndefined();
     }
   });
@@ -133,24 +128,23 @@ describe('RateLimitService (Redis)', () => {
     ]);
 
     await expect(
-      service.checkRateLimit('user-1', PlanTier.STARTER_PACK),
+      service.checkRateLimit('user-1', STARTER_PACK_LIMIT),
     ).resolves.toBeUndefined();
   });
 
   it('should block when Redis count reaches the limit', async () => {
-    const limit = RATE_LIMITS_PER_MINUTE[PlanTier.STARTER_PACK];
     mockPipeline.exec.mockResolvedValue([
       [null, 0], // zremrangebyscore
-      [null, limit], // zcard — at limit
+      [null, STARTER_PACK_LIMIT], // zcard — at limit
       [null, 1], // zadd
       [null, 1], // expire
     ]);
 
     await expect(
-      service.checkRateLimit('user-1', PlanTier.STARTER_PACK),
+      service.checkRateLimit('user-1', STARTER_PACK_LIMIT),
     ).rejects.toThrow(
       new HttpException(
-        `${RATE_LIMIT_EXCEEDED}. Maximum ${limit} requests per minute for your plan.`,
+        `${RATE_LIMIT_EXCEEDED}. Maximum ${STARTER_PACK_LIMIT} requests per minute for your plan.`,
         HttpStatus.TOO_MANY_REQUESTS,
       ),
     );
@@ -160,13 +154,13 @@ describe('RateLimitService (Redis)', () => {
     mockPipeline.exec.mockResolvedValue(null);
 
     await expect(
-      service.checkRateLimit('user-1', PlanTier.STARTER_PACK),
+      service.checkRateLimit('user-1', STARTER_PACK_LIMIT),
     ).resolves.toBeUndefined();
   });
 
-  it('should skip rate limiting for unpaid users even with Redis', async () => {
+  it('should skip rate limiting when limit is 0 even with Redis', async () => {
     await expect(
-      service.checkRateLimit('unpaid-user', PlanTier.UNPAID),
+      service.checkRateLimit('unpaid-user', UNPAID_LIMIT),
     ).resolves.toBeUndefined();
 
     expect(mockRedis.multi).not.toHaveBeenCalled();

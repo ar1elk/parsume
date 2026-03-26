@@ -4,6 +4,7 @@ import type { AuthenticatedRequest } from 'src/auth/auth.types';
 import { IS_PUBLIC_KEY } from 'src/auth/public.decorator';
 import { SKIP_PLAN_CHECK_KEY } from 'src/auth/skip-plan-check.decorator';
 import { PlanService } from './plan.service';
+import { RATE_LIMITS_PER_MINUTE, PlanTier } from './plan.types';
 import { RateLimitService } from './rate-limit.service';
 
 @Injectable()
@@ -35,7 +36,8 @@ export class PlanGuard implements CanActivate {
 
     // Check per-tier rate limit before logging usage
     const plan = await this.planService.getUserPlan(userId);
-    await this.rateLimitService.checkRateLimit(userId, plan.plan_tier);
+    const rateLimit = RATE_LIMITS_PER_MINUTE[plan.plan_tier as PlanTier] ?? 0;
+    await this.rateLimitService.checkRateLimit(userId, rateLimit);
 
     request.usageLogId = await this.planService.checkAndLogUsage(
       userId,
