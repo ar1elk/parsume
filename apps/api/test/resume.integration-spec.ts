@@ -33,8 +33,10 @@ import {
   INVALID_OR_EXPIRED_TOKEN,
   MISSING_AUTH_HEADER,
   MISSING_BEARER_TOKEN,
+  PURCHASE_REQUIRED,
   REQUEST_LIMIT_REACHED,
   RESUME_TEXT_TOO_LONG,
+  STARTER_PACK_EXHAUSTED,
   UNSUPPORTED_FILE_TYPE,
 } from 'src/exceptions';
 import { PlanGuard } from 'src/plan/plan.guard';
@@ -45,6 +47,9 @@ import { HealthController } from 'src/health/health.controller';
 import { ResumeController } from 'src/resume/resume.controller';
 import { ResumeService } from 'src/resume/resume.service';
 import { CustomThrottlerGuard } from 'src/throttler/custom-throttler.guard';
+import { ApiKeysService } from 'src/api-keys/api-keys.service';
+import { RATE_LIMITER_TOKEN } from 'src/plan/rate-limit.constants';
+import { InMemoryRateLimitService } from 'src/plan/in-memory-rate-limit.service';
 import type { TextResolver } from 'src/types';
 import type { ParsedResumeResponseDto } from 'src/dto/resume.dto';
 import type { MatchResponseDto } from 'src/dto/match.dto';
@@ -318,6 +323,11 @@ describe('Resume endpoints (e2e)', () => {
           provide: TEXT_RESOLVER_TOKEN,
           useValue: createMockTextResolver(),
         },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         // Guards in security-critical order
         {
           provide: APP_GUARD,
@@ -475,8 +485,8 @@ describe('Resume endpoints (e2e)', () => {
     it('rejects when free-tier trial requests are exhausted', async () => {
       // rpc returns null = limit reached
       mockSupabase.rpc.mockResolvedValueOnce({ data: null, error: null });
-      // getUserPlan for the error message
-      mockSupabase.from.mockReturnValueOnce({
+      // Override `from` twice: PlanGuard.getUserPlan + checkAndLogUsage.getUserPlan
+      const starterPackChain = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         single: jest.fn().mockResolvedValue({
@@ -488,12 +498,14 @@ describe('Resume endpoints (e2e)', () => {
           },
           error: null,
         }),
-      });
+      };
+      mockSupabase.from
+        .mockReturnValueOnce(starterPackChain)
+        .mockReturnValueOnce(starterPackChain);
 
       const res = await postWithFile('/resume/parse').expect(403);
 
-      expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-      expect(res.body.message).toContain('20 trial requests');
+      expect(res.body.message).toContain(STARTER_PACK_EXHAUSTED);
     });
 
     it('rejects when paid-tier monthly limit is reached', async () => {
@@ -768,7 +780,9 @@ describe('Resume endpoints (e2e)', () => {
       totalRequests: number | null,
     ) {
       mockSupabase.rpc.mockResolvedValueOnce({ data: null, error: null });
-      mockSupabase.from.mockReturnValueOnce({
+      // Override `from` twice: once for PlanGuard.getUserPlan (rate limit lookup),
+      // once for checkAndLogUsage → getUserPlan (error message lookup)
+      const planChain = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         single: jest.fn().mockResolvedValue({
@@ -780,7 +794,10 @@ describe('Resume endpoints (e2e)', () => {
           },
           error: null,
         }),
-      });
+      };
+      mockSupabase.from
+        .mockReturnValueOnce(planChain)
+        .mockReturnValueOnce(planChain);
     }
 
     // E2E-027: Pro tier monthly limit exceeded
@@ -808,8 +825,7 @@ describe('Resume endpoints (e2e)', () => {
 
       const res = await postWithFileAndJD('/resume/match').expect(403);
 
-      expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-      expect(res.body.message).toContain('20 trial requests');
+      expect(res.body.message).toContain(STARTER_PACK_EXHAUSTED);
     });
 
     it('rejects exhausted free user on /resume/gaps', async () => {
@@ -821,7 +837,7 @@ describe('Resume endpoints (e2e)', () => {
 
       const res = await postWithFileAndJD('/resume/gaps').expect(403);
 
-      expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
+      expect(res.body.message).toContain(STARTER_PACK_EXHAUSTED);
     });
 
     it('rejects exhausted free user on /resume/score', async () => {
@@ -833,7 +849,7 @@ describe('Resume endpoints (e2e)', () => {
 
       const res = await postWithFile('/resume/score').expect(403);
 
-      expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
+      expect(res.body.message).toContain(STARTER_PACK_EXHAUSTED);
     });
 
     // E2E-033: plan lookup DB error (non-PGRST116)
@@ -1444,7 +1460,8 @@ describe('Resume endpoints (e2e)', () => {
 
       // Second request: quota exhausted (rpc returns null)
       mockSupabase.rpc.mockResolvedValueOnce({ data: null, error: null });
-      mockSupabase.from.mockReturnValueOnce({
+      // Override `from` twice: PlanGuard.getUserPlan + checkAndLogUsage.getUserPlan
+      const exhaustedPlanChain = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         single: jest.fn().mockResolvedValue({
@@ -1456,17 +1473,20 @@ describe('Resume endpoints (e2e)', () => {
           },
           error: null,
         }),
-      });
+      };
+      mockSupabase.from
+        .mockReturnValueOnce(exhaustedPlanChain)
+        .mockReturnValueOnce(exhaustedPlanChain);
 
       const secondRes = await postWithFile('/resume/parse').expect(403);
-      expect(secondRes.body.message).toContain('20 trial requests');
+      expect(secondRes.body.message).toContain(STARTER_PACK_EXHAUSTED);
     });
 
     // E2E-159: plan upgrade flow — rejected on free, succeeds on basic
     it('plan upgrade flow — rejected as free, succeeds after upgrade to basic', async () => {
       // Exhausted free tier
       mockSupabase.rpc.mockResolvedValueOnce({ data: null, error: null });
-      mockSupabase.from.mockReturnValueOnce({
+      const exhaustedChain = {
         select: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         single: jest.fn().mockResolvedValue({
@@ -1478,10 +1498,13 @@ describe('Resume endpoints (e2e)', () => {
           },
           error: null,
         }),
-      });
+      };
+      mockSupabase.from
+        .mockReturnValueOnce(exhaustedChain)
+        .mockReturnValueOnce(exhaustedChain);
 
       const rejectedRes = await postWithFile('/resume/parse').expect(403);
-      expect(rejectedRes.body.message).toContain(REQUEST_LIMIT_REACHED);
+      expect(rejectedRes.body.message).toContain(STARTER_PACK_EXHAUSTED);
 
       // "Upgrade" — rpc now returns a log ID again
       mockSupabase.rpc.mockResolvedValueOnce({
@@ -1724,6 +1747,11 @@ describe('DOCX uploads on all endpoints', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
@@ -1822,6 +1850,11 @@ describe('Plan gating on gaps and score endpoints', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
@@ -1851,7 +1884,8 @@ describe('Plan gating on gaps and score endpoints', () => {
     requestsPerMonth: number,
   ) {
     mockSupabase.rpc.mockResolvedValueOnce({ data: null, error: null });
-    mockSupabase.from.mockReturnValueOnce({
+    // Override `from` twice: PlanGuard.getUserPlan + checkAndLogUsage.getUserPlan
+    const planChain = {
       select: jest.fn().mockReturnThis(),
       eq: jest.fn().mockReturnThis(),
       single: jest.fn().mockResolvedValue({
@@ -1863,7 +1897,10 @@ describe('Plan gating on gaps and score endpoints', () => {
         },
         error: null,
       }),
-    });
+    };
+    mockSupabase.from
+      .mockReturnValueOnce(planChain)
+      .mockReturnValueOnce(planChain);
   }
 
   function postPdf(endpoint: string) {
@@ -1970,6 +2007,11 @@ describe('Default plan creation', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
@@ -2015,11 +2057,16 @@ describe('Default plan creation', () => {
       select: jest.fn().mockReturnThis(),
       single: jest.fn().mockResolvedValue({ data: createdPlan, error: null }),
     };
+    const createdPlanSelectChain = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      single: jest.fn().mockResolvedValue({ data: createdPlan, error: null }),
+    };
     let fromCallCount = 0;
     mockSupabase.from.mockImplementation(() => {
       fromCallCount++;
       if (fromCallCount === 1) {
-        // SELECT for getUserPlan — returns not-found
+        // SELECT for PlanGuard.getUserPlan — returns not-found
         return {
           select: jest.fn().mockReturnThis(),
           eq: jest.fn().mockReturnThis(),
@@ -2029,8 +2076,12 @@ describe('Default plan creation', () => {
           }),
         };
       }
-      // INSERT for createDefaultPlan
-      return insertChain;
+      if (fromCallCount === 2) {
+        // INSERT for createDefaultPlan
+        return insertChain;
+      }
+      // SELECT for checkAndLogUsage.getUserPlan (error message lookup)
+      return createdPlanSelectChain;
     });
 
     const res = await request(server)
@@ -2042,9 +2093,8 @@ describe('Default plan creation', () => {
       })
       .expect(403);
 
-    expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-    // New free-tier user gets the trial-requests message (total_requests is 20)
-    expect(res.body.message).toContain('trial requests');
+    // Unpaid users get the purchase-required message
+    expect(res.body.message).toContain(PURCHASE_REQUIRED);
     expect(insertChain.insert).toHaveBeenCalledTimes(1);
   });
 
@@ -2118,6 +2168,11 @@ describe('Usage rollback on match, gaps, and score endpoints', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
@@ -2277,6 +2332,11 @@ describe('Job description boundary tests on /resume/gaps', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
@@ -2382,6 +2442,11 @@ describe('AI service errors on match, gaps, and score', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
@@ -2498,6 +2563,11 @@ describe('Exception filter — 400 error message preservation', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
@@ -2629,6 +2699,11 @@ describe('Health endpoint (e2e)', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },

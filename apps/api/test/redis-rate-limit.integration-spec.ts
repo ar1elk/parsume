@@ -11,12 +11,6 @@
  * Tests the complete HTTP flow: auth → plan guard → rate limit → response.
  */
 
-// Polyfill DOMMatrix — required by pdfjs-dist which is transitively imported
-// via DocumentService → pdf-parse. We never actually parse PDFs in this test
-// (we inject a dummy document service), but the import chain triggers it.
-
-(globalThis as Record<string, unknown>).DOMMatrix = class DOMMatrix {};
-
 import type { INestApplication } from '@nestjs/common';
 import { ValidationPipe } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -58,7 +52,11 @@ import type { TextResolver } from 'src/types';
 
 const REDIS_CONTAINER_NAME = 'cheetah-redis-rate-limit-e2e';
 const REDIS_TEST_PORT = 6399;
-const REDIS_TEST_URL = `redis://localhost:${REDIS_TEST_PORT}`;
+const REDIS_DOCKER_URL = `redis://localhost:${REDIS_TEST_PORT}`;
+
+// Use REDIS_URL env var (CI service container) or spin up a local Docker container
+const USE_EXTERNAL_REDIS = !!process.env.REDIS_URL;
+const REDIS_TEST_URL = process.env.REDIS_URL ?? REDIS_DOCKER_URL;
 
 const VALID_USER_ID = 'rate-limit-e2e-user-uuid';
 const VALID_USER_EMAIL = 'ratelimit-e2e@example.com';
@@ -263,9 +261,11 @@ describe('Redis Rate Limiting (E2E with Docker Redis)', () => {
   let server: Server;
 
   beforeAll(async () => {
-    // Clean up any leftover container, then start fresh
-    stopRedisContainer();
-    startRedisContainer();
+    if (!USE_EXTERNAL_REDIS) {
+      // Local dev: spin up a disposable Docker Redis container
+      stopRedisContainer();
+      startRedisContainer();
+    }
     await waitForRedis(REDIS_TEST_URL, 15_000);
 
     // Connect Redis client for the app
@@ -289,7 +289,9 @@ describe('Redis Rate Limiting (E2E with Docker Redis)', () => {
   afterAll(async () => {
     await app?.close();
     await redis?.quit();
-    stopRedisContainer();
+    if (!USE_EXTERNAL_REDIS) {
+      stopRedisContainer();
+    }
   }, 15_000);
 
   // -------------------------------------------------------------------------

@@ -34,6 +34,9 @@ import { ResumeService } from 'src/resume/resume.service';
 import { CustomThrottlerGuard } from 'src/throttler/custom-throttler.guard';
 import { ClaudeService } from 'src/claude/claude.service';
 import { GeminiService } from 'src/gemini/gemini.service';
+import { ApiKeysService } from 'src/api-keys/api-keys.service';
+import { RATE_LIMITER_TOKEN } from 'src/plan/rate-limit.constants';
+import { InMemoryRateLimitService } from 'src/plan/in-memory-rate-limit.service';
 import type { TextResolver } from 'src/types';
 
 // ---------------------------------------------------------------------------
@@ -128,6 +131,11 @@ async function buildApp(
         useValue: TEST_MAX_FILE_SIZE_BYTES,
       },
       { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+      {
+        provide: ApiKeysService,
+        useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+      },
+      { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
       { provide: APP_GUARD, useClass: CustomThrottlerGuard },
       { provide: APP_GUARD, useClass: AuthGuard },
       { provide: APP_GUARD, useClass: PlanGuard },
@@ -537,6 +545,11 @@ describe('AI service selection per NODE_ENV (E2E-125–128)', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
@@ -592,6 +605,11 @@ describe('AI service selection per NODE_ENV (E2E-125–128)', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
@@ -655,6 +673,11 @@ describe('Rate limit TTL reset and per-user isolation', () => {
           useValue: TEST_MAX_FILE_SIZE_BYTES,
         },
         { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
         { provide: APP_GUARD, useClass: CustomThrottlerGuard },
         { provide: APP_GUARD, useClass: AuthGuard },
         { provide: APP_GUARD, useClass: PlanGuard },
