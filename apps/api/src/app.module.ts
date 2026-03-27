@@ -124,32 +124,32 @@ const DEVELOPMENT_ENV = 'development';
     },
     {
       provide: REDIS_CLIENT_TOKEN,
-      useFactory: (config: ConfigService) => {
+      useFactory: async (config: ConfigService) => {
         const redisUrl = config.get<string>('REDIS_URL');
         if (!redisUrl) return null;
         const redis = new Redis(redisUrl, {
           maxRetriesPerRequest: REDIS_MAX_RETRIES_PER_REQUEST,
           lazyConnect: true,
         });
-        redis.on('error', (err: Error) => {
-          // Logged but not thrown — fail-open design
-          console.error('[Redis] Connection error:', err.message);
-        });
-        void redis.connect();
+        try {
+          await redis.connect();
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Unknown error';
+          throw new Error(`Redis connection failed: ${message}`);
+        }
         return redis;
       },
       inject: [ConfigService],
     },
     {
       provide: RATE_LIMITER_TOKEN,
-      useFactory: (config: ConfigService, redis: Redis | null) => {
-        const redisUrl = config.get<string>('REDIS_URL');
-        if (redisUrl && redis) {
+      useFactory: (redis: Redis | null) => {
+        if (redis) {
           return new RedisRateLimitService(redis);
         }
         return new InMemoryRateLimitService();
       },
-      inject: [ConfigService, REDIS_CLIENT_TOKEN],
+      inject: [REDIS_CLIENT_TOKEN],
     },
     DocumentService,
     {
