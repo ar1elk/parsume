@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Anthropic from '@anthropic-ai/sdk';
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -144,9 +144,14 @@ const DEVELOPMENT_ENV = 'development';
     {
       provide: RATE_LIMITER_TOKEN,
       useFactory: (redis: Redis | null) => {
+        const logger = new Logger('RateLimiter');
         if (redis) {
+          logger.log('Using Redis for rate limiting');
           return new RedisRateLimitService(redis);
         }
+        logger.warn(
+          'REDIS_URL not configured — using in-memory rate limiting (not suitable for multi-instance)',
+        );
         return new InMemoryRateLimitService();
       },
       inject: [REDIS_CLIENT_TOKEN],

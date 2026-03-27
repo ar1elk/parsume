@@ -23,6 +23,10 @@ cd apps/api && npm run test:watch    # Run tests in watch mode
 cd apps/api && npm run test -- --testPathPattern=<file>  # Run single test file
 cd apps/api && npm run lint          # Lint + autofix
 cd apps/api && npm run format        # Prettier format
+
+# E2E / integration tests (requires Docker for Redis tests)
+cd apps/api && npx jest --config test/jest-e2e.config.ts  # Run all E2E tests
+cd apps/api && npx jest --config test/jest-e2e.config.ts -- test/redis-rate-limit.integration-spec.ts  # Redis rate limit E2E only
 ```
 
 ### Web (`apps/web`)
