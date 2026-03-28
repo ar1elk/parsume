@@ -38,6 +38,7 @@ import { ApiKeysService } from 'src/api-keys/api-keys.service';
 import { RATE_LIMITER_TOKEN } from 'src/plan/rate-limit.constants';
 import { InMemoryRateLimitService } from 'src/plan/in-memory-rate-limit.service';
 import type { TextResolver } from 'src/types';
+import { validate } from 'src/config/env.validation';
 
 // ---------------------------------------------------------------------------
 // Test constants
@@ -747,5 +748,98 @@ describe('Rate limit TTL reset and per-user isolation', () => {
     // on the very first /resume call. We cannot guarantee bucket isolation
     // without knowing ThrottlerGuard internals, so we verify it reached the stack.
     expect(resumeRes.status).not.toBe(404);
+  });
+});
+
+// ===========================================================================
+// ENVIRONMENT VALIDATION (E2E-118–E2E-124)
+// Tests the validate() function from env.validation.ts to verify
+// the app rejects invalid env configs at startup.
+// ===========================================================================
+
+describe('Environment validation (E2E-118–124)', () => {
+  const VALID_BASE = {
+    SUPABASE_URL: 'https://abc.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'service-role-key-value',
+  };
+
+  // E2E-118: missing SUPABASE_URL throws on startup
+  it('rejects config missing SUPABASE_URL', () => {
+    expect(() =>
+      validate({
+        SUPABASE_SERVICE_ROLE_KEY: 'key',
+        NODE_ENV: 'production',
+        ANTHROPIC_API_KEY: 'sk-ant-test',
+      }),
+    ).toThrow('Environment validation failed');
+  });
+
+  // E2E-119: missing SUPABASE_SERVICE_ROLE_KEY throws on startup
+  it('rejects config missing SUPABASE_SERVICE_ROLE_KEY', () => {
+    expect(() =>
+      validate({
+        SUPABASE_URL: 'https://abc.supabase.co',
+        NODE_ENV: 'production',
+        ANTHROPIC_API_KEY: 'sk-ant-test',
+      }),
+    ).toThrow('Environment validation failed');
+  });
+
+  // E2E-120: missing GEMINI_API_KEY in development throws
+  it('rejects development config without GEMINI_API_KEY', () => {
+    expect(() =>
+      validate({
+        ...VALID_BASE,
+        NODE_ENV: 'development',
+      }),
+    ).toThrow('GEMINI_API_KEY is required in development');
+  });
+
+  // E2E-121: missing ANTHROPIC_API_KEY in production throws
+  it('rejects production config without ANTHROPIC_API_KEY', () => {
+    expect(() =>
+      validate({
+        ...VALID_BASE,
+        NODE_ENV: 'production',
+      }),
+    ).toThrow('ANTHROPIC_API_KEY is required in production');
+  });
+
+  // E2E-122: valid production config passes
+  it('accepts valid production config', () => {
+    const result = validate({
+      ...VALID_BASE,
+      NODE_ENV: 'production',
+      ANTHROPIC_API_KEY: 'sk-ant-test',
+    });
+
+    expect(result).toBeDefined();
+  });
+
+  // E2E-123: valid development config passes
+  it('accepts valid development config', () => {
+    const result = validate({
+      ...VALID_BASE,
+      NODE_ENV: 'development',
+      GEMINI_API_KEY: 'gemini-key',
+    });
+
+    expect(result).toBeDefined();
+  });
+
+  // E2E-124: optional fields (PORT, MAX_FILE_SIZE_MB, REDIS_URL) are accepted
+  it('accepts optional PORT, MAX_FILE_SIZE_MB, and REDIS_URL', () => {
+    const result = validate({
+      ...VALID_BASE,
+      NODE_ENV: 'production',
+      ANTHROPIC_API_KEY: 'sk-ant-test',
+      PORT: '8080',
+      MAX_FILE_SIZE_MB: '25',
+      REDIS_URL: 'redis://localhost:6379',
+    });
+
+    expect(result.PORT).toBe(8080);
+    expect(result.MAX_FILE_SIZE_MB).toBe(25);
+    expect(result.REDIS_URL).toBe('redis://localhost:6379');
   });
 });

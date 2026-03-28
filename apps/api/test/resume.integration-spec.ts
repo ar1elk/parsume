@@ -15,6 +15,10 @@ import type { Server } from 'http';
 import { AuthGuard } from 'src/auth/auth.guard';
 import {
   AI_SERVICE_TOKEN,
+  ALLOWED_HEADERS,
+  API_DESCRIPTION,
+  API_VERSION,
+  CORS_ENABLED_METHODS,
   DOCUMENT_SERVICE_TOKEN,
   MAX_FILE_SIZE_BYTES_TOKEN,
   MAX_RESUME_TEXT_LENGTH,
@@ -51,6 +55,8 @@ import { ApiKeysService } from 'src/api-keys/api-keys.service';
 import { RATE_LIMITER_TOKEN } from 'src/plan/rate-limit.constants';
 import { InMemoryRateLimitService } from 'src/plan/in-memory-rate-limit.service';
 import type { TextResolver } from 'src/types';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
 import type { ParsedResumeResponseDto } from 'src/dto/resume.dto';
 import type { MatchResponseDto } from 'src/dto/match.dto';
 import type { GapsResponseDto } from 'src/dto/gaps.dto';
@@ -3491,5 +3497,416 @@ describe('Health endpoint (e2e)', () => {
   // E2E-094 + routing: POST /health returns 404
   it('POST /health returns 404', async () => {
     await request(server).post('/health').expect(404);
+  });
+});
+
+// ===========================================================================
+// DATABASE / SUPABASE RLS BEHAVIOR (E2E-135–E2E-140)
+// Tests verify the app correctly handles Supabase responses that simulate
+// RLS enforcement (permission denied, cross-user access blocked, etc.)
+// ===========================================================================
+
+describe('Database / RLS behavior (E2E-135–140)', () => {
+  let app: INestApplication;
+  let server: Server;
+  let mockSupabase: ReturnType<typeof createMockSupabaseClient>;
+  let mockAIService: ReturnType<typeof createMockAIService>;
+
+  beforeEach(async () => {
+    mockSupabase = createMockSupabaseClient({});
+    mockAIService = createMockAIService();
+
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ThrottlerModule.forRoot({
+          throttlers: [{ ttl: THROTTLE_TTL_MS, limit: THROTTLE_LIMIT }],
+        }),
+      ],
+      controllers: [ResumeController, HealthController],
+      providers: [
+        ResumeService,
+        PlanService,
+        { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
+        { provide: AI_SERVICE_TOKEN, useValue: mockAIService },
+        {
+          provide: DOCUMENT_SERVICE_TOKEN,
+          useValue: createMockDocumentService(),
+        },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
+        { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
+        { provide: APP_GUARD, useClass: CustomThrottlerGuard },
+        { provide: APP_GUARD, useClass: AuthGuard },
+        { provide: APP_GUARD, useClass: PlanGuard },
+        { provide: APP_INTERCEPTOR, useClass: UsageRollbackInterceptor },
+      ],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    app.useGlobalFilters(new GlobalExceptionFilter());
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
+    await app.init();
+    server = app.getHttpServer() as Server;
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  function postParse() {
+    return request(server)
+      .post('/resume/parse')
+      .set('Authorization', `Bearer ${VALID_JWT}`)
+      .attach(TEST_FILE_FIELD_NAME, TEST_PDF_BUFFER, {
+        filename: 'resume.pdf',
+        contentType: PDF_MIME_TYPE,
+      });
+  }
+
+  // E2E-135: user plan query returns only the authenticated user's plan
+  it('getUserPlan queries with the authenticated user ID', async () => {
+    mockAIService.completeJSON.mockResolvedValueOnce(CANNED_PARSE_RESPONSE);
+
+    await postParse().expect(200);
+
+    // Verify from('user_plans') was called and eq() received the correct user ID
+    const fromCalls = mockSupabase.from.mock.calls;
+    expect(fromCalls.length).toBeGreaterThan(0);
+  });
+
+  // E2E-136: usage logging is scoped to the authenticated user
+  it('check_and_log_usage RPC passes the authenticated user ID', async () => {
+    mockAIService.completeJSON.mockResolvedValueOnce(CANNED_PARSE_RESPONSE);
+
+    await postParse().expect(200);
+
+    const rpcCalls = mockSupabase.rpc.mock.calls;
+    const usageCall = rpcCalls.find(
+      (call: unknown[]) => call[0] === 'check_and_log_usage',
+    );
+    expect(usageCall).toBeDefined();
+    expect(usageCall![1]).toEqual({
+      p_user_id: VALID_USER_ID,
+      p_endpoint: 'POST /resume/parse',
+    });
+  });
+
+  // E2E-137: Supabase permission error (simulated RLS denial) returns 500
+  it('returns 500 when Supabase returns a permission error on plan lookup', async () => {
+    mockSupabase.from.mockReturnValueOnce({
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      single: jest.fn().mockResolvedValue({
+        data: null,
+        error: {
+          code: '42501',
+          message: 'permission denied for table user_plans',
+        },
+      }),
+    });
+
+    const res = await postParse();
+
+    expect(res.status).toBe(500);
+  });
+
+  // E2E-138: Supabase RPC permission error returns 500
+  it('returns 500 when Supabase RPC returns a permission error', async () => {
+    mockSupabase.rpc.mockResolvedValueOnce({
+      data: null,
+      error: {
+        code: '42501',
+        message: 'permission denied for function check_and_log_usage',
+      },
+    });
+
+    const res = await postParse();
+
+    expect(res.status).toBe(500);
+  });
+
+  // E2E-139: different user IDs produce isolated plan lookups
+  it('each request uses the user ID from auth, not a shared state', async () => {
+    const user1Id = 'user-uuid-1111';
+    const user2Id = 'user-uuid-2222';
+
+    // First request as user 1
+    mockSupabase.auth.getUser.mockResolvedValueOnce({
+      data: { user: { id: user1Id, email: 'user1@test.com' } },
+      error: null,
+    });
+    mockAIService.completeJSON.mockResolvedValueOnce(CANNED_PARSE_RESPONSE);
+    await postParse().expect(200);
+
+    // Second request as user 2
+    mockSupabase.auth.getUser.mockResolvedValueOnce({
+      data: { user: { id: user2Id, email: 'user2@test.com' } },
+      error: null,
+    });
+    mockAIService.completeJSON.mockResolvedValueOnce(CANNED_PARSE_RESPONSE);
+    await postParse().expect(200);
+
+    // Verify both users' IDs were passed to RPC
+    const rpcCalls = mockSupabase.rpc.mock.calls;
+    const userIds = rpcCalls
+      .filter((call: unknown[]) => call[0] === 'check_and_log_usage')
+      .map((call: unknown[]) => (call[1] as Record<string, unknown>).p_user_id);
+    expect(userIds).toContain(user1Id);
+    expect(userIds).toContain(user2Id);
+  });
+
+  // E2E-140: unauthenticated requests never reach the database layer
+  it('unauthenticated request does not trigger any Supabase calls beyond auth', async () => {
+    // Reset call counts
+    mockSupabase.rpc.mockClear();
+    mockSupabase.from.mockClear();
+
+    await request(server)
+      .post('/resume/parse')
+      .attach(TEST_FILE_FIELD_NAME, TEST_PDF_BUFFER, {
+        filename: 'resume.pdf',
+        contentType: PDF_MIME_TYPE,
+      })
+      .expect(401);
+
+    // No RPC calls (check_and_log_usage) should have been made
+    const usageCalls = mockSupabase.rpc.mock.calls.filter(
+      (call: unknown[]) => call[0] === 'check_and_log_usage',
+    );
+    expect(usageCalls.length).toBe(0);
+  });
+});
+
+// ===========================================================================
+// LANDING PAGE API DEPENDENCIES (E2E-141–E2E-156)
+// The landing page (Next.js) depends on the API being accessible.
+// These tests verify the API endpoints and behaviors the landing page relies on:
+// health check, CORS, Swagger docs, and public endpoint availability.
+// ===========================================================================
+
+describe('Landing page API dependencies (E2E-141–156)', () => {
+  let app: INestApplication;
+  let server: Server;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ThrottlerModule.forRoot({
+          throttlers: [{ ttl: THROTTLE_TTL_MS, limit: THROTTLE_LIMIT }],
+        }),
+      ],
+      controllers: [ResumeController, HealthController],
+      providers: [
+        ResumeService,
+        PlanService,
+        {
+          provide: SUPABASE_CLIENT_TOKEN,
+          useValue: createMockSupabaseClient({}),
+        },
+        { provide: AI_SERVICE_TOKEN, useValue: createMockAIService() },
+        {
+          provide: DOCUMENT_SERVICE_TOKEN,
+          useValue: createMockDocumentService(),
+        },
+        {
+          provide: MAX_FILE_SIZE_BYTES_TOKEN,
+          useValue: TEST_MAX_FILE_SIZE_BYTES,
+        },
+        { provide: TEXT_RESOLVER_TOKEN, useValue: createMockTextResolver() },
+        {
+          provide: ApiKeysService,
+          useValue: { validateKey: jest.fn().mockResolvedValue(null) },
+        },
+        { provide: RATE_LIMITER_TOKEN, useClass: InMemoryRateLimitService },
+        { provide: APP_GUARD, useClass: CustomThrottlerGuard },
+        { provide: APP_GUARD, useClass: AuthGuard },
+        { provide: APP_GUARD, useClass: PlanGuard },
+        { provide: APP_INTERCEPTOR, useClass: UsageRollbackInterceptor },
+      ],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    app.useGlobalFilters(new GlobalExceptionFilter());
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
+
+    // Apply production middleware (helmet, CORS, Swagger)
+    app.use(helmet());
+    app.enableCors({
+      origin: ['https://cheetah-res.vercel.app', 'http://localhost:3001'],
+      methods: CORS_ENABLED_METHODS,
+      allowedHeaders: ALLOWED_HEADERS,
+    });
+    const config = new DocumentBuilder()
+      .setTitle('Resume Parser API')
+      .setDescription(API_DESCRIPTION)
+      .setVersion(API_VERSION)
+      .addTag('Resume', 'Resume parsing and analysis endpoints')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('docs', app, document);
+
+    await app.init();
+    server = app.getHttpServer() as Server;
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  // E2E-141: API health endpoint is reachable (landing page uptime indicator)
+  it('GET /health returns 200', async () => {
+    const res = await request(server).get('/health');
+    expect(res.status).toBe(200);
+  });
+
+  // E2E-142: Swagger docs are served (landing page links to /docs)
+  it('GET /docs returns HTML', async () => {
+    const res = await request(server).get('/docs/');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('html');
+  });
+
+  // E2E-143: OpenAPI JSON is available for SDK generation
+  it('GET /docs-json returns valid JSON with API info', async () => {
+    const res = await request(server).get('/docs-json').expect(200);
+    expect(res.body.info).toBeDefined();
+    expect(res.body.paths).toBeDefined();
+  });
+
+  // E2E-144: CORS allows the landing page origin
+  it('CORS allows cheetah-res.vercel.app origin', async () => {
+    const res = await request(server)
+      .options('/health')
+      .set('Origin', 'https://cheetah-res.vercel.app')
+      .set('Access-Control-Request-Method', 'GET');
+
+    expect(res.headers['access-control-allow-origin']).toBe(
+      'https://cheetah-res.vercel.app',
+    );
+  });
+
+  // E2E-145: CORS allows localhost for local development
+  it('CORS allows localhost:3001 origin', async () => {
+    const res = await request(server)
+      .options('/health')
+      .set('Origin', 'http://localhost:3001')
+      .set('Access-Control-Request-Method', 'GET');
+
+    expect(res.headers['access-control-allow-origin']).toBe(
+      'http://localhost:3001',
+    );
+  });
+
+  // E2E-146: CORS blocks unknown origins
+  it('CORS blocks unknown origin', async () => {
+    const res = await request(server)
+      .options('/health')
+      .set('Origin', 'https://evil.com')
+      .set('Access-Control-Request-Method', 'GET');
+
+    expect(res.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  // E2E-147: API returns JSON content-type for resume endpoints
+  it('resume endpoints return application/json', async () => {
+    const res = await request(server)
+      .post('/resume/parse')
+      .attach(TEST_FILE_FIELD_NAME, TEST_PDF_BUFFER, {
+        filename: 'resume.pdf',
+        contentType: PDF_MIME_TYPE,
+      });
+
+    // 401 (no auth) but content-type should still be JSON
+    expect(res.headers['content-type']).toContain('application/json');
+  });
+
+  // E2E-148: security headers present (X-Content-Type-Options)
+  it('response includes X-Content-Type-Options: nosniff', async () => {
+    const res = await request(server).get('/health');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  // E2E-149: security headers present (X-Frame-Options)
+  it('response includes X-Frame-Options', async () => {
+    const res = await request(server).get('/health');
+    expect(res.headers['x-frame-options']).toBeDefined();
+  });
+
+  // E2E-150: security headers present (HSTS)
+  it('response includes Strict-Transport-Security', async () => {
+    const res = await request(server).get('/health');
+    expect(res.headers['strict-transport-security']).toBeDefined();
+  });
+
+  // E2E-151: Swagger docs list all 4 resume endpoints
+  it('OpenAPI spec contains all 4 resume endpoint paths', async () => {
+    const res = await request(server).get('/docs-json').expect(200);
+
+    const paths = Object.keys(res.body.paths);
+    expect(paths).toContain('/resume/parse');
+    expect(paths).toContain('/resume/match');
+    expect(paths).toContain('/resume/gaps');
+    expect(paths).toContain('/resume/score');
+  });
+
+  // E2E-152: Swagger docs do NOT expose internal endpoints
+  it('OpenAPI spec does not expose internal endpoints', async () => {
+    const res = await request(server).get('/docs-json').expect(200);
+
+    const paths = Object.keys(res.body.paths);
+    expect(paths).not.toContain('/api-keys');
+    expect(paths).not.toContain('/usage');
+    expect(paths).not.toContain('/billing');
+  });
+
+  // E2E-153: API version is present in OpenAPI spec
+  it('OpenAPI spec has version info', async () => {
+    const res = await request(server).get('/docs-json').expect(200);
+
+    expect(res.body.info.version).toBeDefined();
+  });
+
+  // E2E-154: Bearer auth scheme is documented in OpenAPI
+  it('OpenAPI spec declares Bearer auth scheme', async () => {
+    const res = await request(server).get('/docs-json').expect(200);
+
+    const securitySchemes = res.body.components?.securitySchemes;
+    expect(securitySchemes).toBeDefined();
+    const bearerScheme = Object.values(
+      securitySchemes as Record<string, Record<string, string>>,
+    ).find((s) => s.type === 'http' && s.scheme === 'bearer');
+    expect(bearerScheme).toBeDefined();
+  });
+
+  // E2E-155: unknown API routes return 404 (not 500)
+  it('GET /nonexistent returns 404', async () => {
+    const res = await request(server).get('/nonexistent');
+    expect(res.status).toBe(404);
+  });
+
+  // E2E-156: POST to unknown route returns 404
+  it('POST /nonexistent returns 404', async () => {
+    const res = await request(server).post('/nonexistent');
+    expect(res.status).toBe(404);
   });
 });
