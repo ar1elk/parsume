@@ -2,8 +2,7 @@
   "name": "cheetahres",
   "private": true,
   "overrides": {
-    "file-type": "^21.3.1",
-    "path-to-regexp@>=8": "8.4.0"
+    "file-type": "^21.3.1"
   },
   "workspaces": [
     "apps/*"
