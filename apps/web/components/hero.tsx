@@ -24,8 +24,9 @@ export default function Hero({ user }: HeroProps) {
           </h1>
 
           <p className="mt-6 max-w-2xl text-pretty text-lg text-muted-foreground md:text-xl">
-            Add AI-powered resume parsing, job matching, skill gap analysis, and
-            ATS scoring to your applications with a single API call.
+            One API call turns any resume into structured JSON. Parse, match,
+            score, and analyze candidates in seconds — not weeks of regex and
+            custom NLP.
           </p>
 
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
@@ -45,9 +46,13 @@ export default function Hero({ user }: HeroProps) {
             </Button>
           </div>
 
-          <p className="mt-12 text-sm text-muted-foreground">
-            Node.js &amp; Python SDKs available
-          </p>
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm text-muted-foreground">
+            <span>Node.js &amp; Python SDKs</span>
+            <span className="hidden sm:inline" aria-hidden="true">
+              |
+            </span>
+            <span>PDF &amp; DOCX support</span>
+          </div>
         </div>
       </div>
     </section>

@@ -4,23 +4,23 @@ const steps = [
   {
     icon: Upload,
     step: '01',
-    title: 'Upload Resume',
+    title: 'Send a resume',
     description:
-      'Send a PDF or DOCX resume to our API. We handle all the format conversion automatically.',
+      'POST a PDF or DOCX file to any endpoint. We handle format detection and text extraction automatically.',
   },
   {
     icon: Terminal,
     step: '02',
-    title: 'Call the API',
+    title: 'AI does the work',
     description:
-      'Make a simple POST request with your API key. Choose which endpoint fits your use case.',
+      'The resume is analyzed with AI that understands context, not just pattern matching.',
   },
   {
     icon: FileJson,
     step: '03',
-    title: 'Get Structured JSON',
+    title: 'Get structured data',
     description:
-      'Receive clean, structured data ready to use in your application. No parsing headaches.',
+      'Receive clean JSON ready to drop into your database, dashboard, or candidate pipeline.',
   },
 ];
 
