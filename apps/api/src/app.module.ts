@@ -1,10 +1,11 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Anthropic from '@anthropic-ai/sdk';
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { createClient } from '@supabase/supabase-js';
+import Redis from 'ioredis';
 import type { Database } from './types/database.types';
 import { LoggerModule } from 'nestjs-pino';
 import type { AIService } from './ai/ai.service';
@@ -18,6 +19,7 @@ import {
   MSWORD_MIME_TYPE,
   NEW_WORD_MIME_TYPE,
   PDF_MIME_TYPE,
+  REDIS_CLIENT_TOKEN,
   SUPABASE_CLIENT_TOKEN,
   TEXT_RESOLVER_TOKEN,
   THROTTLE_LIMIT,
@@ -30,8 +32,13 @@ import { GeminiService } from './gemini/gemini.service';
 import { HealthController } from './health/health.controller';
 import { getMaxFileSizeBytes } from './helpers';
 import { PlanGuard } from './plan/plan.guard';
+import { InMemoryRateLimitService } from './plan/in-memory-rate-limit.service';
+import {
+  RATE_LIMITER_TOKEN,
+  REDIS_MAX_RETRIES_PER_REQUEST,
+} from './plan/rate-limit.constants';
+import { RedisRateLimitService } from './plan/redis-rate-limit.service';
 import { PlanService } from './plan/plan.service';
-import { RateLimitService } from './plan/rate-limit.service';
 import { UsageRollbackInterceptor } from './plan/usage-rollback.interceptor';
 import { CustomThrottlerGuard } from './throttler/custom-throttler.guard';
 import { ApiKeysController } from './api-keys/api-keys.controller';
@@ -115,6 +122,40 @@ const DEVELOPMENT_ENV = 'development';
       provide: APP_GUARD,
       useClass: PlanGuard,
     },
+    {
+      provide: REDIS_CLIENT_TOKEN,
+      useFactory: async (config: ConfigService) => {
+        const redisUrl = config.get<string>('REDIS_URL');
+        if (!redisUrl) return null;
+        const redis = new Redis(redisUrl, {
+          maxRetriesPerRequest: REDIS_MAX_RETRIES_PER_REQUEST,
+          lazyConnect: true,
+        });
+        try {
+          await redis.connect();
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Unknown error';
+          throw new Error(`Redis connection failed: ${message}`);
+        }
+        return redis;
+      },
+      inject: [ConfigService],
+    },
+    {
+      provide: RATE_LIMITER_TOKEN,
+      useFactory: (redis: Redis | null) => {
+        const logger = new Logger('RateLimiter');
+        if (redis) {
+          logger.log('Using Redis for rate limiting');
+          return new RedisRateLimitService(redis);
+        }
+        logger.warn(
+          'REDIS_URL not configured — using in-memory rate limiting (not suitable for multi-instance)',
+        );
+        return new InMemoryRateLimitService();
+      },
+      inject: [REDIS_CLIENT_TOKEN],
+    },
     DocumentService,
     {
       provide: DOCUMENT_SERVICE_TOKEN,
@@ -141,7 +182,6 @@ const DEVELOPMENT_ENV = 'development';
     UsageService,
     BillingService,
     PlanService,
-    RateLimitService,
     {
       provide: APP_INTERCEPTOR,
       useClass: UsageRollbackInterceptor,

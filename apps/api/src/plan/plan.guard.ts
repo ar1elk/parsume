@@ -1,16 +1,24 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { AuthenticatedRequest } from 'src/auth/auth.types';
 import { IS_PUBLIC_KEY } from 'src/auth/public.decorator';
 import { SKIP_PLAN_CHECK_KEY } from 'src/auth/skip-plan-check.decorator';
+import type { RateLimiter } from './rate-limit.interface';
+import { RATE_LIMITER_TOKEN } from './rate-limit.constants';
 import { PlanService } from './plan.service';
-import { RateLimitService } from './rate-limit.service';
+import { RATE_LIMITS_PER_MINUTE, PlanTier } from './plan.types';
 
 @Injectable()
 export class PlanGuard implements CanActivate {
   constructor(
     private readonly planService: PlanService,
-    private readonly rateLimitService: RateLimitService,
+    @Inject(RATE_LIMITER_TOKEN)
+    private readonly rateLimiter: RateLimiter,
     private readonly reflector: Reflector,
   ) {}
 
@@ -35,7 +43,8 @@ export class PlanGuard implements CanActivate {
 
     // Check per-tier rate limit before logging usage
     const plan = await this.planService.getUserPlan(userId);
-    this.rateLimitService.checkRateLimit(userId, plan.plan_tier);
+    const rateLimit = RATE_LIMITS_PER_MINUTE[plan.plan_tier as PlanTier] ?? 0;
+    await this.rateLimiter.checkRateLimit(userId, rateLimit);
 
     request.usageLogId = await this.planService.checkAndLogUsage(
       userId,
