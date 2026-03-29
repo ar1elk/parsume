@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { HOME_ENDPOINT } from '@/lib/constants';
 import { signOut } from '@/app/auth/actions';
+import { deleteAccount } from '@/lib/api-server';
+import DeleteAccountDialog from './delete-account-dialog';
 
 interface DashboardHeaderProps {
   email: string;
@@ -15,6 +17,7 @@ interface DashboardHeaderProps {
 
 export default function DashboardHeader({ email }: DashboardHeaderProps) {
   const [signingOut, setSigningOut] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -23,6 +26,20 @@ export default function DashboardHeader({ email }: DashboardHeaderProps) {
     if (error) {
       toast.error(error);
       setSigningOut(false);
+      return;
+    }
+
+    toast.success(result);
+    window.location.replace(HOME_ENDPOINT);
+  }
+
+  async function handleDeleteAccount() {
+    setDeleting(true);
+    const { result, error } = await deleteAccount();
+
+    if (error) {
+      toast.error(error);
+      setDeleting(false);
       return;
     }
 
@@ -44,14 +61,20 @@ export default function DashboardHeader({ email }: DashboardHeaderProps) {
           <h1 className="text-2xl font-bold">Dashboard</h1>
           <p className="truncate text-sm text-muted-foreground">{email}</p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleSignOut}
-          disabled={signingOut}
-        >
-          {signingOut ? <Spinner /> : 'Sign Out'}
-        </Button>
+        <div className="flex items-center gap-2">
+          <DeleteAccountDialog
+            deleting={deleting}
+            onConfirmDelete={handleDeleteAccount}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleSignOut}
+            disabled={signingOut}
+          >
+            {signingOut ? <Spinner /> : 'Sign Out'}
+          </Button>
+        </div>
       </div>
     </div>
   );
