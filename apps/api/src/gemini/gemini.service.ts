@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI, type Schema } from '@google/generative-ai';
 import { InternalServerErrorException } from '@nestjs/common';
 import type { AIService } from 'src/ai/ai.service';
+import type { JsonSchema } from 'src/ai/response-schemas';
 import { JSON_SYSTEM_PROMPT } from 'src/consts';
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 
@@ -15,14 +16,20 @@ export class GeminiService implements AIService {
   async completeJSON<T extends object>(
     systemPrompt: string,
     userMessage: string,
-    responseSchema?: unknown,
+    responseSchema?: JsonSchema,
   ): Promise<T> {
     const model = this.client.getGenerativeModel({
       model: this.modelName,
-      systemInstruction: `${systemPrompt}\n\n${JSON_SYSTEM_PROMPT}`,
+      // When a schema is provided, the schema enforces JSON structure —
+      // no need for the prompt-level JSON instruction (saves tokens).
+      systemInstruction: responseSchema
+        ? systemPrompt
+        : `${systemPrompt}\n\n${JSON_SYSTEM_PROMPT}`,
       generationConfig: {
         responseMimeType: GEMINI_JSON_MIME_TYPE,
-        ...(responseSchema ? { responseSchema: responseSchema as Schema } : {}),
+        ...(responseSchema
+          ? { responseSchema: responseSchema as unknown as Schema }
+          : {}),
       },
     });
 
@@ -35,11 +42,8 @@ export class GeminiService implements AIService {
 
     try {
       return JSON.parse(raw) as T;
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
-      throw new InternalServerErrorException(
-        `${INVALID_JSON}, error: ${message}`,
-      );
+    } catch {
+      throw new InternalServerErrorException(INVALID_JSON);
     }
   }
 }

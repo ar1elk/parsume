@@ -72,6 +72,40 @@ describe('GeminiService', () => {
       expect(callArg.generationConfig.responseSchema).toEqual(schema);
     });
 
+    it('should omit JSON_SYSTEM_PROMPT when responseSchema is provided', async () => {
+      const schema = {
+        type: 'object',
+        properties: { name: { type: 'string' } },
+      };
+      mockGenerateContent.mockResolvedValue({
+        response: { text: () => '{"name":"test"}' },
+      });
+
+      await service.completeJSON('my system prompt', 'user', schema);
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      const callArg = mockGetGenerativeModel.mock.calls[0][0] as {
+        systemInstruction: string;
+      };
+      expect(callArg.systemInstruction).toBe('my system prompt');
+      expect(callArg.systemInstruction).not.toContain(JSON_SYSTEM_PROMPT);
+    });
+
+    it('should append JSON_SYSTEM_PROMPT when no schema is provided', async () => {
+      mockGenerateContent.mockResolvedValue({
+        response: { text: () => '{}' },
+      });
+
+      await service.completeJSON('my system prompt', 'my user message');
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      const callArg = mockGetGenerativeModel.mock.calls[0][0] as {
+        systemInstruction: string;
+      };
+      expect(callArg.systemInstruction).toContain('my system prompt');
+      expect(callArg.systemInstruction).toContain(JSON_SYSTEM_PROMPT);
+    });
+
     it('should throw InternalServerErrorException with UNEXPECTED_AI_RESPONSE when response text is empty', async () => {
       mockGenerateContent.mockResolvedValue({
         response: { text: () => '' },
@@ -85,7 +119,7 @@ describe('GeminiService', () => {
       );
     });
 
-    it('should throw InternalServerErrorException with INVALID_JSON prefix when response is not parseable JSON', async () => {
+    it('should throw InternalServerErrorException with INVALID_JSON when response is not parseable', async () => {
       mockGenerateContent.mockResolvedValue({
         response: { text: () => 'not valid json' },
       });
@@ -96,25 +130,6 @@ describe('GeminiService', () => {
       await expect(service.completeJSON('system', 'user')).rejects.toThrow(
         INVALID_JSON,
       );
-    });
-
-    it('should pass the system prompt with JSON_SYSTEM_PROMPT appended to getGenerativeModel', async () => {
-      mockGenerateContent.mockResolvedValue({
-        response: { text: () => '{}' },
-      });
-
-      await service.completeJSON('my system prompt', 'my user message');
-
-      const callArg = (
-        mockGetGenerativeModel.mock.calls[0] as [
-          { model: string; systemInstruction: string },
-        ]
-      )[0] as {
-        model: string;
-        systemInstruction: string;
-      };
-      expect(callArg.systemInstruction).toContain('my system prompt');
-      expect(callArg.systemInstruction).toContain(JSON_SYSTEM_PROMPT);
     });
 
     it('should pass the configured model name to getGenerativeModel', async () => {

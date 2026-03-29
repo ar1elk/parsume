@@ -17,7 +17,7 @@ import {
   MATCH_RESPONSE_SCHEMA,
   PARSE_RESPONSE_SCHEMA,
   SCORE_RESPONSE_SCHEMA,
-} from 'src/gemini/response-schemas';
+} from 'src/ai/response-schemas';
 
 @Injectable()
 export class ResumeService {

@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { InternalServerErrorException } from '@nestjs/common';
 import type { AIService } from 'src/ai/ai.service';
+import type { JsonSchema } from 'src/ai/response-schemas';
 import type { AnthropicModel } from 'src/anthropic-models';
 import {
   JSON_SYSTEM_PROMPT,
@@ -21,7 +22,7 @@ export class ClaudeService implements AIService {
   async completeJSON<T extends object>(
     systemPrompt: string,
     userMessage: string,
-    responseSchema?: unknown,
+    responseSchema?: JsonSchema,
   ): Promise<T> {
     if (responseSchema) {
       return this.completeWithToolUse<T>(
@@ -37,11 +38,14 @@ export class ClaudeService implements AIService {
    * Uses tool_use to force Claude to return structured JSON matching the schema.
    * The model is forced to call the tool via tool_choice, and the tool input
    * is guaranteed to conform to the input_schema.
+   *
+   * JSON_SYSTEM_PROMPT is intentionally omitted here — tool_use enforces
+   * the schema structurally, making the "return only JSON" prompt redundant.
    */
   private async completeWithToolUse<T extends object>(
     systemPrompt: string,
     userMessage: string,
-    responseSchema: unknown,
+    responseSchema: JsonSchema,
   ): Promise<T> {
     const response = await this.client.messages.create({
       model: this.model,
@@ -53,11 +57,12 @@ export class ClaudeService implements AIService {
           name: STRUCTURED_OUTPUT_TOOL_NAME,
           description:
             'Return the analysis result as structured JSON matching the schema.',
-          input_schema: responseSchema as Anthropic.Tool['input_schema'],
+          input_schema:
+            responseSchema as unknown as Anthropic.Tool['input_schema'],
         },
       ],
       tool_choice: {
-        type: 'tool' as const,
+        type: 'tool',
         name: STRUCTURED_OUTPUT_TOOL_NAME,
       },
     });
@@ -94,11 +99,8 @@ export class ClaudeService implements AIService {
 
     try {
       return JSON.parse(extractJSON(content.text)) as T;
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
-      throw new InternalServerErrorException(
-        `${INVALID_JSON}, error: ${message}`,
-      );
+    } catch {
+      throw new InternalServerErrorException(INVALID_JSON);
     }
   }
 }

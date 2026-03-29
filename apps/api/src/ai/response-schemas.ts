@@ -1,19 +1,33 @@
-import { SchemaType, type Schema } from '@google/generative-ai';
+/**
+ * Provider-neutral response schemas for all 4 resume endpoints.
+ * Defined in standard JSON Schema format — compatible with both
+ * Gemini (responseSchema) and Claude (tool_use input_schema).
+ *
+ * These schemas must never contain user-supplied data.
+ */
 
-const NULLABLE_STRING: Schema = {
-  type: SchemaType.STRING,
+export interface JsonSchema {
+  type: string;
+  properties?: Record<string, JsonSchema>;
+  items?: JsonSchema;
+  required?: string[];
+  nullable?: boolean;
+}
+
+const NULLABLE_STRING: JsonSchema = {
+  type: 'string',
   nullable: true,
 };
 
-const STRING_ARRAY: Schema = {
-  type: SchemaType.ARRAY,
-  items: { type: SchemaType.STRING },
+const STRING_ARRAY: JsonSchema = {
+  type: 'array',
+  items: { type: 'string' },
 };
 
-const SCORE_WITH_ISSUES: Schema = {
-  type: SchemaType.OBJECT,
+const SCORE_WITH_ISSUES: JsonSchema = {
+  type: 'object',
   properties: {
-    score: { type: SchemaType.NUMBER },
+    score: { type: 'number' },
     issues: STRING_ARRAY,
   },
   required: ['score', 'issues'],
@@ -23,11 +37,11 @@ const SCORE_WITH_ISSUES: Schema = {
 // /resume/parse
 // ---------------------------------------------------------------------------
 
-export const PARSE_RESPONSE_SCHEMA: Schema = {
-  type: SchemaType.OBJECT,
+export const PARSE_RESPONSE_SCHEMA: JsonSchema = {
+  type: 'object',
   properties: {
     personal_info: {
-      type: SchemaType.OBJECT,
+      type: 'object',
       nullable: true,
       properties: {
         full_name: NULLABLE_STRING,
@@ -52,16 +66,16 @@ export const PARSE_RESPONSE_SCHEMA: Schema = {
     },
     summary: NULLABLE_STRING,
     experience: {
-      type: SchemaType.ARRAY,
+      type: 'array',
       items: {
-        type: SchemaType.OBJECT,
+        type: 'object',
         properties: {
           company: NULLABLE_STRING,
           title: NULLABLE_STRING,
           location: NULLABLE_STRING,
           start_date: NULLABLE_STRING,
           end_date: NULLABLE_STRING,
-          is_current: { type: SchemaType.BOOLEAN, nullable: true },
+          is_current: { type: 'boolean', nullable: true },
           description: NULLABLE_STRING,
           achievements: STRING_ARRAY,
           technologies: STRING_ARRAY,
@@ -80,9 +94,9 @@ export const PARSE_RESPONSE_SCHEMA: Schema = {
       },
     },
     education: {
-      type: SchemaType.ARRAY,
+      type: 'array',
       items: {
-        type: SchemaType.OBJECT,
+        type: 'object',
         properties: {
           institution: NULLABLE_STRING,
           degree: NULLABLE_STRING,
@@ -104,7 +118,7 @@ export const PARSE_RESPONSE_SCHEMA: Schema = {
       },
     },
     skills: {
-      type: SchemaType.OBJECT,
+      type: 'object',
       nullable: true,
       properties: {
         technical: STRING_ARRAY,
@@ -126,9 +140,9 @@ export const PARSE_RESPONSE_SCHEMA: Schema = {
       ],
     },
     projects: {
-      type: SchemaType.ARRAY,
+      type: 'array',
       items: {
-        type: SchemaType.OBJECT,
+        type: 'object',
         properties: {
           name: NULLABLE_STRING,
           description: NULLABLE_STRING,
@@ -139,9 +153,9 @@ export const PARSE_RESPONSE_SCHEMA: Schema = {
       },
     },
     languages: {
-      type: SchemaType.ARRAY,
+      type: 'array',
       items: {
-        type: SchemaType.OBJECT,
+        type: 'object',
         properties: {
           language: NULLABLE_STRING,
           proficiency: NULLABLE_STRING,
@@ -149,7 +163,7 @@ export const PARSE_RESPONSE_SCHEMA: Schema = {
         required: ['language', 'proficiency'],
       },
     },
-    total_years_experience: { type: SchemaType.NUMBER, nullable: true },
+    total_years_experience: { type: 'number', nullable: true },
     seniority_level: NULLABLE_STRING,
   },
   required: [
@@ -169,19 +183,19 @@ export const PARSE_RESPONSE_SCHEMA: Schema = {
 // /resume/match
 // ---------------------------------------------------------------------------
 
-export const MATCH_RESPONSE_SCHEMA: Schema = {
-  type: SchemaType.OBJECT,
+export const MATCH_RESPONSE_SCHEMA: JsonSchema = {
+  type: 'object',
   properties: {
-    overall_score: { type: SchemaType.NUMBER },
-    verdict: { type: SchemaType.STRING },
-    summary: { type: SchemaType.STRING },
+    overall_score: { type: 'number' },
+    verdict: { type: 'string' },
+    summary: { type: 'string' },
     breakdown: {
-      type: SchemaType.OBJECT,
+      type: 'object',
       properties: {
         skills: {
-          type: SchemaType.OBJECT,
+          type: 'object',
           properties: {
-            score: { type: SchemaType.NUMBER },
+            score: { type: 'number' },
             matched_skills: STRING_ARRAY,
             missing_required_skills: STRING_ARRAY,
             missing_preferred_skills: STRING_ARRAY,
@@ -194,13 +208,13 @@ export const MATCH_RESPONSE_SCHEMA: Schema = {
           ],
         },
         experience: {
-          type: SchemaType.OBJECT,
+          type: 'object',
           properties: {
-            score: { type: SchemaType.NUMBER },
-            required_years: { type: SchemaType.NUMBER, nullable: true },
-            candidate_years: { type: SchemaType.NUMBER, nullable: true },
+            score: { type: 'number' },
+            required_years: { type: 'number', nullable: true },
+            candidate_years: { type: 'number', nullable: true },
             relevant_roles: STRING_ARRAY,
-            notes: { type: SchemaType.STRING },
+            notes: { type: 'string' },
           },
           required: [
             'score',
@@ -211,18 +225,18 @@ export const MATCH_RESPONSE_SCHEMA: Schema = {
           ],
         },
         education: {
-          type: SchemaType.OBJECT,
+          type: 'object',
           properties: {
-            score: { type: SchemaType.NUMBER },
-            notes: { type: SchemaType.STRING },
+            score: { type: 'number' },
+            notes: { type: 'string' },
           },
           required: ['score', 'notes'],
         },
         industry: {
-          type: SchemaType.OBJECT,
+          type: 'object',
           properties: {
-            score: { type: SchemaType.NUMBER },
-            notes: { type: SchemaType.STRING },
+            score: { type: 'number' },
+            notes: { type: 'string' },
           },
           required: ['score', 'notes'],
         },
@@ -231,7 +245,7 @@ export const MATCH_RESPONSE_SCHEMA: Schema = {
     },
     strengths: STRING_ARRAY,
     weaknesses: STRING_ARRAY,
-    recommendation: { type: SchemaType.STRING },
+    recommendation: { type: 'string' },
   },
   required: [
     'overall_score',
@@ -248,22 +262,22 @@ export const MATCH_RESPONSE_SCHEMA: Schema = {
 // /resume/gaps
 // ---------------------------------------------------------------------------
 
-export const GAPS_RESPONSE_SCHEMA: Schema = {
-  type: SchemaType.OBJECT,
+export const GAPS_RESPONSE_SCHEMA: JsonSchema = {
+  type: 'object',
   properties: {
-    total_gap_score: { type: SchemaType.NUMBER },
-    summary: { type: SchemaType.STRING },
+    total_gap_score: { type: 'number' },
+    summary: { type: 'string' },
     critical_gaps: {
-      type: SchemaType.ARRAY,
+      type: 'array',
       items: {
-        type: SchemaType.OBJECT,
+        type: 'object',
         properties: {
-          skill: { type: SchemaType.STRING },
-          importance: { type: SchemaType.STRING },
-          candidate_level: { type: SchemaType.STRING },
-          required_level: { type: SchemaType.STRING },
-          how_to_bridge: { type: SchemaType.STRING },
-          estimated_time_to_learn: { type: SchemaType.STRING },
+          skill: { type: 'string' },
+          importance: { type: 'string' },
+          candidate_level: { type: 'string' },
+          required_level: { type: 'string' },
+          how_to_bridge: { type: 'string' },
+          estimated_time_to_learn: { type: 'string' },
           resources: STRING_ARRAY,
         },
         required: [
@@ -278,31 +292,31 @@ export const GAPS_RESPONSE_SCHEMA: Schema = {
       },
     },
     nice_to_have_gaps: {
-      type: SchemaType.ARRAY,
+      type: 'array',
       items: {
-        type: SchemaType.OBJECT,
+        type: 'object',
         properties: {
-          skill: { type: SchemaType.STRING },
-          how_to_bridge: { type: SchemaType.STRING },
-          estimated_time_to_learn: { type: SchemaType.STRING },
+          skill: { type: 'string' },
+          how_to_bridge: { type: 'string' },
+          estimated_time_to_learn: { type: 'string' },
         },
         required: ['skill', 'how_to_bridge', 'estimated_time_to_learn'],
       },
     },
     experience_gaps: {
-      type: SchemaType.ARRAY,
+      type: 'array',
       items: {
-        type: SchemaType.OBJECT,
+        type: 'object',
         properties: {
-          area: { type: SchemaType.STRING },
-          details: { type: SchemaType.STRING },
-          how_to_bridge: { type: SchemaType.STRING },
+          area: { type: 'string' },
+          details: { type: 'string' },
+          how_to_bridge: { type: 'string' },
         },
         required: ['area', 'details', 'how_to_bridge'],
       },
     },
     strengths_to_highlight: STRING_ARRAY,
-    overall_readiness: { type: SchemaType.STRING },
+    overall_readiness: { type: 'string' },
     action_plan: STRING_ARRAY,
   },
   required: [
@@ -321,15 +335,15 @@ export const GAPS_RESPONSE_SCHEMA: Schema = {
 // /resume/score
 // ---------------------------------------------------------------------------
 
-export const SCORE_RESPONSE_SCHEMA: Schema = {
-  type: SchemaType.OBJECT,
+export const SCORE_RESPONSE_SCHEMA: JsonSchema = {
+  type: 'object',
   properties: {
-    overall_score: { type: SchemaType.NUMBER },
-    grade: { type: SchemaType.STRING },
-    ats_friendly: { type: SchemaType.BOOLEAN },
-    summary: { type: SchemaType.STRING },
+    overall_score: { type: 'number' },
+    grade: { type: 'string' },
+    ats_friendly: { type: 'boolean' },
+    summary: { type: 'string' },
     section_scores: {
-      type: SchemaType.OBJECT,
+      type: 'object',
       properties: {
         contact_info: SCORE_WITH_ISSUES,
         summary: SCORE_WITH_ISSUES,
@@ -349,21 +363,21 @@ export const SCORE_RESPONSE_SCHEMA: Schema = {
     },
     ats_issues: STRING_ARRAY,
     improvements: {
-      type: SchemaType.ARRAY,
+      type: 'array',
       items: {
-        type: SchemaType.OBJECT,
+        type: 'object',
         properties: {
-          priority: { type: SchemaType.STRING },
-          section: { type: SchemaType.STRING },
-          issue: { type: SchemaType.STRING },
-          suggestion: { type: SchemaType.STRING },
+          priority: { type: 'string' },
+          section: { type: 'string' },
+          issue: { type: 'string' },
+          suggestion: { type: 'string' },
         },
         required: ['priority', 'section', 'issue', 'suggestion'],
       },
     },
     strengths: STRING_ARRAY,
     keywords_detected: STRING_ARRAY,
-    estimated_ats_pass_rate: { type: SchemaType.NUMBER },
+    estimated_ats_pass_rate: { type: 'number' },
   },
   required: [
     'overall_score',

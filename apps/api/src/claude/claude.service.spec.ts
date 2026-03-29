@@ -13,6 +13,15 @@ const mockCreate = jest.fn();
 const mockClient = { messages: { create: mockCreate } } as unknown as Anthropic;
 const TEST_MODEL = 'claude-haiku-4-5-20251001' as AnthropicModel;
 
+const TEST_SCHEMA = {
+  type: 'object',
+  properties: {
+    name: { type: 'string' },
+    score: { type: 'number' },
+  },
+  required: ['name', 'score'],
+};
+
 describe('ClaudeService', () => {
   let service: ClaudeService;
 
@@ -21,7 +30,7 @@ describe('ClaudeService', () => {
     mockCreate.mockReset();
   });
 
-  describe('completeJSON', () => {
+  describe('completeJSON — prompt path (no schema)', () => {
     it('should parse a valid JSON response from Anthropic', async () => {
       const expected = { name: 'John', age: 30 };
       mockCreate.mockResolvedValue({
@@ -58,7 +67,7 @@ describe('ClaudeService', () => {
       expect(result).toEqual(expected);
     });
 
-    it('should throw InternalServerErrorException with UNEXPECTED_AI_RESPONSE when content type is not text', async () => {
+    it('should throw UNEXPECTED_AI_RESPONSE when content type is not text', async () => {
       mockCreate.mockResolvedValue({
         content: [{ type: 'image', source: {} }],
       });
@@ -71,7 +80,7 @@ describe('ClaudeService', () => {
       );
     });
 
-    it('should throw InternalServerErrorException with INVALID_JSON prefix when response is not parseable JSON', async () => {
+    it('should throw INVALID_JSON when response is not parseable', async () => {
       mockCreate.mockResolvedValue({
         content: [{ type: 'text', text: 'not valid json' }],
       });
@@ -84,7 +93,7 @@ describe('ClaudeService', () => {
       );
     });
 
-    it('should append JSON_SYSTEM_PROMPT to the provided system prompt', async () => {
+    it('should append JSON_SYSTEM_PROMPT to the system prompt', async () => {
       mockCreate.mockResolvedValue({
         content: [{ type: 'text', text: '{}' }],
       });
@@ -96,7 +105,7 @@ describe('ClaudeService', () => {
       expect(callArg.system).toContain(JSON_SYSTEM_PROMPT);
     });
 
-    it('should pass the user message with the USER_ROLE to Anthropic', async () => {
+    it('should pass model, max_tokens, and user message', async () => {
       mockCreate.mockResolvedValue({
         content: [{ type: 'text', text: '{}' }],
       });
@@ -105,22 +114,9 @@ describe('ClaudeService', () => {
 
       expect(mockCreate).toHaveBeenCalledWith(
         expect.objectContaining({
-          messages: [{ role: USER_ROLE, content: 'my user message' }],
-        }),
-      );
-    });
-
-    it('should pass the configured model and max_tokens to Anthropic', async () => {
-      mockCreate.mockResolvedValue({
-        content: [{ type: 'text', text: '{}' }],
-      });
-
-      await service.completeJSON('system', 'user');
-
-      expect(mockCreate).toHaveBeenCalledWith(
-        expect.objectContaining({
           model: TEST_MODEL,
           max_tokens: MAX_ANTHROPIC_TOKENS,
+          messages: [{ role: USER_ROLE, content: 'my user message' }],
         }),
       );
     });
@@ -131,6 +127,124 @@ describe('ClaudeService', () => {
       await expect(service.completeJSON('system', 'user')).rejects.toThrow(
         'Network failure',
       );
+    });
+  });
+
+  describe('completeJSON — tool_use path (with schema)', () => {
+    it('should return tool input as the parsed result', async () => {
+      const expected = { name: 'Jane', score: 85 };
+      mockCreate.mockResolvedValue({
+        content: [
+          {
+            type: 'tool_use',
+            id: 'tool_abc',
+            name: 'structured_output',
+            input: expected,
+          },
+        ],
+      });
+
+      const result = await service.completeJSON('system', 'user', TEST_SCHEMA);
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should pass schema as input_schema in tools config', async () => {
+      mockCreate.mockResolvedValue({
+        content: [
+          {
+            type: 'tool_use',
+            id: 'tool_abc',
+            name: 'structured_output',
+            input: { name: 'test', score: 1 },
+          },
+        ],
+      });
+
+      await service.completeJSON('system', 'user', TEST_SCHEMA);
+
+      expect(mockCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tools: [
+            expect.objectContaining({
+              name: 'structured_output',
+              input_schema: TEST_SCHEMA,
+            }),
+          ],
+        }),
+      );
+    });
+
+    it('should force tool_choice to the structured_output tool', async () => {
+      mockCreate.mockResolvedValue({
+        content: [
+          {
+            type: 'tool_use',
+            id: 'tool_abc',
+            name: 'structured_output',
+            input: { name: 'test', score: 1 },
+          },
+        ],
+      });
+
+      await service.completeJSON('system', 'user', TEST_SCHEMA);
+
+      expect(mockCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tool_choice: {
+            type: 'tool',
+            name: 'structured_output',
+          },
+        }),
+      );
+    });
+
+    it('should NOT append JSON_SYSTEM_PROMPT when schema is provided', async () => {
+      mockCreate.mockResolvedValue({
+        content: [
+          {
+            type: 'tool_use',
+            id: 'tool_abc',
+            name: 'structured_output',
+            input: {},
+          },
+        ],
+      });
+
+      await service.completeJSON('my system prompt', 'user', TEST_SCHEMA);
+
+      const callArg = (mockCreate.mock.calls[0] as [{ system: string }])[0];
+      expect(callArg.system).toBe('my system prompt');
+      expect(callArg.system).not.toContain(JSON_SYSTEM_PROMPT);
+    });
+
+    it('should throw UNEXPECTED_AI_RESPONSE when no tool_use block in response', async () => {
+      mockCreate.mockResolvedValue({
+        content: [{ type: 'text', text: 'some text' }],
+      });
+
+      await expect(
+        service.completeJSON('system', 'user', TEST_SCHEMA),
+      ).rejects.toThrow(InternalServerErrorException);
+      await expect(
+        service.completeJSON('system', 'user', TEST_SCHEMA),
+      ).rejects.toThrow(UNEXPECTED_AI_RESPONSE);
+    });
+
+    it('should throw UNEXPECTED_AI_RESPONSE when response content is empty', async () => {
+      mockCreate.mockResolvedValue({ content: [] });
+
+      await expect(
+        service.completeJSON('system', 'user', TEST_SCHEMA),
+      ).rejects.toThrow(UNEXPECTED_AI_RESPONSE);
+    });
+
+    it('should propagate Anthropic client errors', async () => {
+      mockCreate.mockRejectedValue(new Error('Rate limited'));
+
+      await expect(
+        service.completeJSON('system', 'user', TEST_SCHEMA),
+      ).rejects.toThrow('Rate limited');
     });
   });
 });
