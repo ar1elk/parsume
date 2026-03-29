@@ -1,10 +1,22 @@
-import { Controller, Delete, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { SupabaseUser } from 'src/auth/auth.types';
+import { JwtOnlyGuard } from 'src/auth/jwt-only.guard';
 import { SkipPlanCheck } from 'src/auth/skip-plan-check.decorator';
 import { User } from 'src/auth/user.decorator';
 import { AccountService } from './account.service';
 import { ACCOUNT_DELETED } from './account.constants';
+import {
+  ACCOUNT_DELETE_THROTTLE_LIMIT,
+  ACCOUNT_DELETE_THROTTLE_TTL_MS,
+} from './account.constants';
 
 @ApiExcludeController()
 @SkipPlanCheck()
@@ -14,6 +26,13 @@ export class AccountController {
 
   @Delete()
   @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtOnlyGuard)
+  @Throttle({
+    default: {
+      ttl: ACCOUNT_DELETE_THROTTLE_TTL_MS,
+      limit: ACCOUNT_DELETE_THROTTLE_LIMIT,
+    },
+  })
   async deleteAccount(@User() user: SupabaseUser) {
     await this.accountService.deleteAccount(user.id);
     return { message: ACCOUNT_DELETED };

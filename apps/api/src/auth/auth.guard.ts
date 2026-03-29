@@ -59,6 +59,7 @@ export class AuthGuard implements CanActivate {
         throw new UnauthorizedException(INVALID_OR_EXPIRED_TOKEN);
       }
       request.user = apiKeyUser;
+      request.authMethod = 'api_key';
       return true;
     }
 
@@ -73,6 +74,7 @@ export class AuthGuard implements CanActivate {
     }
 
     request.user = { id: user.id, email: user.email };
+    request.authMethod = 'jwt';
     return true;
   }
 }

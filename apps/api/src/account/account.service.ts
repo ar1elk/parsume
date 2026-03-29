@@ -15,6 +15,9 @@ export class AccountService {
   ) {}
 
   async deleteAccount(userId: string): Promise<void> {
+    // TODO: Cancel active subscription via BillingService before deletion
+    // when payment processor (Paddle) is integrated.
+
     // Supabase admin deleteUser cascades to all tables with
     // ON DELETE CASCADE (user_plans, usage_logs, api_keys)
     const { error } = await this.supabase.auth.admin.deleteUser(userId);

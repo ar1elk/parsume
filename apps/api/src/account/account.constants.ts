@@ -1,3 +1,6 @@
 export const ACCOUNT_DELETED = 'Account deleted successfully';
 export const ACCOUNT_DELETE_FAILED =
   'Failed to delete account. Please try again later.';
+
+export const ACCOUNT_DELETE_THROTTLE_TTL_MS = 60_000;
+export const ACCOUNT_DELETE_THROTTLE_LIMIT = 3;
