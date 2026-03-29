@@ -36,6 +36,30 @@ parsed = client.parse("resume.pdf")
 print(parsed.personal_info.full_name)
 print(parsed.skills.technical)`;
 
+const goExample = `package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	cheetahres "github.com/ar1elk/cheetah-res/packages/sdk-go"
+)
+
+func main() {
+	client := cheetahres.NewClient("YOUR_API_KEY")
+
+	parsed, err := client.Parse(
+		context.Background(), "resume.pdf",
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(*parsed.PersonalInfo.FullName)
+	fmt.Println(parsed.Skills.Technical)
+}`;
+
 const responseExample = `{
   "personal_info": {
     "full_name": "Jane Smith",
@@ -96,6 +120,7 @@ const TABS: TabDefinition[] = [
   { key: 'curl', label: 'cURL' },
   { key: 'node', label: 'Node.js' },
   { key: 'python', label: 'Python' },
+  { key: 'go', label: 'Go' },
   { key: 'response', label: 'Response' },
 ];
 
@@ -103,6 +128,7 @@ const CODE: Record<TabKey, string> = {
   curl: curlExample,
   node: nodeExample,
   python: pythonExample,
+  go: goExample,
   response: responseExample,
 };
 

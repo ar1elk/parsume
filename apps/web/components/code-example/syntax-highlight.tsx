@@ -1,6 +1,6 @@
 import type React from 'react';
 
-type TabKey = 'curl' | 'node' | 'python' | 'response';
+import type { TabKey } from './types';
 
 export function highlightSyntax(
   line: string,
@@ -11,6 +11,9 @@ export function highlightSyntax(
   }
   if (type === 'python') {
     return highlightPython(line);
+  }
+  if (type === 'go') {
+    return highlightGo(line);
   }
   return highlightCode(line);
 }
@@ -55,6 +58,17 @@ function highlightPython(line: string): React.ReactNode[] {
   const highlighted = line
     .replace(/\b(from|import|print)\b/g, '<keyword>$1</keyword>')
     .replace(/(\"[^\"]*\")|(\'[^\']*\')/g, '<string>$1$2</string>');
+
+  return parseHighlighted(highlighted);
+}
+
+function highlightGo(line: string): React.ReactNode[] {
+  const highlighted = line
+    .replace(
+      /\b(package|import|func|main|context|fmt|log|err|if|nil)\b/g,
+      '<keyword>$1</keyword>',
+    )
+    .replace(/(\"[^\"]*\")/g, '<string>$1</string>');
 
   return parseHighlighted(highlighted);
 }
