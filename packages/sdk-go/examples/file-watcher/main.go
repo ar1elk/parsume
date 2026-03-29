@@ -5,6 +5,8 @@
 // Usage:
 //
 //	go run main.go -api-key cr_live_xxx -src ./resumes -dst ./top-resumes -top 5 -concurrency 4
+//
+// The API key can also be set via the CHEETAH_RES_API_KEY environment variable.
 package main
 
 import (
@@ -12,6 +14,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"os"
 	"os/signal"
@@ -28,6 +31,8 @@ import (
 const (
 	defaultConcurrency = 4
 	defaultTopN        = 5
+	dstDirPermissions  = 0700
+	apiKeyEnvVar       = "CHEETAH_RES_API_KEY"
 )
 
 var supportedExtensions = map[string]bool{
@@ -44,7 +49,7 @@ type scoredResume struct {
 }
 
 func main() {
-	apiKey := flag.String("api-key", "", "Cheetah-Res API key (required)")
+	apiKey := flag.String("api-key", "", "Cheetah-Res API key (or set CHEETAH_RES_API_KEY env var)")
 	baseURL := flag.String("base-url", cheetahres.DefaultBaseURL, "API base URL")
 	srcDir := flag.String("src", "", "Source directory to watch for resumes (required)")
 	dstDir := flag.String("dst", "", "Destination directory for top resumes (required)")
@@ -52,12 +57,17 @@ func main() {
 	concurrency := flag.Int("concurrency", defaultConcurrency, "Number of concurrent workers")
 	flag.Parse()
 
+	// Fall back to environment variable for API key
+	if *apiKey == "" {
+		*apiKey = os.Getenv(apiKeyEnvVar)
+	}
+
 	if *apiKey == "" || *srcDir == "" || *dstDir == "" {
 		flag.Usage()
 		os.Exit(1)
 	}
 
-	if err := os.MkdirAll(*dstDir, 0755); err != nil {
+	if err := os.MkdirAll(*dstDir, dstDirPermissions); err != nil {
 		log.Fatalf("Failed to create destination directory: %v", err)
 	}
 
@@ -115,7 +125,7 @@ func main() {
 	log.Printf("Watching %s for new resumes (top %d, %d workers)...", *srcDir, *topN, *concurrency)
 	log.Printf("Press Ctrl+C to stop and copy top resumes to %s", *dstDir)
 
-	// Watch loop
+	// Watch loop — uses select to safely stop sending on fileChan when ctx is cancelled
 	go func() {
 		for {
 			select {
@@ -124,8 +134,16 @@ func main() {
 					return
 				}
 				if event.Has(fsnotify.Create) && isSupportedFile(event.Name) {
+					if !isRegularFile(event.Name) {
+						log.Printf("[watcher] Skipping non-regular file: %s", filepath.Base(event.Name))
+						continue
+					}
 					log.Printf("[watcher] New file detected: %s", filepath.Base(event.Name))
-					fileChan <- event.Name
+					select {
+					case fileChan <- event.Name:
+					case <-ctx.Done():
+						return
+					}
 				}
 			case err, ok := <-watcher.Errors:
 				if !ok {
@@ -196,6 +214,11 @@ func processExistingFiles(dir string, fileChan chan<- string) {
 		if entry.IsDir() {
 			continue
 		}
+		// Skip symlinks
+		if entry.Type()&fs.ModeSymlink != 0 {
+			log.Printf("[watcher] Skipping symlink: %s", entry.Name())
+			continue
+		}
 		path := filepath.Join(dir, entry.Name())
 		if isSupportedFile(path) {
 			fileChan <- path
@@ -239,6 +262,11 @@ func copyTopResumes(results []scoredResume, dstDir string, topN int) {
 }
 
 func copyFile(src, dst string) error {
+	// Verify source is a regular file (not a symlink)
+	if !isRegularFile(src) {
+		return fmt.Errorf("source is not a regular file: %s", src)
+	}
+
 	srcFile, err := os.Open(src)
 	if err != nil {
 		return err
@@ -258,4 +286,12 @@ func copyFile(src, dst string) error {
 func isSupportedFile(path string) bool {
 	ext := strings.ToLower(filepath.Ext(path))
 	return supportedExtensions[ext]
+}
+
+func isRegularFile(path string) bool {
+	info, err := os.Lstat(path)
+	if err != nil {
+		return false
+	}
+	return info.Mode().IsRegular()
 }

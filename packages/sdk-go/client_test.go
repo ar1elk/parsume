@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -589,9 +588,4 @@ func TestBaseURLTrailingSlashStripped(t *testing.T) {
 	if result.PersonalInfo == nil {
 		t.Error("expected non-nil personal_info")
 	}
-}
-
-// readAll helper for older Go compatibility
-func readAll(r io.Reader) ([]byte, error) {
-	return io.ReadAll(r)
 }

@@ -137,7 +137,9 @@ func (c *Client) post(ctx context.Context, endpoint string, file any, jobDescrip
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
+	// Limit response body to 10 MB to prevent OOM from malicious servers
+	const maxResponseSize = 10 << 20
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseSize))
 	if err != nil {
 		return fmt.Errorf("cheetahres: failed to read response: %w", err)
 	}
