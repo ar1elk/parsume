@@ -29,7 +29,7 @@ const faqs = [
   {
     question: 'What happens if I exceed my request limit?',
     answer:
-      "For the Starter Pack, requests are blocked once all 50 are used. For subscription plans (Starter, Pro, Business), you can exceed your included requests and overage is billed at your tier's per-request rate ($0.08, $0.06, or $0.05 respectively).",
+      'For the Starter Pack, requests stop once all 50 are used. For subscription plans, overage requests are deducted from a prepaid wallet balance. When your balance runs out, overage requests are paused until you top up.',
   },
   {
     question: 'Can I test the API before committing to a subscription?',
@@ -39,7 +39,7 @@ const faqs = [
   {
     question: 'How fast are the API responses?',
     answer:
-      'Typical response times are 1-3 seconds for parsing, depending on resume length. The match and skill-gap endpoints may take slightly longer for complex comparisons.',
+      'Response times depend on the resume length and the endpoint used. The match and skill-gap endpoints may take longer for complex comparisons.',
   },
   {
     question: 'Do you offer SDKs or client libraries?',

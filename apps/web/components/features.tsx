@@ -10,30 +10,30 @@ import {
 const features = [
   {
     icon: FileText,
-    title: 'Parse Resume',
+    title: 'Resume to JSON in seconds',
     description:
-      'Extract structured data from PDF and DOCX resumes. Names, emails, experience, education, skills — all in clean JSON.',
+      'Upload a PDF or DOCX, get back structured JSON with contact info, experience, education, and skills. No regex. No custom parsers. Just clean data.',
     endpoint: '/resume/parse',
   },
   {
     icon: Target,
-    title: 'Match to Job',
+    title: 'Rank candidates instantly',
     description:
-      'Compare candidate profiles against job descriptions. Get a match score with detailed reasoning and compatibility breakdown.',
+      'Match resumes against job descriptions and get a compatibility score with detailed breakdowns. Cut screening time from hours to seconds.',
     endpoint: '/resume/match',
   },
   {
     icon: TrendingUp,
-    title: 'Skill Gap Analysis',
+    title: 'Find the gaps before you hire',
     description:
-      'Identify missing skills and experience gaps. Get actionable recommendations for candidate development paths.',
+      'See exactly which skills a candidate is missing, how long each gap takes to close, and get a prioritized action plan.',
     endpoint: '/resume/gaps',
   },
   {
     icon: BarChart3,
-    title: 'ATS Score',
+    title: 'Score ATS compatibility',
     description:
-      'Evaluate how well a resume performs against ATS systems. Optimize formatting, keywords, and structure.',
+      'Know if a resume will pass ATS filters before submission. Get section-by-section scores and actionable improvement tips.',
     endpoint: '/resume/score',
   },
 ];
@@ -44,10 +44,11 @@ export default function Features() {
       <div className="container mx-auto px-4">
         <div className="text-center">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            Four powerful endpoints
+            Replace weeks of development with one API call
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Everything you need to build intelligent recruitment software
+            Four endpoints that handle the hard parts of resume intelligence so
+            you can focus on building your product
           </p>
         </div>
 
