@@ -57,6 +57,8 @@ export function useUsageRealtime({
         supabase.realtime.setAuth(session.access_token);
       }
 
+      const userFilter = `user_id=eq.${userId}`;
+
       channel = supabase
         .channel(USAGE_REALTIME_CHANNEL)
         .on(
@@ -65,10 +67,11 @@ export function useUsageRealtime({
             event: 'INSERT',
             schema: SUPABASE_SCHEMA,
             table: USAGE_LOGS_TABLE,
+            filter: userFilter,
           },
           (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
             const record = payload.new as UsageLogRecord;
-            if (record.user_id === userId) {
+            if (record?.user_id === userId) {
               setRequestsUsed((prev) => prev + 1);
             }
           },
@@ -79,10 +82,11 @@ export function useUsageRealtime({
             event: 'DELETE',
             schema: SUPABASE_SCHEMA,
             table: USAGE_LOGS_TABLE,
+            filter: userFilter,
           },
           (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
             const record = payload.old as UsageLogRecord;
-            if (record.user_id === userId) {
+            if (record?.user_id === userId) {
               setRequestsUsed((prev) => Math.max(prev - 1, 0));
             }
           },
