@@ -12,6 +12,7 @@ export interface JsonSchema {
   items?: JsonSchema;
   required?: string[];
   nullable?: boolean;
+  enum?: string[];
 }
 
 const NULLABLE_STRING: JsonSchema = {
@@ -164,7 +165,19 @@ export const PARSE_RESPONSE_SCHEMA: JsonSchema = {
       },
     },
     total_years_experience: { type: 'number', nullable: true },
-    seniority_level: NULLABLE_STRING,
+    seniority_level: {
+      type: 'string',
+      nullable: true,
+      enum: [
+        'intern',
+        'junior',
+        'mid',
+        'senior',
+        'lead',
+        'principal',
+        'executive',
+      ],
+    },
   },
   required: [
     'personal_info',
@@ -187,7 +200,16 @@ export const MATCH_RESPONSE_SCHEMA: JsonSchema = {
   type: 'object',
   properties: {
     overall_score: { type: 'number' },
-    verdict: { type: 'string' },
+    verdict: {
+      type: 'string',
+      enum: [
+        'strong_match',
+        'good_match',
+        'partial_match',
+        'weak_match',
+        'no_match',
+      ],
+    },
     summary: { type: 'string' },
     breakdown: {
       type: 'object',
@@ -273,9 +295,18 @@ export const GAPS_RESPONSE_SCHEMA: JsonSchema = {
         type: 'object',
         properties: {
           skill: { type: 'string' },
-          importance: { type: 'string' },
-          candidate_level: { type: 'string' },
-          required_level: { type: 'string' },
+          importance: {
+            type: 'string',
+            enum: ['required', 'preferred'],
+          },
+          candidate_level: {
+            type: 'string',
+            enum: ['none', 'beginner', 'intermediate', 'advanced'],
+          },
+          required_level: {
+            type: 'string',
+            enum: ['beginner', 'intermediate', 'advanced', 'expert'],
+          },
           how_to_bridge: { type: 'string' },
           estimated_time_to_learn: { type: 'string' },
           resources: STRING_ARRAY,
@@ -316,7 +347,16 @@ export const GAPS_RESPONSE_SCHEMA: JsonSchema = {
       },
     },
     strengths_to_highlight: STRING_ARRAY,
-    overall_readiness: { type: 'string' },
+    overall_readiness: {
+      type: 'string',
+      enum: [
+        'ready_now',
+        '1_3_months',
+        '3_6_months',
+        '6_12_months',
+        '12_plus_months',
+      ],
+    },
     action_plan: STRING_ARRAY,
   },
   required: [
@@ -339,7 +379,7 @@ export const SCORE_RESPONSE_SCHEMA: JsonSchema = {
   type: 'object',
   properties: {
     overall_score: { type: 'number' },
-    grade: { type: 'string' },
+    grade: { type: 'string', enum: ['A', 'B', 'C', 'D', 'F'] },
     ats_friendly: { type: 'boolean' },
     summary: { type: 'string' },
     section_scores: {
@@ -367,7 +407,10 @@ export const SCORE_RESPONSE_SCHEMA: JsonSchema = {
       items: {
         type: 'object',
         properties: {
-          priority: { type: 'string' },
+          priority: {
+            type: 'string',
+            enum: ['high', 'medium', 'low'],
+          },
           section: { type: 'string' },
           issue: { type: 'string' },
           suggestion: { type: 'string' },

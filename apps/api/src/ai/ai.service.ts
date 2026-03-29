@@ -5,6 +5,6 @@ export interface AIService {
     systemPrompt: string,
     userMessage: string,
     /** Must be a static, hardcoded schema constant. Never pass user input. */
-    responseSchema?: JsonSchema,
+    responseSchema: JsonSchema,
   ): Promise<T>;
 }
