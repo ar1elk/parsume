@@ -6,7 +6,10 @@ import {
   USAGE_REALTIME_CHANNEL,
 } from '@/app/(protected)/dashboard/consts';
 import { createClient } from '@/lib/supabase/client';
-import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import type {
+  RealtimeChannel,
+  RealtimePostgresChangesPayload,
+} from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 
 interface UsageLogRecord {
@@ -38,41 +41,62 @@ export function useUsageRealtime({
 
   useEffect(() => {
     const supabase = createClient();
+    let channel: RealtimeChannel | null = null;
+    let cancelled = false;
 
-    const channel = supabase
-      .channel(USAGE_REALTIME_CHANNEL)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: SUPABASE_SCHEMA,
-          table: USAGE_LOGS_TABLE,
-        },
-        (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
-          const record = payload.new as UsageLogRecord;
-          if (record.user_id === userId) {
-            setRequestsUsed((prev) => prev + 1);
-          }
-        },
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'DELETE',
-          schema: SUPABASE_SCHEMA,
-          table: USAGE_LOGS_TABLE,
-        },
-        (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
-          const record = payload.old as UsageLogRecord;
-          if (record.user_id === userId) {
-            setRequestsUsed((prev) => Math.max(prev - 1, 0));
-          }
-        },
-      )
-      .subscribe();
+    async function subscribe() {
+      // Get the authenticated user's JWT so Realtime connects with their
+      // identity. Without this, the websocket uses the anon key and RLS
+      // filters out all events.
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (cancelled) return;
+
+      if (session?.access_token) {
+        supabase.realtime.setAuth(session.access_token);
+      }
+
+      channel = supabase
+        .channel(USAGE_REALTIME_CHANNEL)
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: SUPABASE_SCHEMA,
+            table: USAGE_LOGS_TABLE,
+          },
+          (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
+            const record = payload.new as UsageLogRecord;
+            if (record.user_id === userId) {
+              setRequestsUsed((prev) => prev + 1);
+            }
+          },
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'DELETE',
+            schema: SUPABASE_SCHEMA,
+            table: USAGE_LOGS_TABLE,
+          },
+          (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
+            const record = payload.old as UsageLogRecord;
+            if (record.user_id === userId) {
+              setRequestsUsed((prev) => Math.max(prev - 1, 0));
+            }
+          },
+        )
+        .subscribe();
+    }
+
+    void subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
     };
   }, [userId]);
 
