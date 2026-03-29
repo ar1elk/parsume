@@ -151,7 +151,7 @@ jobs:
     name: Go SDK
     runs-on: ubuntu-latest
     needs: changes
-    if: needs.changes.outputs.go == 'true' && github.ref == 'refs/heads/main'
+    if: needs.changes.outputs.go == 'true'
     permissions:
       contents: write
     steps:
@@ -169,7 +169,12 @@ jobs:
         working-directory: packages/sdk-go
         run: go vet ./...
 
+      - name: Verify example builds
+        working-directory: packages/sdk-go/examples/file-watcher
+        run: go build .
+
       - name: Validate version format
+        if: github.ref == 'refs/heads/main'
         run: |
           VERSION=$(cat packages/sdk-go/VERSION | tr -d '[:space:]')
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]]; then
@@ -180,6 +185,7 @@ jobs:
           echo "VERSION=$VERSION" >> $GITHUB_ENV
 
       - name: Tag and publish Go module
+        if: github.ref == 'refs/heads/main'
         run: |
           TAG="packages/sdk-go/v${VERSION}"
 
