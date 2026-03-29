@@ -1,15 +1,16 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { InternalServerErrorException } from '@nestjs/common';
 import type { AIService } from 'src/ai/ai.service';
+import type { JsonSchema } from 'src/ai/response-schemas';
 import type { AnthropicModel } from 'src/anthropic-models';
+import { MAX_ANTHROPIC_TOKENS, USER_ROLE } from 'src/consts';
+import { UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 import {
-  JSON_SYSTEM_PROMPT,
-  MAX_ANTHROPIC_TOKENS,
-  TEXT_CONTENT_TYPE,
-  USER_ROLE,
-} from 'src/consts';
-import { extractJSON } from 'src/ai/extract-json';
-import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
+  STRUCTURED_OUTPUT_TOOL_NAME,
+  STRUCTURED_OUTPUT_TOOL_DESCRIPTION,
+  TOOL_USE_BLOCK_TYPE,
+  TOOL_CHOICE_TYPE,
+} from './claude.constants';
 
 export class ClaudeService implements AIService {
   constructor(
@@ -17,41 +18,38 @@ export class ClaudeService implements AIService {
     private readonly model: AnthropicModel,
   ) {}
 
-  private async complete(
+  async completeJSON<T extends object>(
     systemPrompt: string,
     userMessage: string,
-  ): Promise<string> {
+    responseSchema: JsonSchema,
+  ): Promise<T> {
     const response = await this.client.messages.create({
       model: this.model,
       max_tokens: MAX_ANTHROPIC_TOKENS,
       system: systemPrompt,
       messages: [{ role: USER_ROLE, content: userMessage }],
+      tools: [
+        {
+          name: STRUCTURED_OUTPUT_TOOL_NAME,
+          description: STRUCTURED_OUTPUT_TOOL_DESCRIPTION,
+          input_schema:
+            responseSchema as unknown as Anthropic.Tool['input_schema'],
+        },
+      ],
+      tool_choice: {
+        type: TOOL_CHOICE_TYPE,
+        name: STRUCTURED_OUTPUT_TOOL_NAME,
+      },
     });
-    const content = response.content[0];
 
-    if (content.type !== TEXT_CONTENT_TYPE) {
+    const toolBlock = response.content.find(
+      (block) => block.type === TOOL_USE_BLOCK_TYPE,
+    );
+
+    if (!toolBlock || toolBlock.type !== TOOL_USE_BLOCK_TYPE) {
       throw new InternalServerErrorException(UNEXPECTED_AI_RESPONSE);
     }
-    return content.text;
-  }
 
-  async completeJSON<T extends object>(
-    systemPrompt: string,
-    userMessage: string,
-  ): Promise<T> {
-    const jsonSystemPrompt = `${systemPrompt}
-    
-    ${JSON_SYSTEM_PROMPT}`;
-
-    const raw = await this.complete(jsonSystemPrompt, userMessage);
-
-    try {
-      return JSON.parse(extractJSON(raw)) as T;
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
-      throw new InternalServerErrorException(
-        `${INVALID_JSON}, error: ${message}`,
-      );
-    }
+    return toolBlock.input as T;
   }
 }

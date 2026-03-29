@@ -10,6 +10,12 @@ import {
   PARSE_SYSTEM_PROMPT,
   SCORE_SYSTEM_PROMPT,
 } from 'src/prompts';
+import {
+  GAPS_RESPONSE_SCHEMA,
+  MATCH_RESPONSE_SCHEMA,
+  PARSE_RESPONSE_SCHEMA,
+  SCORE_RESPONSE_SCHEMA,
+} from 'src/ai/response-schemas';
 import { ResumeService } from './resume.service';
 
 const mockAIService = { completeJSON: jest.fn() };
@@ -62,6 +68,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         PARSE_SYSTEM_PROMPT,
         expect.any(String),
+        PARSE_RESPONSE_SCHEMA,
       );
     });
 
@@ -76,6 +83,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('John Doe, Software Engineer'),
+        PARSE_RESPONSE_SCHEMA,
       );
     });
 
@@ -124,6 +132,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         MATCH_SYSTEM_PROMPT,
         expect.any(String),
+        MATCH_RESPONSE_SCHEMA,
       );
     });
 
@@ -136,10 +145,12 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('My resume content'),
+        MATCH_RESPONSE_SCHEMA,
       );
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('Senior React Developer position'),
+        MATCH_RESPONSE_SCHEMA,
       );
     });
 
@@ -185,6 +196,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         GAPS_SYSTEM_PROMPT,
         expect.any(String),
+        GAPS_RESPONSE_SCHEMA,
       );
     });
 
@@ -197,10 +209,12 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('My resume content'),
+        GAPS_RESPONSE_SCHEMA,
       );
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('Job description text here'),
+        GAPS_RESPONSE_SCHEMA,
       );
     });
 
@@ -249,6 +263,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         SCORE_SYSTEM_PROMPT,
         expect.any(String),
+        SCORE_RESPONSE_SCHEMA,
       );
     });
 
@@ -261,6 +276,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('My full resume'),
+        SCORE_RESPONSE_SCHEMA,
       );
     });
 

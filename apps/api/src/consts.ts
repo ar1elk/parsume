@@ -31,10 +31,6 @@ Pass your API key in the \`Authorization: Bearer <key>\` for direct access.`;
 
 export const API_VERSION = '1.0.0';
 
-export const ANTHROPIC_CLIENT_TOKEN = 'ANTHROPIC_CLIENT';
-export const ANTHROPIC_MODEL_TOKEN = 'ANTHROPIC_MODEL';
-export const GEMINI_CLIENT_TOKEN = 'GEMINI_CLIENT';
-export const GEMINI_MODEL_TOKEN = 'GEMINI_MODEL';
 export const AI_SERVICE_TOKEN = 'AI_SERVICE';
 
 export const MAX_FILE_SIZE_BYTES_TOKEN = 'MAX_FILE_SIZE_BYTES';
@@ -55,10 +51,6 @@ export const THROTTLE_LIMIT = 30;
 
 export const MAX_ANTHROPIC_TOKENS = 4096;
 export const USER_ROLE = 'user';
-
-export const TEXT_CONTENT_TYPE = 'text';
-export const JSON_SYSTEM_PROMPT =
-  'CRITICAL: Respond with ONLY valid JSON. No markdown, no backticks, no explanation. Pure JSON only.';
 
 export const RESUME_ROUTE_PREFIX = 'resume';
 export const RESUME_API_SUMMARY = 'Parse resume into structured JSON';

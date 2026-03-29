@@ -12,6 +12,12 @@ import {
   PARSE_SYSTEM_PROMPT,
   SCORE_SYSTEM_PROMPT,
 } from 'src/prompts';
+import {
+  GAPS_RESPONSE_SCHEMA,
+  MATCH_RESPONSE_SCHEMA,
+  PARSE_RESPONSE_SCHEMA,
+  SCORE_RESPONSE_SCHEMA,
+} from 'src/ai/response-schemas';
 
 @Injectable()
 export class ResumeService {
@@ -27,6 +33,7 @@ export class ResumeService {
     return await this.aiService.completeJSON<ParsedResumeResponseDto>(
       PARSE_SYSTEM_PROMPT,
       `Parse this resume and extract all structured information:\n\n${resumeText}`,
+      PARSE_RESPONSE_SCHEMA,
     );
   }
 
@@ -44,6 +51,7 @@ export class ResumeService {
 
         === JOB DESCRIPTION ===
         ${jobDescription}`,
+      MATCH_RESPONSE_SCHEMA,
     );
   }
 
@@ -61,6 +69,7 @@ export class ResumeService {
 
         === JOB DESCRIPTION ===
         ${jobDescription}`,
+      GAPS_RESPONSE_SCHEMA,
     );
   }
 
@@ -69,6 +78,7 @@ export class ResumeService {
     return await this.aiService.completeJSON<ScoreResponseDto>(
       SCORE_SYSTEM_PROMPT,
       `Evaluate the quality, completeness, and ATS-friendliness of this resume:\n\n${resumeText}`,
+      SCORE_RESPONSE_SCHEMA,
     );
   }
 }
