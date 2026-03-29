@@ -62,6 +62,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         PARSE_SYSTEM_PROMPT,
         expect.any(String),
+        expect.anything(),
       );
     });
 
@@ -76,6 +77,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('John Doe, Software Engineer'),
+        expect.anything(),
       );
     });
 
@@ -124,6 +126,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         MATCH_SYSTEM_PROMPT,
         expect.any(String),
+        expect.anything(),
       );
     });
 
@@ -136,10 +139,12 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('My resume content'),
+        expect.anything(),
       );
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('Senior React Developer position'),
+        expect.anything(),
       );
     });
 
@@ -185,6 +190,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         GAPS_SYSTEM_PROMPT,
         expect.any(String),
+        expect.anything(),
       );
     });
 
@@ -197,10 +203,12 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('My resume content'),
+        expect.anything(),
       );
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('Job description text here'),
+        expect.anything(),
       );
     });
 
@@ -249,6 +257,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         SCORE_SYSTEM_PROMPT,
         expect.any(String),
+        expect.anything(),
       );
     });
 
@@ -261,6 +270,7 @@ describe('ResumeService', () => {
       expect(mockAIService.completeJSON).toHaveBeenCalledWith(
         expect.any(String),
         expect.stringContaining('My full resume'),
+        expect.anything(),
       );
     });
 

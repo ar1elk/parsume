@@ -5,11 +5,12 @@ import type { AnthropicModel } from 'src/anthropic-models';
 import {
   JSON_SYSTEM_PROMPT,
   MAX_ANTHROPIC_TOKENS,
-  TEXT_CONTENT_TYPE,
   USER_ROLE,
 } from 'src/consts';
 import { extractJSON } from 'src/ai/extract-json';
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
+
+const STRUCTURED_OUTPUT_TOOL_NAME = 'structured_output';
 
 export class ClaudeService implements AIService {
   constructor(
@@ -17,36 +18,82 @@ export class ClaudeService implements AIService {
     private readonly model: AnthropicModel,
   ) {}
 
-  private async complete(
+  async completeJSON<T extends object>(
     systemPrompt: string,
     userMessage: string,
-  ): Promise<string> {
+    responseSchema?: unknown,
+  ): Promise<T> {
+    if (responseSchema) {
+      return this.completeWithToolUse<T>(
+        systemPrompt,
+        userMessage,
+        responseSchema,
+      );
+    }
+    return this.completeWithPrompt<T>(systemPrompt, userMessage);
+  }
+
+  /**
+   * Uses tool_use to force Claude to return structured JSON matching the schema.
+   * The model is forced to call the tool via tool_choice, and the tool input
+   * is guaranteed to conform to the input_schema.
+   */
+  private async completeWithToolUse<T extends object>(
+    systemPrompt: string,
+    userMessage: string,
+    responseSchema: unknown,
+  ): Promise<T> {
     const response = await this.client.messages.create({
       model: this.model,
       max_tokens: MAX_ANTHROPIC_TOKENS,
       system: systemPrompt,
       messages: [{ role: USER_ROLE, content: userMessage }],
+      tools: [
+        {
+          name: STRUCTURED_OUTPUT_TOOL_NAME,
+          description:
+            'Return the analysis result as structured JSON matching the schema.',
+          input_schema: responseSchema as Anthropic.Tool['input_schema'],
+        },
+      ],
+      tool_choice: {
+        type: 'tool' as const,
+        name: STRUCTURED_OUTPUT_TOOL_NAME,
+      },
     });
-    const content = response.content[0];
 
-    if (content.type !== TEXT_CONTENT_TYPE) {
+    const toolBlock = response.content.find(
+      (block) => block.type === 'tool_use',
+    );
+
+    if (!toolBlock || toolBlock.type !== 'tool_use') {
       throw new InternalServerErrorException(UNEXPECTED_AI_RESPONSE);
     }
-    return content.text;
+
+    return toolBlock.input as T;
   }
 
-  async completeJSON<T extends object>(
+  /**
+   * Fallback: prompt-based JSON extraction for calls without a schema.
+   */
+  private async completeWithPrompt<T extends object>(
     systemPrompt: string,
     userMessage: string,
   ): Promise<T> {
-    const jsonSystemPrompt = `${systemPrompt}
-    
-    ${JSON_SYSTEM_PROMPT}`;
+    const response = await this.client.messages.create({
+      model: this.model,
+      max_tokens: MAX_ANTHROPIC_TOKENS,
+      system: `${systemPrompt}\n\n${JSON_SYSTEM_PROMPT}`,
+      messages: [{ role: USER_ROLE, content: userMessage }],
+    });
+    const content = response.content[0];
 
-    const raw = await this.complete(jsonSystemPrompt, userMessage);
+    if (content.type !== 'text') {
+      throw new InternalServerErrorException(UNEXPECTED_AI_RESPONSE);
+    }
 
     try {
-      return JSON.parse(extractJSON(raw)) as T;
+      return JSON.parse(extractJSON(content.text)) as T;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       throw new InternalServerErrorException(

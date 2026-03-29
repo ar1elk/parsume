@@ -38,26 +38,38 @@ describe('GeminiService', () => {
       expect(result).toEqual(expected);
     });
 
-    it('should strip ```json code fences and parse the underlying JSON', async () => {
-      const expected = { status: 'ok' };
+    it('should pass responseMimeType application/json in generationConfig', async () => {
       mockGenerateContent.mockResolvedValue({
-        response: { text: () => '```json\n{"status":"ok"}\n```' },
+        response: { text: () => '{"status":"ok"}' },
       });
 
-      const result = await service.completeJSON('system', 'user');
+      await service.completeJSON('system', 'user');
 
-      expect(result).toEqual(expected);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      const callArg = mockGetGenerativeModel.mock.calls[0][0] as {
+        generationConfig: { responseMimeType: string };
+      };
+      expect(callArg.generationConfig.responseMimeType).toBe(
+        'application/json',
+      );
     });
 
-    it('should strip plain ``` code fences and parse the underlying JSON', async () => {
-      const expected = { status: 'ok' };
+    it('should pass responseSchema when provided', async () => {
+      const schema = {
+        type: 'object',
+        properties: { name: { type: 'string' } },
+      };
       mockGenerateContent.mockResolvedValue({
-        response: { text: () => '```\n{"status":"ok"}\n```' },
+        response: { text: () => '{"name":"test"}' },
       });
 
-      const result = await service.completeJSON('system', 'user');
+      await service.completeJSON('system', 'user', schema);
 
-      expect(result).toEqual(expected);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      const callArg = mockGetGenerativeModel.mock.calls[0][0] as {
+        generationConfig: { responseSchema: unknown };
+      };
+      expect(callArg.generationConfig.responseSchema).toEqual(schema);
     });
 
     it('should throw InternalServerErrorException with UNEXPECTED_AI_RESPONSE when response text is empty', async () => {

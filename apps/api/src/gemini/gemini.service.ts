@@ -1,9 +1,10 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenerativeAI, type Schema } from '@google/generative-ai';
 import { InternalServerErrorException } from '@nestjs/common';
 import type { AIService } from 'src/ai/ai.service';
 import { JSON_SYSTEM_PROMPT } from 'src/consts';
-import { extractJSON } from 'src/ai/extract-json';
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
+
+const GEMINI_JSON_MIME_TYPE = 'application/json';
 
 export class GeminiService implements AIService {
   constructor(
@@ -11,38 +12,29 @@ export class GeminiService implements AIService {
     private readonly modelName: string,
   ) {}
 
-  private async complete(
-    systemPrompt: string,
-    userMessage: string,
-  ): Promise<string> {
-    const model = this.client.getGenerativeModel({
-      model: this.modelName,
-      systemInstruction: systemPrompt,
-    });
-
-    const result = await model.generateContent(userMessage);
-    const response = result.response;
-    const text = response.text();
-
-    if (!text) {
-      throw new InternalServerErrorException(UNEXPECTED_AI_RESPONSE);
-    }
-
-    return text;
-  }
-
   async completeJSON<T extends object>(
     systemPrompt: string,
     userMessage: string,
+    responseSchema?: unknown,
   ): Promise<T> {
-    const jsonSystemPrompt = `${systemPrompt}
+    const model = this.client.getGenerativeModel({
+      model: this.modelName,
+      systemInstruction: `${systemPrompt}\n\n${JSON_SYSTEM_PROMPT}`,
+      generationConfig: {
+        responseMimeType: GEMINI_JSON_MIME_TYPE,
+        ...(responseSchema ? { responseSchema: responseSchema as Schema } : {}),
+      },
+    });
 
-    ${JSON_SYSTEM_PROMPT}`;
+    const result = await model.generateContent(userMessage);
+    const raw = result.response.text();
 
-    const raw = await this.complete(jsonSystemPrompt, userMessage);
+    if (!raw) {
+      throw new InternalServerErrorException(UNEXPECTED_AI_RESPONSE);
+    }
 
     try {
-      return JSON.parse(extractJSON(raw)) as T;
+      return JSON.parse(raw) as T;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       throw new InternalServerErrorException(
