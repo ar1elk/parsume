@@ -46,6 +46,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Check unused exports
+        run: npm run unused-exports
+
       - name: Test
         run: npm test
 

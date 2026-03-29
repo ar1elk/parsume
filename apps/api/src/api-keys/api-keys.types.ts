@@ -1,8 +1,3 @@
-import type { Database } from 'src/types/database.types';
-
-export type ApiKeyRow = Database['public']['Tables']['api_keys']['Row'];
-export type ApiKeyInsert = Database['public']['Tables']['api_keys']['Insert'];
-
 export interface GenerateKeyResponse {
   id: string;
   key: string;

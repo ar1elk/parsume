@@ -12,7 +12,6 @@ export const INVALID_OR_EXPIRED_TOKEN = 'Invalid or expired token';
 
 export const REQUEST_LIMIT_REACHED = 'Request limit reached';
 export const PLAN_LOOKUP_FAILED = 'Failed to look up user plan';
-export const USAGE_LOG_FAILED = 'Failed to log usage';
 export const USAGE_QUERY_FAILED = 'Failed to query usage data';
 export const USAGE_ROLLBACK_FAILED = 'Failed to rollback usage log';
 export const RESUME_TEXT_TOO_LONG =
