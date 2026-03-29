@@ -17,6 +17,7 @@ interface DashboardHeaderProps {
 
 export default function DashboardHeader({ email }: DashboardHeaderProps) {
   const [signingOut, setSigningOut] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   async function handleSignOut() {
@@ -40,9 +41,12 @@ export default function DashboardHeader({ email }: DashboardHeaderProps) {
     if (error) {
       toast.error(error);
       setDeleting(false);
+      setDeleteDialogOpen(false);
       return;
     }
 
+    // Clear session cookies before navigating away
+    await signOut();
     toast.success(result);
     window.location.replace(HOME_ENDPOINT);
   }
@@ -62,8 +66,17 @@ export default function DashboardHeader({ email }: DashboardHeaderProps) {
           <p className="truncate text-sm text-muted-foreground">{email}</p>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => setDeleteDialogOpen(true)}
+          >
+            Delete Account
+          </Button>
           <DeleteAccountDialog
+            isOpen={deleteDialogOpen}
             deleting={deleting}
+            onOpenChange={setDeleteDialogOpen}
             onConfirmDelete={handleDeleteAccount}
           />
           <Button

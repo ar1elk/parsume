@@ -10,25 +10,23 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 
 interface DeleteAccountDialogProps {
+  isOpen: boolean;
   deleting: boolean;
-  onConfirmDelete: () => void;
+  onOpenChange: (open: boolean) => void;
+  onConfirmDelete: () => Promise<void>;
 }
 
 export default function DeleteAccountDialog({
+  isOpen,
   deleting,
+  onOpenChange,
   onConfirmDelete,
 }: DeleteAccountDialogProps) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="destructive" size="sm">
-          Delete Account
-        </Button>
-      </AlertDialogTrigger>
+    <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete your account?</AlertDialogTitle>
@@ -41,7 +39,10 @@ export default function DeleteAccountDialog({
           <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
           <Button
             variant="destructive"
-            onClick={onConfirmDelete}
+            onClick={(e) => {
+              e.preventDefault();
+              onConfirmDelete();
+            }}
             disabled={deleting}
           >
             {deleting ? <Spinner /> : 'Delete Account'}
