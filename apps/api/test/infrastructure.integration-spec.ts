@@ -761,6 +761,7 @@ describe('Environment validation (E2E-118–124)', () => {
   const VALID_BASE = {
     SUPABASE_URL: 'https://abc.supabase.co',
     SUPABASE_SERVICE_ROLE_KEY: 'service-role-key-value',
+    SUPABASE_ANON_KEY: 'anon-key-value',
   };
 
   // E2E-118: missing SUPABASE_URL throws on startup
