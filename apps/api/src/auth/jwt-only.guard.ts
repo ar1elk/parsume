@@ -4,9 +4,8 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
+import { JWT_REQUIRED } from 'src/exceptions';
 import type { AuthenticatedRequest } from './auth.types';
-
-const JWT_REQUIRED = 'This action requires session authentication';
 
 @Injectable()
 export class JwtOnlyGuard implements CanActivate {

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -13,10 +14,11 @@ import { JwtOnlyGuard } from 'src/auth/jwt-only.guard';
 import { SkipPlanCheck } from 'src/auth/skip-plan-check.decorator';
 import { User } from 'src/auth/user.decorator';
 import { AccountService } from './account.service';
-import { ACCOUNT_DELETED } from './account.constants';
 import {
+  ACCOUNT_DELETED,
   ACCOUNT_DELETE_THROTTLE_LIMIT,
   ACCOUNT_DELETE_THROTTLE_TTL_MS,
+  EMAIL_REQUIRED_FOR_DELETION,
 } from './account.constants';
 import { DeleteAccountDto } from './dto/delete-account.dto';
 
@@ -39,11 +41,11 @@ export class AccountController {
     @User() user: SupabaseUser,
     @Body() dto: DeleteAccountDto,
   ) {
-    await this.accountService.deleteAccount(
-      user.id,
-      user.email as string,
-      dto.password,
-    );
+    if (!user.email) {
+      throw new BadRequestException(EMAIL_REQUIRED_FOR_DELETION);
+    }
+
+    await this.accountService.deleteAccount(user.id, user.email, dto.password);
     return { message: ACCOUNT_DELETED };
   }
 }

@@ -41,12 +41,16 @@ export default function DashboardHeader({ email }: DashboardHeaderProps) {
     if (error) {
       toast.error(error);
       setDeleting(false);
-      setDeleteDialogOpen(false);
       return;
     }
 
-    // Clear session cookies before navigating away
-    await signOut();
+    // Clear session cookies before navigating away.
+    // The user is already deleted so signOut may fail — ignore errors.
+    try {
+      await signOut();
+    } catch {
+      // User already deleted — session cleanup is best-effort
+    }
     toast.success(result);
     window.location.replace(HOME_ENDPOINT);
   }
