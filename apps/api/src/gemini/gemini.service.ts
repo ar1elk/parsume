@@ -12,10 +12,11 @@ import {
   INVALID_JSON,
   UNEXPECTED_AI_RESPONSE,
 } from 'src/exceptions';
-
-const GEMINI_JSON_MIME_TYPE = 'application/json';
-const RATE_LIMIT_STATUS = 429;
-const RESOURCE_EXHAUSTED = 'RESOURCE_EXHAUSTED';
+import {
+  GEMINI_JSON_MIME_TYPE,
+  GEMINI_RATE_LIMIT_STATUS,
+  GEMINI_RESOURCE_EXHAUSTED,
+} from './gemini.constants';
 
 export class GeminiService implements AIService {
   constructor(
@@ -60,8 +61,8 @@ export class GeminiService implements AIService {
     const message = err instanceof Error ? err.message : String(err);
 
     if (
-      message.includes(RESOURCE_EXHAUSTED) ||
-      message.includes(String(RATE_LIMIT_STATUS))
+      message.includes(GEMINI_RESOURCE_EXHAUSTED) ||
+      message.includes(String(GEMINI_RATE_LIMIT_STATUS))
     ) {
       return new HttpException(
         AI_PROVIDER_RATE_LIMITED,

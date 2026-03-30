@@ -78,11 +78,18 @@ def _prepare_file(file: str | Path | BinaryIO) -> tuple[str, BinaryIO]:
 class CheetahRes:
     """Official Python client for the Cheetah-Res API (synchronous)."""
 
-    def __init__(self, *, api_key: str, base_url: str = DEFAULT_BASE_URL) -> None:
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        base_url: str = DEFAULT_BASE_URL,
+        timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    ) -> None:
         if not api_key:
             raise ValueError(API_KEY_REQUIRED)
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
+        self._timeout = timeout
 
     def parse(self, file: str | Path | BinaryIO) -> ParseResponse:
         """Extract structured data from a resume."""
@@ -123,7 +130,7 @@ class CheetahRes:
             data[JOB_DESCRIPTION_FIELD] = job_description
 
         url = f"{self._base_url}{endpoint}"
-        with httpx.Client(timeout=DEFAULT_TIMEOUT_SECONDS) as client:
+        with httpx.Client(timeout=self._timeout) as client:
             response = client.post(
                 url,
                 headers={AUTH_HEADER: f"{BEARER_PREFIX} {self._api_key}"},
@@ -145,11 +152,18 @@ class CheetahRes:
 class AsyncCheetahRes:
     """Official Python client for the Cheetah-Res API (asynchronous)."""
 
-    def __init__(self, *, api_key: str, base_url: str = DEFAULT_BASE_URL) -> None:
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        base_url: str = DEFAULT_BASE_URL,
+        timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    ) -> None:
         if not api_key:
             raise ValueError(API_KEY_REQUIRED)
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
+        self._timeout = timeout
 
     async def parse(self, file: str | Path | BinaryIO) -> ParseResponse:
         """Extract structured data from a resume."""
@@ -190,7 +204,7 @@ class AsyncCheetahRes:
             data[JOB_DESCRIPTION_FIELD] = job_description
 
         url = f"{self._base_url}{endpoint}"
-        async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT_SECONDS) as client:
+        async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.post(
                 url,
                 headers={AUTH_HEADER: f"{BEARER_PREFIX} {self._api_key}"},

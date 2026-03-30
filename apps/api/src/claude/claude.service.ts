@@ -18,10 +18,9 @@ import {
   STRUCTURED_OUTPUT_TOOL_DESCRIPTION,
   TOOL_USE_BLOCK_TYPE,
   TOOL_CHOICE_TYPE,
+  ANTHROPIC_RATE_LIMIT_STATUS,
+  ANTHROPIC_OVERLOADED_STATUS,
 } from './claude.constants';
-
-const ANTHROPIC_RATE_LIMIT_STATUS = 429;
-const ANTHROPIC_OVERLOADED_STATUS = 529;
 
 export class ClaudeService implements AIService {
   constructor(
