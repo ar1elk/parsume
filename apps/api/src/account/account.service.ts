@@ -25,11 +25,16 @@ export class AccountService {
     email: string,
     password: string,
   ): Promise<void> {
-    // Re-authenticate: verify the user's password before proceeding
+    // Re-authenticate: verify the user's password before proceeding.
+    // signInWithPassword sets a session on the shared client, so we must
+    // sign out immediately after to avoid polluting other requests.
     const { error: authError } = await this.supabase.auth.signInWithPassword({
       email,
       password,
     });
+
+    // Always clear the session to prevent polluting the shared client
+    await this.supabase.auth.signOut();
 
     if (authError) {
       throw new UnauthorizedException(INVALID_PASSWORD);

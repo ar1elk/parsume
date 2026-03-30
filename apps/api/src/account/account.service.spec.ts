@@ -10,6 +10,7 @@ import { ACCOUNT_DELETE_FAILED, INVALID_PASSWORD } from './account.constants';
 
 const mockDeleteUser = jest.fn();
 const mockSignInWithPassword = jest.fn();
+const mockSignOut = jest.fn().mockResolvedValue({ error: null });
 
 const mockSupabase = {
   auth: {
@@ -17,6 +18,7 @@ const mockSupabase = {
       deleteUser: mockDeleteUser,
     },
     signInWithPassword: mockSignInWithPassword,
+    signOut: mockSignOut,
   },
 };
 
@@ -54,6 +56,7 @@ describe('AccountService', () => {
       email: TEST_EMAIL,
       password: TEST_PASSWORD,
     });
+    expect(mockSignOut).toHaveBeenCalled();
     expect(mockDeleteUser).toHaveBeenCalledWith(TEST_USER_ID);
   });
 
