@@ -56,7 +56,5 @@ export class AccountService {
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
-
-    this.logger.log(`Account deleted for user ${userId}`);
   }
 }
