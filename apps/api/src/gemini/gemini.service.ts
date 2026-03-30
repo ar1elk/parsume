@@ -70,9 +70,6 @@ export class GeminiService implements AIService {
       );
     }
 
-    return new HttpException(
-      AI_PROVIDER_UNAVAILABLE,
-      HttpStatus.TOO_MANY_REQUESTS,
-    );
+    return new InternalServerErrorException(AI_PROVIDER_UNAVAILABLE);
   }
 }

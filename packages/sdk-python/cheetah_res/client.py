@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 import types
+import typing
 from pathlib import Path
 from typing import BinaryIO, TypeVar, get_type_hints, get_args, get_origin
 
@@ -31,9 +32,9 @@ T = TypeVar("T")
 
 
 def _unwrap_optional(hint: type) -> type:
-    """Unwrap Optional[X] (i.e. X | None) to X."""
+    """Unwrap Optional[X] (X | None or Union[X, None]) to X."""
     origin = get_origin(hint)
-    if origin is types.UnionType:
+    if origin is types.UnionType or origin is typing.Union:
         args = [a for a in get_args(hint) if a is not type(None)]
         if len(args) == 1:
             return args[0]
