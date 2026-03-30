@@ -6,7 +6,8 @@ import {
   Logger,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { ConfigService } from '@nestjs/config';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import {
@@ -20,27 +21,35 @@ import {
 @Injectable()
 export class AccountService {
   private readonly logger = new Logger(AccountService.name);
+  private readonly supabaseUrl: string;
+  private readonly supabaseAnonKey: string;
 
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
     private readonly supabase: SupabaseClient<Database>,
-  ) {}
+    private readonly config: ConfigService,
+  ) {
+    this.supabaseUrl = this.config.get<string>('SUPABASE_URL') as string;
+    this.supabaseAnonKey = this.config.get<string>(
+      'SUPABASE_ANON_KEY',
+    ) as string;
+  }
 
   async deleteAccount(
     userId: string,
     email: string,
     password: string,
   ): Promise<void> {
-    // Re-authenticate: verify the user's password before proceeding.
-    // signInWithPassword sets a session on the shared client, so we must
-    // sign out immediately after to avoid polluting other requests.
-    const { error: authError } = await this.supabase.auth.signInWithPassword({
+    // Re-authenticate with a throwaway client to avoid polluting
+    // the shared service-role client's session (race condition safe).
+    const throwawayClient = createClient(
+      this.supabaseUrl,
+      this.supabaseAnonKey,
+    );
+    const { error: authError } = await throwawayClient.auth.signInWithPassword({
       email,
       password,
     });
-
-    // Always clear the session to prevent polluting the shared client
-    await this.supabase.auth.signOut();
 
     if (authError) {
       throw new UnauthorizedException(INVALID_PASSWORD);

@@ -3,14 +3,21 @@ import {
   HttpStatus,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import { AccountService } from './account.service';
 import { ACCOUNT_DELETE_FAILED, INVALID_PASSWORD } from './account.constants';
 
-const mockDeleteUser = jest.fn();
+// Mock createClient to return a throwaway client for password verification
 const mockSignInWithPassword = jest.fn();
-const mockSignOut = jest.fn().mockResolvedValue({ error: null });
+jest.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({
+    auth: { signInWithPassword: mockSignInWithPassword },
+  }),
+}));
+
+const mockDeleteUser = jest.fn();
 const mockInsert = jest.fn().mockResolvedValue({ error: null });
 const mockSingle = jest.fn();
 const mockEq = jest.fn().mockReturnValue({ single: mockSingle });
@@ -27,10 +34,18 @@ const mockSupabase = {
     admin: {
       deleteUser: mockDeleteUser,
     },
-    signInWithPassword: mockSignInWithPassword,
-    signOut: mockSignOut,
   },
   from: mockFrom,
+};
+
+const mockConfigService = {
+  get: (key: string) => {
+    const config: Record<string, string> = {
+      SUPABASE_URL: 'http://localhost:54321',
+      SUPABASE_ANON_KEY: 'test-anon-key',
+    };
+    return config[key];
+  },
 };
 
 const TEST_USER_ID = 'user-123';
@@ -46,6 +61,7 @@ describe('AccountService', () => {
       providers: [
         AccountService,
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
+        { provide: ConfigService, useValue: mockConfigService },
       ],
     }).compile();
 
@@ -53,7 +69,6 @@ describe('AccountService', () => {
     jest.clearAllMocks();
 
     // Default mocks
-    mockSignOut.mockResolvedValue({ error: null });
     mockSingle.mockResolvedValue({
       data: { plan_tier: TEST_PLAN_TIER },
       error: null,
@@ -84,7 +99,6 @@ describe('AccountService', () => {
       email: TEST_EMAIL,
       password: TEST_PASSWORD,
     });
-    expect(mockSignOut).toHaveBeenCalled();
     expect(mockInsert).toHaveBeenCalledWith({
       user_id: TEST_USER_ID,
       email: TEST_EMAIL,
