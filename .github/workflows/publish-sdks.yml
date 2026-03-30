@@ -6,7 +6,6 @@ on:
   pull_request:
     branches: [main, dev]
     paths:
-      - 'packages/sdk-go/**'
       - 'packages/sdk-node/**'
       - 'packages/sdk-python/**'
 
@@ -18,32 +17,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # --- Go SDK Tests (on PRs) ---
-  test-go:
-    name: Test Go SDK
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.21'
-
-      - name: Run tests
-        working-directory: packages/sdk-go
-        run: go test -v -race ./...
-
-      - name: Run vet
-        working-directory: packages/sdk-go
-        run: go vet ./...
-
-      - name: Verify example builds
-        working-directory: packages/sdk-go/examples/file-watcher
-        run: go build .
-
   # Detect which SDKs changed (push events only)
   changes:
     name: Detect SDK changes
@@ -54,7 +27,6 @@ jobs:
     outputs:
       node: ${{ steps.filter.outputs.node }}
       python: ${{ steps.filter.outputs.python }}
-      go: ${{ steps.filter.outputs.go }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,7 +42,6 @@ jobs:
           CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}")
           echo "node=$(echo "$CHANGED" | grep -q '^packages/sdk-node/' && echo 'true' || echo 'false')" >> $GITHUB_OUTPUT
           echo "python=$(echo "$CHANGED" | grep -q '^packages/sdk-python/' && echo 'true' || echo 'false')" >> $GITHUB_OUTPUT
-          echo "go=$(echo "$CHANGED" | grep -q '^packages/sdk-go/' && echo 'true' || echo 'false')" >> $GITHUB_OUTPUT
 
   # --- Node.js SDK ---
   node:
@@ -145,59 +116,3 @@ jobs:
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
-
-  # --- Go SDK ---
-  go:
-    name: Go SDK
-    runs-on: ubuntu-latest
-    needs: changes
-    if: needs.changes.outputs.go == 'true'
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.21'
-
-      - name: Run tests
-        working-directory: packages/sdk-go
-        run: go test -v -race ./...
-
-      - name: Run vet
-        working-directory: packages/sdk-go
-        run: go vet ./...
-
-      - name: Verify example builds
-        working-directory: packages/sdk-go/examples/file-watcher
-        run: go build .
-
-      - name: Validate version format
-        if: github.ref == 'refs/heads/main'
-        run: |
-          VERSION=$(cat packages/sdk-go/VERSION | tr -d '[:space:]')
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]]; then
-            echo "ERROR: Invalid version format: $VERSION"
-            echo "Expected: semver (e.g., 1.2.3 or 1.2.3-beta.1)"
-            exit 1
-          fi
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
-
-      - name: Tag and publish Go module
-        if: github.ref == 'refs/heads/main'
-        run: |
-          TAG="packages/sdk-go/v${VERSION}"
-
-          # Check if tag already exists
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG already exists, skipping"
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag "$TAG"
-          git push origin "$TAG"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
