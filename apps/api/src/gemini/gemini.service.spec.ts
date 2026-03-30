@@ -1,4 +1,4 @@
-import { InternalServerErrorException } from '@nestjs/common';
+import { HttpException, InternalServerErrorException } from '@nestjs/common';
 import type { GoogleGenerativeAI } from '@google/generative-ai';
 import { INVALID_JSON, UNEXPECTED_AI_RESPONSE } from 'src/exceptions';
 import { GeminiService } from './gemini.service';
@@ -135,12 +135,12 @@ describe('GeminiService', () => {
       expect(mockGenerateContent).toHaveBeenCalledWith('my user message');
     });
 
-    it('should propagate unexpected errors from the Gemini client', async () => {
+    it('should throw HttpException when Gemini client errors', async () => {
       mockGenerateContent.mockRejectedValue(new Error('API quota exceeded'));
 
       await expect(
         service.completeJSON('system', 'user', TEST_SCHEMA),
-      ).rejects.toThrow('API quota exceeded');
+      ).rejects.toThrow(HttpException);
     });
   });
 });

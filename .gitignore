@@ -41,3 +41,7 @@ dist/
 build/
 .tmp/
 .temp/
+
+# Python
+.venv/
+*.egg-info/
