@@ -56,18 +56,25 @@ export class AccountService {
     }
 
     // Record the plan tier before deletion (for audit trail)
-    const { data: plan } = await this.supabase
+    const { data: plan, error: planError } = await this.supabase
       .from(USER_PLANS_TABLE)
       .select(PLAN_TIER_COLUMN)
       .eq('user_id', userId)
       .single();
+
+    if (planError || !plan) {
+      throw new HttpException(
+        ACCOUNT_DELETE_FAILED,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
 
     // Write audit record before deleting (GDPR compliance).
     // Not linked via FK — the user row is about to be deleted.
     await this.supabase.from(AUDIT_LOG_TABLE).insert({
       user_id: userId,
       email,
-      plan_tier: plan?.plan_tier ?? 'unknown',
+      plan_tier: plan.plan_tier,
     });
 
     // TODO: Cancel active subscription via BillingService before deletion

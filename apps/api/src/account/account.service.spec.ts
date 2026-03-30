@@ -141,7 +141,7 @@ describe('AccountService', () => {
     );
   });
 
-  it('should use unknown plan tier when plan lookup fails', async () => {
+  it('should throw when plan lookup fails', async () => {
     mockSignInWithPassword.mockResolvedValue({
       data: { user: { id: TEST_USER_ID } },
       error: null,
@@ -150,14 +150,17 @@ describe('AccountService', () => {
       data: null,
       error: { message: 'Not found' },
     });
-    mockDeleteUser.mockResolvedValue({ data: {}, error: null });
 
-    await service.deleteAccount(TEST_USER_ID, TEST_EMAIL, TEST_PASSWORD);
+    await expect(
+      service.deleteAccount(TEST_USER_ID, TEST_EMAIL, TEST_PASSWORD),
+    ).rejects.toThrow(
+      new HttpException(
+        ACCOUNT_DELETE_FAILED,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      ),
+    );
 
-    expect(mockInsert).toHaveBeenCalledWith({
-      user_id: TEST_USER_ID,
-      email: TEST_EMAIL,
-      plan_tier: 'unknown',
-    });
+    expect(mockDeleteUser).not.toHaveBeenCalled();
+    expect(mockInsert).not.toHaveBeenCalled();
   });
 });
