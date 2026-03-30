@@ -11,6 +11,7 @@ import {
   FAILED_TO_GENERATE_KEY,
   FAILED_TO_REVOKE_KEY,
   FAILED_TO_DELETE_ACCOUNT,
+  INCORRECT_PASSWORD,
 } from '@/app/messages';
 import { StatusCodes } from 'http-status-codes';
 import type {
@@ -121,12 +122,19 @@ export async function getUsage(): Promise<UsageResponse> {
 
 // ── Account Actions ───────────────────────────────────
 
-export async function deleteAccount(): Promise<ActionResult> {
+export async function deleteAccount(password: string): Promise<ActionResult> {
   try {
     const token = await getToken();
-    await apiFetch('/account', token, { method: 'DELETE' });
+    await apiFetch('/account', token, {
+      method: 'DELETE',
+      body: JSON.stringify({ password }),
+    });
     return { result: SUCCESSFULLY_DELETED_ACCOUNT };
-  } catch {
+  } catch (err) {
+    const apiError = err as ApiError;
+    if (apiError.statusCode === StatusCodes.UNAUTHORIZED) {
+      return { error: INCORRECT_PASSWORD };
+    }
     return { error: FAILED_TO_DELETE_ACCOUNT };
   }
 }

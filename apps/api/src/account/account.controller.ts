@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   HttpCode,
@@ -17,6 +18,7 @@ import {
   ACCOUNT_DELETE_THROTTLE_LIMIT,
   ACCOUNT_DELETE_THROTTLE_TTL_MS,
 } from './account.constants';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 
 @ApiExcludeController()
 @SkipPlanCheck()
@@ -33,8 +35,15 @@ export class AccountController {
       limit: ACCOUNT_DELETE_THROTTLE_LIMIT,
     },
   })
-  async deleteAccount(@User() user: SupabaseUser) {
-    await this.accountService.deleteAccount(user.id);
+  async deleteAccount(
+    @User() user: SupabaseUser,
+    @Body() dto: DeleteAccountDto,
+  ) {
+    await this.accountService.deleteAccount(
+      user.id,
+      user.email as string,
+      dto.password,
+    );
     return { message: ACCOUNT_DELETED };
   }
 }

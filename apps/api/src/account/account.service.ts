@@ -1,9 +1,15 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { HttpException, HttpStatus } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
-import { ACCOUNT_DELETE_FAILED } from './account.constants';
+import { ACCOUNT_DELETE_FAILED, INVALID_PASSWORD } from './account.constants';
 
 @Injectable()
 export class AccountService {
@@ -14,7 +20,21 @@ export class AccountService {
     private readonly supabase: SupabaseClient<Database>,
   ) {}
 
-  async deleteAccount(userId: string): Promise<void> {
+  async deleteAccount(
+    userId: string,
+    email: string,
+    password: string,
+  ): Promise<void> {
+    // Re-authenticate: verify the user's password before proceeding
+    const { error: authError } = await this.supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (authError) {
+      throw new UnauthorizedException(INVALID_PASSWORD);
+    }
+
     // TODO: Cancel active subscription via BillingService before deletion
     // when payment processor (Paddle) is integrated.
 

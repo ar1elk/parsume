@@ -34,9 +34,9 @@ export default function DashboardHeader({ email }: DashboardHeaderProps) {
     window.location.replace(HOME_ENDPOINT);
   }
 
-  async function handleDeleteAccount() {
+  async function handleDeleteAccount(password: string) {
     setDeleting(true);
-    const { result, error } = await deleteAccount();
+    const { result, error } = await deleteAccount(password);
 
     if (error) {
       toast.error(error);

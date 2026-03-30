@@ -1,18 +1,28 @@
-import { HttpException, HttpStatus } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import { AccountService } from './account.service';
-import { ACCOUNT_DELETE_FAILED } from './account.constants';
+import { ACCOUNT_DELETE_FAILED, INVALID_PASSWORD } from './account.constants';
 
 const mockDeleteUser = jest.fn();
+const mockSignInWithPassword = jest.fn();
 
 const mockSupabase = {
   auth: {
     admin: {
       deleteUser: mockDeleteUser,
     },
+    signInWithPassword: mockSignInWithPassword,
   },
 };
+
+const TEST_USER_ID = 'user-123';
+const TEST_EMAIL = 'test@example.com';
+const TEST_PASSWORD = 'password123';
 
 describe('AccountService', () => {
   let service: AccountService;
@@ -29,21 +39,50 @@ describe('AccountService', () => {
     jest.clearAllMocks();
   });
 
-  it('should delete account successfully', async () => {
+  it('should delete account after successful password verification', async () => {
+    mockSignInWithPassword.mockResolvedValue({
+      data: { user: { id: TEST_USER_ID } },
+      error: null,
+    });
     mockDeleteUser.mockResolvedValue({ data: {}, error: null });
 
-    await expect(service.deleteAccount('user-123')).resolves.toBeUndefined();
+    await expect(
+      service.deleteAccount(TEST_USER_ID, TEST_EMAIL, TEST_PASSWORD),
+    ).resolves.toBeUndefined();
 
-    expect(mockDeleteUser).toHaveBeenCalledWith('user-123');
+    expect(mockSignInWithPassword).toHaveBeenCalledWith({
+      email: TEST_EMAIL,
+      password: TEST_PASSWORD,
+    });
+    expect(mockDeleteUser).toHaveBeenCalledWith(TEST_USER_ID);
   });
 
-  it('should throw HttpException when Supabase fails', async () => {
+  it('should throw UnauthorizedException on wrong password', async () => {
+    mockSignInWithPassword.mockResolvedValue({
+      data: null,
+      error: { message: 'Invalid login credentials' },
+    });
+
+    await expect(
+      service.deleteAccount(TEST_USER_ID, TEST_EMAIL, 'wrong-password'),
+    ).rejects.toThrow(new UnauthorizedException(INVALID_PASSWORD));
+
+    expect(mockDeleteUser).not.toHaveBeenCalled();
+  });
+
+  it('should throw HttpException when Supabase admin delete fails', async () => {
+    mockSignInWithPassword.mockResolvedValue({
+      data: { user: { id: TEST_USER_ID } },
+      error: null,
+    });
     mockDeleteUser.mockResolvedValue({
       data: null,
       error: { message: 'User not found' },
     });
 
-    await expect(service.deleteAccount('user-456')).rejects.toThrow(
+    await expect(
+      service.deleteAccount(TEST_USER_ID, TEST_EMAIL, TEST_PASSWORD),
+    ).rejects.toThrow(
       new HttpException(
         ACCOUNT_DELETE_FAILED,
         HttpStatus.INTERNAL_SERVER_ERROR,

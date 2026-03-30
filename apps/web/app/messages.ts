@@ -35,3 +35,4 @@ export const SUCCESSFULLY_DELETED_ACCOUNT =
   'Your account has been deleted. Sorry to see you go.';
 export const FAILED_TO_DELETE_ACCOUNT =
   'Failed to delete account. Please try again later.';
+export const INCORRECT_PASSWORD = 'Incorrect password';
