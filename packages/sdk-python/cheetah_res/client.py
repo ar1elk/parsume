@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import dataclasses
+import types
+import typing
 from pathlib import Path
-from typing import BinaryIO, TypeVar, get_type_hints
+from typing import BinaryIO, TypeVar, get_type_hints, get_args, get_origin
 
 import httpx
 
@@ -21,11 +23,22 @@ from .constants import (
     UNKNOWN_ERROR,
     UNKNOWN_ERROR_TYPE,
     HTTP_ERROR_THRESHOLD,
+    DEFAULT_TIMEOUT_SECONDS,
 )
 from .errors import CheetahResError
 from .types import GapsResponse, MatchResponse, ParseResponse, ScoreResponse
 
 T = TypeVar("T")
+
+
+def _unwrap_optional(hint: type) -> type:
+    """Unwrap Optional[X] (X | None or Union[X, None]) to X."""
+    origin = get_origin(hint)
+    if origin is types.UnionType or origin is typing.Union:
+        args = [a for a in get_args(hint) if a is not type(None)]
+        if len(args) == 1:
+            return args[0]
+    return hint
 
 
 def _to_dataclass(cls: type[T], data: dict) -> T:
@@ -38,11 +51,11 @@ def _to_dataclass(cls: type[T], data: dict) -> T:
             kwargs[f.name] = value
             continue
 
-        hint = hints[f.name]
-        origin = getattr(hint, "__origin__", None)
+        hint = _unwrap_optional(hints[f.name])
+        origin = get_origin(hint)
 
         if origin is list and isinstance(value, list):
-            args = getattr(hint, "__args__", ())
+            args = get_args(hint)
             if args and dataclasses.is_dataclass(args[0]):
                 kwargs[f.name] = [_to_dataclass(args[0], item) for item in value]
             else:
@@ -66,11 +79,18 @@ def _prepare_file(file: str | Path | BinaryIO) -> tuple[str, BinaryIO]:
 class CheetahRes:
     """Official Python client for the Cheetah-Res API (synchronous)."""
 
-    def __init__(self, *, api_key: str, base_url: str = DEFAULT_BASE_URL) -> None:
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        base_url: str = DEFAULT_BASE_URL,
+        timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    ) -> None:
         if not api_key:
             raise ValueError(API_KEY_REQUIRED)
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
+        self._timeout = timeout
 
     def parse(self, file: str | Path | BinaryIO) -> ParseResponse:
         """Extract structured data from a resume."""
@@ -111,7 +131,7 @@ class CheetahRes:
             data[JOB_DESCRIPTION_FIELD] = job_description
 
         url = f"{self._base_url}{endpoint}"
-        with httpx.Client() as client:
+        with httpx.Client(timeout=self._timeout) as client:
             response = client.post(
                 url,
                 headers={AUTH_HEADER: f"{BEARER_PREFIX} {self._api_key}"},
@@ -133,11 +153,18 @@ class CheetahRes:
 class AsyncCheetahRes:
     """Official Python client for the Cheetah-Res API (asynchronous)."""
 
-    def __init__(self, *, api_key: str, base_url: str = DEFAULT_BASE_URL) -> None:
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        base_url: str = DEFAULT_BASE_URL,
+        timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    ) -> None:
         if not api_key:
             raise ValueError(API_KEY_REQUIRED)
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
+        self._timeout = timeout
 
     async def parse(self, file: str | Path | BinaryIO) -> ParseResponse:
         """Extract structured data from a resume."""
@@ -178,7 +205,7 @@ class AsyncCheetahRes:
             data[JOB_DESCRIPTION_FIELD] = job_description
 
         url = f"{self._base_url}{endpoint}"
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.post(
                 url,
                 headers={AUTH_HEADER: f"{BEARER_PREFIX} {self._api_key}"},

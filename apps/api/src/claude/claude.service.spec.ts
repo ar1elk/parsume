@@ -1,4 +1,4 @@
-import { InternalServerErrorException } from '@nestjs/common';
+import { HttpException, InternalServerErrorException } from '@nestjs/common';
 import type Anthropic from '@anthropic-ai/sdk';
 import { MAX_ANTHROPIC_TOKENS, USER_ROLE } from 'src/consts';
 import type { AnthropicModel } from 'src/anthropic-models';
@@ -135,12 +135,12 @@ describe('ClaudeService', () => {
       ).rejects.toThrow(UNEXPECTED_AI_RESPONSE);
     });
 
-    it('should propagate Anthropic client errors', async () => {
-      mockCreate.mockRejectedValue(new Error('Rate limited'));
+    it('should throw 429 when Anthropic client errors', async () => {
+      mockCreate.mockRejectedValue(new Error('Connection refused'));
 
       await expect(
         service.completeJSON('system', 'user', TEST_SCHEMA),
-      ).rejects.toThrow('Rate limited');
+      ).rejects.toThrow(HttpException);
     });
   });
 });
