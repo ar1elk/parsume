@@ -7,7 +7,7 @@
  *   3. Place a resume PDF in this directory as "resume.pdf"
  *
  * Run:
- *   node test-sdks/test-node.mjs
+ *   CHEETAH_RES_API_KEY=cr_live_... node test-sdks/test-node.mjs
  */
 
 import { CheetahRes } from '../packages/sdk-node/dist/index.js';
@@ -33,8 +33,8 @@ function printSection(title) {
   console.log('═'.repeat(60));
 }
 
-function printResult(label, value) {
-  console.log(`  ${label}: ${JSON.stringify(value, null, 2)}`);
+function printResponse(data) {
+  console.log(JSON.stringify(data, null, 2));
 }
 
 // ── Validation ────────────────────────────────────────
@@ -64,21 +64,13 @@ try {
   // 1. Parse
   printSection('POST /resume/parse');
   const parsed = await client.parse({ file: resumeBuffer });
-  printResult('Name', parsed.personal_info?.full_name);
-  printResult('Email', parsed.personal_info?.email);
-  printResult('Seniority', parsed.seniority_level);
-  printResult('Years', parsed.total_years_experience);
-  printResult('Technical Skills', parsed.skills?.technical);
+  printResponse(parsed);
   console.log('  ✓ Parse passed');
 
   // 2. Score
   printSection('POST /resume/score');
   const score = await client.score({ file: resumeBuffer });
-  printResult('Overall Score', score.overall_score);
-  printResult('Grade', score.grade);
-  printResult('ATS Friendly', score.ats_friendly);
-  printResult('ATS Pass Rate', score.estimated_ats_pass_rate);
-  printResult('Top Improvement', score.improvements?.[0]);
+  printResponse(score);
   console.log('  ✓ Score passed');
 
   // 3. Match
@@ -87,10 +79,7 @@ try {
     file: resumeBuffer,
     jobDescription: JOB_DESCRIPTION,
   });
-  printResult('Overall Score', match.overall_score);
-  printResult('Verdict', match.verdict);
-  printResult('Matched Skills', match.breakdown?.skills?.matched_skills);
-  printResult('Missing Skills', match.breakdown?.skills?.missing_required_skills);
+  printResponse(match);
   console.log('  ✓ Match passed');
 
   // 4. Gaps
@@ -99,10 +88,7 @@ try {
     file: resumeBuffer,
     jobDescription: JOB_DESCRIPTION,
   });
-  printResult('Gap Score', gaps.total_gap_score);
-  printResult('Readiness', gaps.overall_readiness);
-  printResult('Critical Gaps', gaps.critical_gaps?.length);
-  printResult('Action Plan', gaps.action_plan);
+  printResponse(gaps);
   console.log('  ✓ Gaps passed');
 
   printSection('ALL TESTS PASSED');

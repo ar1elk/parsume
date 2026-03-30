@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import dataclasses
+import types
 from pathlib import Path
-from typing import BinaryIO, TypeVar, get_type_hints
+from typing import BinaryIO, TypeVar, get_type_hints, get_args, get_origin
 
 import httpx
 
@@ -21,11 +22,22 @@ from .constants import (
     UNKNOWN_ERROR,
     UNKNOWN_ERROR_TYPE,
     HTTP_ERROR_THRESHOLD,
+    DEFAULT_TIMEOUT_SECONDS,
 )
 from .errors import CheetahResError
 from .types import GapsResponse, MatchResponse, ParseResponse, ScoreResponse
 
 T = TypeVar("T")
+
+
+def _unwrap_optional(hint: type) -> type:
+    """Unwrap Optional[X] (i.e. X | None) to X."""
+    origin = get_origin(hint)
+    if origin is types.UnionType:
+        args = [a for a in get_args(hint) if a is not type(None)]
+        if len(args) == 1:
+            return args[0]
+    return hint
 
 
 def _to_dataclass(cls: type[T], data: dict) -> T:
@@ -38,11 +50,11 @@ def _to_dataclass(cls: type[T], data: dict) -> T:
             kwargs[f.name] = value
             continue
 
-        hint = hints[f.name]
-        origin = getattr(hint, "__origin__", None)
+        hint = _unwrap_optional(hints[f.name])
+        origin = get_origin(hint)
 
         if origin is list and isinstance(value, list):
-            args = getattr(hint, "__args__", ())
+            args = get_args(hint)
             if args and dataclasses.is_dataclass(args[0]):
                 kwargs[f.name] = [_to_dataclass(args[0], item) for item in value]
             else:
@@ -111,7 +123,7 @@ class CheetahRes:
             data[JOB_DESCRIPTION_FIELD] = job_description
 
         url = f"{self._base_url}{endpoint}"
-        with httpx.Client() as client:
+        with httpx.Client(timeout=DEFAULT_TIMEOUT_SECONDS) as client:
             response = client.post(
                 url,
                 headers={AUTH_HEADER: f"{BEARER_PREFIX} {self._api_key}"},
@@ -178,7 +190,7 @@ class AsyncCheetahRes:
             data[JOB_DESCRIPTION_FIELD] = job_description
 
         url = f"{self._base_url}{endpoint}"
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT_SECONDS) as client:
             response = await client.post(
                 url,
                 headers={AUTH_HEADER: f"{BEARER_PREFIX} {self._api_key}"},
