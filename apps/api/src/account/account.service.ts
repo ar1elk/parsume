@@ -9,7 +9,13 @@ import {
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
-import { ACCOUNT_DELETE_FAILED, INVALID_PASSWORD } from './account.constants';
+import {
+  ACCOUNT_DELETE_FAILED,
+  AUDIT_LOG_TABLE,
+  INVALID_PASSWORD,
+  PLAN_TIER_COLUMN,
+  USER_PLANS_TABLE,
+} from './account.constants';
 
 @Injectable()
 export class AccountService {
@@ -39,6 +45,21 @@ export class AccountService {
     if (authError) {
       throw new UnauthorizedException(INVALID_PASSWORD);
     }
+
+    // Record the plan tier before deletion (for audit trail)
+    const { data: plan } = await this.supabase
+      .from(USER_PLANS_TABLE)
+      .select(PLAN_TIER_COLUMN)
+      .eq('user_id', userId)
+      .single();
+
+    // Write audit record before deleting (GDPR compliance).
+    // Not linked via FK — the user row is about to be deleted.
+    await this.supabase.from(AUDIT_LOG_TABLE).insert({
+      user_id: userId,
+      email,
+      plan_tier: plan?.plan_tier ?? 'unknown',
+    });
 
     // TODO: Cancel active subscription via BillingService before deletion
     // when payment processor (Paddle) is integrated.

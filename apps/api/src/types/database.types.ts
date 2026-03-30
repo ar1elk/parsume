@@ -35,36 +35,60 @@ export type Database = {
   };
   public: {
     Tables: {
-      api_keys: {
+      account_deletions: {
         Row: {
+          deleted_at: string;
+          email: string;
           id: string;
+          plan_tier: string;
           user_id: string;
-          key_hash: string;
-          key_prefix: string;
-          name: string;
-          last_used_at: string | null;
-          created_at: string;
-          revoked_at: string | null;
         };
         Insert: {
+          deleted_at?: string;
+          email: string;
           id?: string;
+          plan_tier: string;
           user_id: string;
-          key_hash: string;
-          key_prefix: string;
-          name?: string;
-          last_used_at?: string | null;
-          created_at?: string;
-          revoked_at?: string | null;
         };
         Update: {
+          deleted_at?: string;
+          email?: string;
           id?: string;
+          plan_tier?: string;
           user_id?: string;
+        };
+        Relationships: [];
+      };
+      api_keys: {
+        Row: {
+          created_at: string;
+          id: string;
+          key_hash: string;
+          key_prefix: string;
+          last_used_at: string | null;
+          name: string;
+          revoked_at: string | null;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          key_hash: string;
+          key_prefix: string;
+          last_used_at?: string | null;
+          name?: string;
+          revoked_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
           key_hash?: string;
           key_prefix?: string;
-          name?: string;
           last_used_at?: string | null;
-          created_at?: string;
+          name?: string;
           revoked_at?: string | null;
+          user_id?: string;
         };
         Relationships: [];
       };

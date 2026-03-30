@@ -11,6 +11,16 @@ import { ACCOUNT_DELETE_FAILED, INVALID_PASSWORD } from './account.constants';
 const mockDeleteUser = jest.fn();
 const mockSignInWithPassword = jest.fn();
 const mockSignOut = jest.fn().mockResolvedValue({ error: null });
+const mockInsert = jest.fn().mockResolvedValue({ error: null });
+const mockSingle = jest.fn();
+const mockEq = jest.fn().mockReturnValue({ single: mockSingle });
+const mockSelect = jest.fn().mockReturnValue({ eq: mockEq });
+const mockFrom = jest.fn().mockImplementation((table: string) => {
+  if (table === 'account_deletions') {
+    return { insert: mockInsert };
+  }
+  return { select: mockSelect };
+});
 
 const mockSupabase = {
   auth: {
@@ -20,11 +30,13 @@ const mockSupabase = {
     signInWithPassword: mockSignInWithPassword,
     signOut: mockSignOut,
   },
+  from: mockFrom,
 };
 
 const TEST_USER_ID = 'user-123';
 const TEST_EMAIL = 'test@example.com';
 const TEST_PASSWORD = 'password123';
+const TEST_PLAN_TIER = 'starter_pack';
 
 describe('AccountService', () => {
   let service: AccountService;
@@ -39,6 +51,22 @@ describe('AccountService', () => {
 
     service = module.get(AccountService);
     jest.clearAllMocks();
+
+    // Default mocks
+    mockSignOut.mockResolvedValue({ error: null });
+    mockSingle.mockResolvedValue({
+      data: { plan_tier: TEST_PLAN_TIER },
+      error: null,
+    });
+    mockInsert.mockResolvedValue({ error: null });
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'account_deletions') {
+        return { insert: mockInsert };
+      }
+      return { select: mockSelect };
+    });
+    mockSelect.mockReturnValue({ eq: mockEq });
+    mockEq.mockReturnValue({ single: mockSingle });
   });
 
   it('should delete account after successful password verification', async () => {
@@ -57,6 +85,11 @@ describe('AccountService', () => {
       password: TEST_PASSWORD,
     });
     expect(mockSignOut).toHaveBeenCalled();
+    expect(mockInsert).toHaveBeenCalledWith({
+      user_id: TEST_USER_ID,
+      email: TEST_EMAIL,
+      plan_tier: TEST_PLAN_TIER,
+    });
     expect(mockDeleteUser).toHaveBeenCalledWith(TEST_USER_ID);
   });
 
@@ -71,6 +104,7 @@ describe('AccountService', () => {
     ).rejects.toThrow(new UnauthorizedException(INVALID_PASSWORD));
 
     expect(mockDeleteUser).not.toHaveBeenCalled();
+    expect(mockInsert).not.toHaveBeenCalled();
   });
 
   it('should throw HttpException when Supabase admin delete fails', async () => {
@@ -91,5 +125,25 @@ describe('AccountService', () => {
         HttpStatus.INTERNAL_SERVER_ERROR,
       ),
     );
+  });
+
+  it('should use unknown plan tier when plan lookup fails', async () => {
+    mockSignInWithPassword.mockResolvedValue({
+      data: { user: { id: TEST_USER_ID } },
+      error: null,
+    });
+    mockSingle.mockResolvedValue({
+      data: null,
+      error: { message: 'Not found' },
+    });
+    mockDeleteUser.mockResolvedValue({ data: {}, error: null });
+
+    await service.deleteAccount(TEST_USER_ID, TEST_EMAIL, TEST_PASSWORD);
+
+    expect(mockInsert).toHaveBeenCalledWith({
+      user_id: TEST_USER_ID,
+      email: TEST_EMAIL,
+      plan_tier: 'unknown',
+    });
   });
 });
