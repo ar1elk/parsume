@@ -127,6 +127,7 @@ export type Database = {
           total_requests: number | null;
           updated_at: string;
           user_id: string;
+          wallet_balance: number;
         };
         Insert: {
           created_at?: string;
@@ -141,6 +142,7 @@ export type Database = {
           total_requests?: number | null;
           updated_at?: string;
           user_id: string;
+          wallet_balance?: number;
         };
         Update: {
           created_at?: string;
@@ -155,6 +157,7 @@ export type Database = {
           total_requests?: number | null;
           updated_at?: string;
           user_id?: string;
+          wallet_balance?: number;
         };
         Relationships: [];
       };

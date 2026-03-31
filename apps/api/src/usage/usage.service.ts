@@ -84,6 +84,7 @@ export class UsageService {
       periodEnd,
       overageCount,
       overageCostPerRequest,
+      walletBalance: Number(plan.wallet_balance),
     };
   }
 }

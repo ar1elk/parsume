@@ -21,6 +21,8 @@ export const PURCHASE_REQUIRED =
   'Purchase a plan to access the API. Get started with the $5 Starter Pack.';
 export const STARTER_PACK_EXHAUSTED =
   'You have used all your starter pack requests. Upgrade to a subscription to continue.';
+export const WALLET_INSUFFICIENT =
+  'Insufficient wallet balance for overage. Top up your wallet to continue.';
 export const JWT_REQUIRED = 'This action requires session authentication';
 export const AI_PROVIDER_RATE_LIMITED =
   'AI provider rate limit reached. Please wait a moment and try again.';

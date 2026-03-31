@@ -20,6 +20,7 @@ const DEFAULT_USAGE: UsageResponse = {
   periodEnd: null,
   overageCount: 0,
   overageCostPerRequest: null,
+  walletBalance: 0,
 };
 
 export default async function DashboardPage() {

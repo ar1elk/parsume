@@ -83,15 +83,22 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
             value={usagePercent}
             aria-label={`API usage: ${requestsUsed} of ${usage.requestsLimit} requests`}
           />
-          {isSubscription &&
-            overageCount > 0 &&
-            usage.overageCostPerRequest && (
+          {isSubscription && (
+            <div className="space-y-1">
               <p className="text-xs text-muted-foreground">
-                {overageCount} overage requests at $
-                {usage.overageCostPerRequest}/req — $
-                {(overageCount * usage.overageCostPerRequest).toFixed(2)} total
+                Wallet balance: ${usage.walletBalance.toFixed(2)}
+                {usage.overageCostPerRequest &&
+                  ` ($${usage.overageCostPerRequest}/overage request)`}
               </p>
-            )}
+              {overageCount > 0 && usage.overageCostPerRequest && (
+                <p className="text-xs text-muted-foreground">
+                  {overageCount} overage requests — $
+                  {(overageCount * usage.overageCostPerRequest).toFixed(2)}{' '}
+                  deducted
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

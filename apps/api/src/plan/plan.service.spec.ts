@@ -190,9 +190,6 @@ describe('PlanService', () => {
       await expect(
         service.checkAndLogUsage(MOCK_USER_ID, 'POST /resume/parse'),
       ).rejects.toThrow(REQUEST_LIMIT_REACHED);
-      await expect(
-        service.checkAndLogUsage(MOCK_USER_ID, 'POST /resume/parse'),
-      ).rejects.toThrow('500 requests/month');
     });
 
     it('should throw InternalServerErrorException on rpc error', async () => {

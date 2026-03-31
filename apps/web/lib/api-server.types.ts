@@ -24,4 +24,5 @@ export interface UsageResponse {
   periodEnd: string | null;
   overageCount: number;
   overageCostPerRequest: number | null;
+  walletBalance: number;
 }
