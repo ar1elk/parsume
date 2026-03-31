@@ -90,6 +90,10 @@ export default function TopUpWalletForm({
                     disabled={isSubmitting}
                     className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     {...field}
+                    onChange={(e) => {
+                      const val = e.target.valueAsNumber;
+                      field.onChange(isNaN(val) ? '' : val);
+                    }}
                   />
                 </FormControl>
                 <Button
