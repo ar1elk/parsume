@@ -139,7 +139,7 @@ BEGIN
     END IF;
   END IF;
 
-  DELETE FROM public.usage_logs WHERE id = p_log_id;
+  DELETE FROM public.usage_logs WHERE id = p_log_id AND user_id = p_user_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
