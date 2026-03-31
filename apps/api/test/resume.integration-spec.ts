@@ -38,10 +38,10 @@ import {
   MISSING_AUTH_HEADER,
   MISSING_BEARER_TOKEN,
   PURCHASE_REQUIRED,
-  REQUEST_LIMIT_REACHED,
   RESUME_TEXT_TOO_LONG,
   STARTER_PACK_EXHAUSTED,
   UNSUPPORTED_FILE_TYPE,
+  WALLET_INSUFFICIENT,
 } from 'src/exceptions';
 import { PlanGuard } from 'src/plan/plan.guard';
 import { PlanService } from 'src/plan/plan.service';
@@ -532,9 +532,7 @@ describe('Resume endpoints (e2e)', () => {
 
       const res = await postWithFile('/resume/parse').expect(403);
 
-      expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-      expect(res.body.message).toContain('500 requests/month');
-      expect(res.body.message).toContain(PlanTier.STARTER);
+      expect(res.body.message).toBe(WALLET_INSUFFICIENT);
     });
   });
 
@@ -997,9 +995,7 @@ describe('Resume endpoints (e2e)', () => {
 
       const res = await postWithFile('/resume/parse').expect(403);
 
-      expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-      expect(res.body.message).toContain('2000 requests/month');
-      expect(res.body.message).toContain(PlanTier.PRO);
+      expect(res.body.message).toBe(WALLET_INSUFFICIENT);
     });
 
     // E2E-031: plan gating applies to all 4 endpoints
@@ -1089,9 +1085,7 @@ describe('Resume endpoints (e2e)', () => {
 
       const res = await postWithFile('/resume/parse').expect(403);
 
-      expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-      expect(res.body.message).toContain('6000 requests/month');
-      expect(res.body.message).toContain(PlanTier.BUSINESS);
+      expect(res.body.message).toBe(WALLET_INSUFFICIENT);
     });
 
     // E2E-025: starter tier monthly limit exceeded
@@ -1104,9 +1098,7 @@ describe('Resume endpoints (e2e)', () => {
 
       const res = await postWithFile('/resume/parse').expect(403);
 
-      expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-      expect(res.body.message).toContain('500 requests/month');
-      expect(res.body.message).toContain(PlanTier.STARTER);
+      expect(res.body.message).toBe(WALLET_INSUFFICIENT);
     });
 
     // E2E-022: starter_pack at exact boundary — 50th request allowed
@@ -2682,9 +2674,7 @@ describe('Plan gating on gaps and score endpoints', () => {
       .field('job_description', VALID_JOB_DESCRIPTION)
       .expect(403);
 
-    expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-    expect(res.body.message).toContain('500 requests/month');
-    expect(res.body.message).toContain(PlanTier.STARTER);
+    expect(res.body.message).toBe(WALLET_INSUFFICIENT);
   });
 
   it('rejects basic-tier user on /resume/score when monthly limit reached', async () => {
@@ -2695,8 +2685,7 @@ describe('Plan gating on gaps and score endpoints', () => {
 
     const res = await postPdf('/resume/score').expect(403);
 
-    expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-    expect(res.body.message).toContain('500 requests/month');
+    expect(res.body.message).toBe(WALLET_INSUFFICIENT);
   });
 
   it('rejects pro-tier user on /resume/gaps when monthly limit reached', async () => {
@@ -2709,9 +2698,7 @@ describe('Plan gating on gaps and score endpoints', () => {
       .field('job_description', VALID_JOB_DESCRIPTION)
       .expect(403);
 
-    expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-    expect(res.body.message).toContain('2000 requests/month');
-    expect(res.body.message).toContain(PlanTier.PRO);
+    expect(res.body.message).toBe(WALLET_INSUFFICIENT);
   });
 
   it('rejects pro-tier user on /resume/score when monthly limit reached', async () => {
@@ -2722,9 +2709,7 @@ describe('Plan gating on gaps and score endpoints', () => {
 
     const res = await postPdf('/resume/score').expect(403);
 
-    expect(res.body.message).toContain(REQUEST_LIMIT_REACHED);
-    expect(res.body.message).toContain('2000 requests/month');
-    expect(res.body.message).toContain(PlanTier.PRO);
+    expect(res.body.message).toBe(WALLET_INSUFFICIENT);
   });
 });
 
