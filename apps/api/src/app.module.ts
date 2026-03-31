@@ -41,6 +41,8 @@ import { RedisRateLimitService } from './plan/redis-rate-limit.service';
 import { PlanService } from './plan/plan.service';
 import { UsageRollbackInterceptor } from './plan/usage-rollback.interceptor';
 import { CustomThrottlerGuard } from './throttler/custom-throttler.guard';
+import { AccountController } from './account/account.controller';
+import { AccountService } from './account/account.service';
 import { ApiKeysController } from './api-keys/api-keys.controller';
 import { ApiKeysService } from './api-keys/api-keys.service';
 import { BillingController } from './billing/billing.controller';
@@ -73,6 +75,7 @@ const DEVELOPMENT_ENV = 'development';
     }),
   ],
   controllers: [
+    AccountController,
     ResumeController,
     HealthController,
     ApiKeysController,
@@ -178,6 +181,7 @@ const DEVELOPMENT_ENV = 'development';
       },
       inject: [ConfigService],
     },
+    AccountService,
     ApiKeysService,
     UsageService,
     BillingService,

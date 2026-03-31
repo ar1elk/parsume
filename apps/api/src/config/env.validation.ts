@@ -28,6 +28,10 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   SUPABASE_SERVICE_ROLE_KEY: string;
 
+  @IsString()
+  @IsNotEmpty()
+  SUPABASE_ANON_KEY: string;
+
   @IsOptional()
   @IsNumber()
   @Type(() => Number)

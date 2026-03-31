@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { HOME_ENDPOINT } from '@/lib/constants';
 import { signOut } from '@/app/auth/actions';
+import { deleteAccount } from '@/lib/api-server';
+import DeleteAccountDialog from './delete-account-dialog';
 
 interface DashboardHeaderProps {
   email: string;
@@ -15,6 +17,8 @@ interface DashboardHeaderProps {
 
 export default function DashboardHeader({ email }: DashboardHeaderProps) {
   const [signingOut, setSigningOut] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -26,6 +30,27 @@ export default function DashboardHeader({ email }: DashboardHeaderProps) {
       return;
     }
 
+    toast.success(result);
+    window.location.replace(HOME_ENDPOINT);
+  }
+
+  async function handleDeleteAccount(password: string) {
+    setDeleting(true);
+    const { result, error } = await deleteAccount(password);
+
+    if (error) {
+      toast.error(error);
+      setDeleting(false);
+      return;
+    }
+
+    // Clear session cookies before navigating away.
+    // The user is already deleted so signOut may fail — ignore errors.
+    try {
+      await signOut();
+    } catch {
+      // User already deleted — session cleanup is best-effort
+    }
     toast.success(result);
     window.location.replace(HOME_ENDPOINT);
   }
@@ -44,14 +69,29 @@ export default function DashboardHeader({ email }: DashboardHeaderProps) {
           <h1 className="text-2xl font-bold">Dashboard</h1>
           <p className="truncate text-sm text-muted-foreground">{email}</p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleSignOut}
-          disabled={signingOut}
-        >
-          {signingOut ? <Spinner /> : 'Sign Out'}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => setDeleteDialogOpen(true)}
+          >
+            Delete Account
+          </Button>
+          <DeleteAccountDialog
+            isOpen={deleteDialogOpen}
+            deleting={deleting}
+            onOpenChange={setDeleteDialogOpen}
+            onConfirmDelete={handleDeleteAccount}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleSignOut}
+            disabled={signingOut}
+          >
+            {signingOut ? <Spinner /> : 'Sign Out'}
+          </Button>
+        </div>
       </div>
     </div>
   );

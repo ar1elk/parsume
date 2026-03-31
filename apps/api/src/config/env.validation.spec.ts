@@ -4,6 +4,7 @@ import { validate } from './env.validation';
 const VALID_BASE = {
   SUPABASE_URL: 'https://abc.supabase.co',
   SUPABASE_SERVICE_ROLE_KEY: 'service-role-key-value',
+  SUPABASE_ANON_KEY: 'anon-key-value',
 };
 
 describe('validate (env.validation)', () => {

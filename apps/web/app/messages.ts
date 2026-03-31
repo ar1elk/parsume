@@ -31,3 +31,8 @@ export const EMAIL_NOT_CONFIRMED =
 export const ACCOUNT_DISABLED = 'This account has been disabled';
 export const SESSION_EXPIRED = 'Your session has expired. Please sign in again';
 export const NOT_AUTHENTICATED = 'Not authenticated';
+export const SUCCESSFULLY_DELETED_ACCOUNT =
+  'Your account has been deleted. Sorry to see you go.';
+export const FAILED_TO_DELETE_ACCOUNT =
+  'Failed to delete account. Please try again later.';
+export const INCORRECT_PASSWORD = 'Incorrect password';
