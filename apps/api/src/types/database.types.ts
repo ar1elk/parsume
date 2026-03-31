@@ -97,18 +97,21 @@ export type Database = {
           created_at: string;
           endpoint: string;
           id: string;
+          is_overage: boolean;
           user_id: string;
         };
         Insert: {
           created_at?: string;
           endpoint: string;
           id?: string;
+          is_overage?: boolean;
           user_id: string;
         };
         Update: {
           created_at?: string;
           endpoint?: string;
           id?: string;
+          is_overage?: boolean;
           user_id?: string;
         };
         Relationships: [];
