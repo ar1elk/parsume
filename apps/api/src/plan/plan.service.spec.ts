@@ -176,6 +176,7 @@ describe('PlanService', () => {
         plan_tier: 'basic',
         requests_per_month: 500,
         total_requests: null,
+        overage_cost_per_request: null,
       };
       const chain: Record<string, jest.Mock> = {
         select: jest.fn().mockReturnThis(),

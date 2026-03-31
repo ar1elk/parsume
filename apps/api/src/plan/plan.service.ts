@@ -17,7 +17,7 @@ import {
   WALLET_INSUFFICIENT,
 } from 'src/exceptions';
 import type { UserPlanRow } from './plan.types';
-import { OVERAGE_COST_PER_REQUEST, PLAN_LIMITS, PlanTier } from './plan.types';
+import { PLAN_LIMITS, PlanTier } from './plan.types';
 
 @Injectable()
 export class PlanService {
@@ -89,9 +89,7 @@ export class PlanService {
       }
 
       // Subscription tier: quota exceeded and wallet insufficient
-      const overageCost =
-        OVERAGE_COST_PER_REQUEST[plan.plan_tier as PlanTier] ?? null;
-      if (overageCost !== null) {
+      if (plan.overage_cost_per_request !== null) {
         throw new ForbiddenException(WALLET_INSUFFICIENT);
       }
 

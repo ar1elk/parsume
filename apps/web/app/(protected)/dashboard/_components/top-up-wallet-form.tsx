@@ -90,8 +90,13 @@ export default function TopUpWalletForm({
                     disabled={isSubmitting}
                     className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     {...field}
+                    onKeyDown={(e) => {
+                      if (e.key === '.' || e.key === 'e' || e.key === '-') {
+                        e.preventDefault();
+                      }
+                    }}
                     onChange={(e) => {
-                      const val = e.target.valueAsNumber;
+                      const val = parseInt(e.target.value, 10);
                       field.onChange(isNaN(val) ? '' : val);
                     }}
                   />

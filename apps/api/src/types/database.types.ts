@@ -122,6 +122,7 @@ export type Database = {
           current_period_end: string | null;
           current_period_start: string | null;
           id: string;
+          overage_cost_per_request: number | null;
           plan_tier: string;
           requests_per_month: number;
           stripe_customer_id: string | null;
@@ -137,6 +138,7 @@ export type Database = {
           current_period_end?: string | null;
           current_period_start?: string | null;
           id?: string;
+          overage_cost_per_request?: number | null;
           plan_tier?: string;
           requests_per_month?: number;
           stripe_customer_id?: string | null;
@@ -152,6 +154,7 @@ export type Database = {
           current_period_end?: string | null;
           current_period_start?: string | null;
           id?: string;
+          overage_cost_per_request?: number | null;
           plan_tier?: string;
           requests_per_month?: number;
           stripe_customer_id?: string | null;
