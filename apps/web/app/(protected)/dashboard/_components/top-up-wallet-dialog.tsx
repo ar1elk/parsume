@@ -44,9 +44,19 @@ export default function TopUpWalletDialog({
       return;
     }
 
-    if (!result) return;
+    if (!result) {
+      toast.error(FAILED_TO_TOP_UP_WALLET);
+      setIsSubmitting(false);
+      return;
+    }
+
     toast.info(TOP_UP_REDIRECT_MESSAGE);
-    window.location.assign(result);
+    try {
+      window.location.assign(result);
+    } catch {
+      toast.error(FAILED_TO_TOP_UP_WALLET);
+      setIsSubmitting(false);
+    }
   }
 
   return (

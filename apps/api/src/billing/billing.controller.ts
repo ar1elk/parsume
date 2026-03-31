@@ -11,7 +11,7 @@ export class BillingController {
   constructor(private readonly billingService: BillingService) {}
 
   @Post('wallet/top-up')
-  walletTopUp(@Body() dto: WalletTopUpDto) {
+  walletTopUp(@Body() dto: WalletTopUpDto): never {
     return this.billingService.createWalletTopUpSession(dto.requestCount);
   }
 }

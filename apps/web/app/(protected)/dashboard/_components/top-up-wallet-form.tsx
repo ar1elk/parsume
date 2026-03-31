@@ -25,7 +25,7 @@ import {
 interface TopUpWalletFormProps {
   overageCostPerRequest: number;
   isSubmitting: boolean;
-  onSubmit: (values: TopUpWalletFormValues) => void;
+  onSubmit: (values: TopUpWalletFormValues) => Promise<void>;
 }
 
 export default function TopUpWalletForm({
