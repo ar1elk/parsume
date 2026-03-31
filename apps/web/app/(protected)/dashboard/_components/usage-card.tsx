@@ -43,6 +43,13 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
   const isSubscription = SUBSCRIPTION_TIERS.has(usage.plan);
   const overageCount = Math.max(requestsUsed - usage.requestsLimit, 0);
 
+  // Derive live wallet balance from realtime usage count.
+  // SSR provides the initial balance; we subtract new overage deductions.
+  const newOverageRequests = Math.max(overageCount - usage.overageCount, 0);
+  const walletDeducted =
+    newOverageRequests * (usage.overageCostPerRequest ?? 0);
+  const liveWalletBalance = Math.max(usage.walletBalance - walletDeducted, 0);
+
   return (
     <Card className="mb-6">
       <CardHeader>
@@ -88,7 +95,7 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <p className="text-xs text-muted-foreground">
-                  Wallet balance: ${usage.walletBalance.toFixed(2)}
+                  Wallet balance: ${liveWalletBalance.toFixed(2)}
                   {usage.overageCostPerRequest &&
                     ` ($${usage.overageCostPerRequest}/overage request)`}
                 </p>
