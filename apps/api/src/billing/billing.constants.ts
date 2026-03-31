@@ -6,5 +6,5 @@
 export const BILLING_NOT_CONFIGURED =
   'Billing is not configured. Payment processor has not been decided yet.';
 
-export const WALLET_TOP_UP_MIN_REQUESTS = 10;
+export const WALLET_TOP_UP_MIN_REQUESTS = 1;
 export const WALLET_TOP_UP_MAX_REQUESTS = 10_000;
