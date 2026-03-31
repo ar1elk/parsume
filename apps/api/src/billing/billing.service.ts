@@ -15,4 +15,9 @@ export class BillingService {
   createPortalSession(): never {
     throw new NotImplementedException(BILLING_NOT_CONFIGURED);
   }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  createWalletTopUpSession(requestCount: number): never {
+    throw new NotImplementedException(BILLING_NOT_CONFIGURED);
+  }
 }

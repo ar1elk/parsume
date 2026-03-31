@@ -17,3 +17,7 @@ export const SUBSCRIPTION_TIERS: Set<string> = new Set([
   PLAN_TIERS.PRO,
   PLAN_TIERS.BUSINESS,
 ]);
+
+export const TOP_UP_MIN_REQUESTS = 10;
+export const TOP_UP_MAX_REQUESTS = 10_000;
+export const TOP_UP_FORM_ID = 'top-up-wallet-form';

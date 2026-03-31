@@ -36,3 +36,6 @@ export const SUCCESSFULLY_DELETED_ACCOUNT =
 export const FAILED_TO_DELETE_ACCOUNT =
   'Failed to delete account. Please try again later.';
 export const INCORRECT_PASSWORD = 'Incorrect password';
+export const TOP_UP_REDIRECT_MESSAGE = 'Redirecting to payment...';
+export const FAILED_TO_TOP_UP_WALLET =
+  'Failed to start top-up. Please try again later.';

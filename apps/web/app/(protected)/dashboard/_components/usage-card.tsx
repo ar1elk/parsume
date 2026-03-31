@@ -19,6 +19,7 @@ import {
 } from '../consts';
 import { useUsageRealtime } from '@/hooks/use-usage-realtime';
 import type { UsageResponse } from '@/lib/api-server.types';
+import TopUpWalletDialog from './top-up-wallet-dialog';
 
 interface UsageCardProps {
   userId: string;
@@ -85,11 +86,18 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
           />
           {isSubscription && (
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">
-                Wallet balance: ${usage.walletBalance.toFixed(2)}
-                {usage.overageCostPerRequest &&
-                  ` ($${usage.overageCostPerRequest}/overage request)`}
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-muted-foreground">
+                  Wallet balance: ${usage.walletBalance.toFixed(2)}
+                  {usage.overageCostPerRequest &&
+                    ` ($${usage.overageCostPerRequest}/overage request)`}
+                </p>
+                {usage.overageCostPerRequest && (
+                  <TopUpWalletDialog
+                    overageCostPerRequest={usage.overageCostPerRequest}
+                  />
+                )}
+              </div>
               {overageCount > 0 && usage.overageCostPerRequest && (
                 <p className="text-xs text-muted-foreground">
                   {overageCount} overage requests — $

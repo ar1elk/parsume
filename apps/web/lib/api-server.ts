@@ -11,6 +11,7 @@ import {
   FAILED_TO_GENERATE_KEY,
   FAILED_TO_REVOKE_KEY,
   FAILED_TO_DELETE_ACCOUNT,
+  FAILED_TO_TOP_UP_WALLET,
   INCORRECT_PASSWORD,
 } from '@/app/messages';
 import { StatusCodes } from 'http-status-codes';
@@ -164,4 +165,23 @@ export async function createPortalSession(): Promise<string> {
     method: 'POST',
   });
   return url;
+}
+
+export async function createWalletTopUpSession(
+  requestCount: number,
+): Promise<ActionResult<string>> {
+  try {
+    const token = await getToken();
+    const { url } = await apiFetch<CheckoutResponse>(
+      '/billing/wallet/top-up',
+      token,
+      {
+        method: 'POST',
+        body: JSON.stringify({ requestCount }),
+      },
+    );
+    return { result: url };
+  } catch {
+    return { error: FAILED_TO_TOP_UP_WALLET };
+  }
 }

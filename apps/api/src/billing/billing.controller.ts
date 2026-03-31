@@ -1,12 +1,17 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipPlanCheck } from 'src/auth/skip-plan-check.decorator';
+import { BillingService } from './billing.service';
+import { WalletTopUpDto } from './dto/wallet-top-up.dto';
 
-/**
- * Placeholder billing controller.
- * Payment processor has not been decided yet — no endpoints exposed.
- */
 @ApiExcludeController()
 @SkipPlanCheck()
 @Controller('billing')
-export class BillingController {}
+export class BillingController {
+  constructor(private readonly billingService: BillingService) {}
+
+  @Post('wallet/top-up')
+  walletTopUp(@Body() dto: WalletTopUpDto) {
+    return this.billingService.createWalletTopUpSession(dto.requestCount);
+  }
+}
