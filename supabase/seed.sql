@@ -115,19 +115,22 @@ update public.user_plans
 update public.user_plans
   set plan_tier = 'starter',
       requests_per_month = 500,
-      total_requests = null
+      total_requests = null,
+      overage_cost_per_request = 0.08
   where user_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
 update public.user_plans
   set plan_tier = 'pro',
       requests_per_month = 2000,
-      total_requests = null
+      total_requests = null,
+      overage_cost_per_request = 0.06
   where user_id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 
 update public.user_plans
   set plan_tier = 'business',
       requests_per_month = 6000,
-      total_requests = null
+      total_requests = null,
+      overage_cost_per_request = 0.05
   where user_id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
 
 -- Add some usage logs for the unpaid user (testing — unpaid users can't actually make requests)
