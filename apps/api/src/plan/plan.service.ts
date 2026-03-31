@@ -14,6 +14,7 @@ import {
   STARTER_PACK_EXHAUSTED,
   USAGE_QUERY_FAILED,
   USAGE_ROLLBACK_FAILED,
+  WALLET_INSUFFICIENT,
 } from 'src/exceptions';
 import type { UserPlanRow } from './plan.types';
 import { PLAN_LIMITS, PlanTier } from './plan.types';
@@ -87,10 +88,12 @@ export class PlanService {
         throw new ForbiddenException(STARTER_PACK_EXHAUSTED);
       }
 
-      // Subscription tiers should never reach here (RPC allows overage)
-      throw new ForbiddenException(
-        `${REQUEST_LIMIT_REACHED}. Limit: ${plan.requests_per_month} requests/month (${plan.plan_tier} plan)`,
-      );
+      // Subscription tier: quota exceeded and wallet insufficient
+      if (plan.overage_cost_per_request !== null) {
+        throw new ForbiddenException(WALLET_INSUFFICIENT);
+      }
+
+      throw new ForbiddenException(REQUEST_LIMIT_REACHED);
     }
 
     return logId;

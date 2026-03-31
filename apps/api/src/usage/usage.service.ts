@@ -6,7 +6,6 @@ import {
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import { PlanService } from 'src/plan/plan.service';
-import { OVERAGE_COST_PER_REQUEST, PlanTier } from 'src/plan/plan.types';
 import type { Database } from 'src/types/database.types';
 import { USAGE_QUERY_FAILED } from './usage.constants';
 import type { UsageResponse } from './usage.types';
@@ -21,13 +20,11 @@ export class UsageService {
 
   async getUsage(userId: string): Promise<UsageResponse> {
     const plan = await this.planService.getUserPlan(userId);
-    const tier = plan.plan_tier as PlanTier;
     const isStarterPack = plan.total_requests !== null;
 
     let requestsUsed: number;
 
     if (isStarterPack) {
-      // Count all-time usage for starter pack (one-time purchase)
       const { count, error } = await this.supabase
         .from('usage_logs')
         .select('id', { count: 'exact', head: true })
@@ -38,7 +35,6 @@ export class UsageService {
       }
       requestsUsed = count ?? 0;
     } else {
-      // Count current period usage for subscription tiers
       const now = new Date();
       const monthStart = new Date(
         now.getFullYear(),
@@ -63,7 +59,11 @@ export class UsageService {
       : plan.requests_per_month;
 
     const overageCount = Math.max(requestsUsed - requestsLimit, 0);
-    const overageCostPerRequest = OVERAGE_COST_PER_REQUEST[tier] ?? null;
+
+    // Read overage cost from the plan row (single source of truth with SQL RPC)
+    const overageCostPerRequest = plan.overage_cost_per_request
+      ? Number(plan.overage_cost_per_request)
+      : null;
 
     const now = new Date();
     const periodStart = isStarterPack
@@ -84,6 +84,7 @@ export class UsageService {
       periodEnd,
       overageCount,
       overageCostPerRequest,
+      walletBalance: Number(plan.wallet_balance),
     };
   }
 }

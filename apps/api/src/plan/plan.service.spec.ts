@@ -176,6 +176,7 @@ describe('PlanService', () => {
         plan_tier: 'basic',
         requests_per_month: 500,
         total_requests: null,
+        overage_cost_per_request: null,
       };
       const chain: Record<string, jest.Mock> = {
         select: jest.fn().mockReturnThis(),
@@ -190,9 +191,6 @@ describe('PlanService', () => {
       await expect(
         service.checkAndLogUsage(MOCK_USER_ID, 'POST /resume/parse'),
       ).rejects.toThrow(REQUEST_LIMIT_REACHED);
-      await expect(
-        service.checkAndLogUsage(MOCK_USER_ID, 'POST /resume/parse'),
-      ).rejects.toThrow('500 requests/month');
     });
 
     it('should throw InternalServerErrorException on rpc error', async () => {

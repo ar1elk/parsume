@@ -19,6 +19,7 @@ import {
 } from '../consts';
 import { useUsageRealtime } from '@/hooks/use-usage-realtime';
 import type { UsageResponse } from '@/lib/api-server.types';
+import TopUpWalletDialog from './top-up-wallet-dialog';
 
 interface UsageCardProps {
   userId: string;
@@ -41,6 +42,13 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
 
   const isSubscription = SUBSCRIPTION_TIERS.has(usage.plan);
   const overageCount = Math.max(requestsUsed - usage.requestsLimit, 0);
+
+  // Derive live wallet balance from realtime usage count.
+  // SSR provides the initial balance; we subtract new overage deductions.
+  const newOverageRequests = Math.max(overageCount - usage.overageCount, 0);
+  const walletDeducted =
+    newOverageRequests * (usage.overageCostPerRequest ?? 0);
+  const liveWalletBalance = Math.max(usage.walletBalance - walletDeducted, 0);
 
   return (
     <Card className="mb-6">
@@ -83,15 +91,29 @@ export default function UsageCard({ userId, usage }: UsageCardProps) {
             value={usagePercent}
             aria-label={`API usage: ${requestsUsed} of ${usage.requestsLimit} requests`}
           />
-          {isSubscription &&
-            overageCount > 0 &&
-            usage.overageCostPerRequest && (
-              <p className="text-xs text-muted-foreground">
-                {overageCount} overage requests at $
-                {usage.overageCostPerRequest}/req — $
-                {(overageCount * usage.overageCostPerRequest).toFixed(2)} total
-              </p>
-            )}
+          {isSubscription && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-muted-foreground">
+                  Wallet balance: ${liveWalletBalance.toFixed(2)}
+                  {usage.overageCostPerRequest &&
+                    ` ($${usage.overageCostPerRequest}/overage request)`}
+                </p>
+                {usage.overageCostPerRequest && (
+                  <TopUpWalletDialog
+                    overageCostPerRequest={usage.overageCostPerRequest}
+                  />
+                )}
+              </div>
+              {overageCount > 0 && usage.overageCostPerRequest && (
+                <p className="text-xs text-muted-foreground">
+                  {overageCount} overage requests — $
+                  {(overageCount * usage.overageCostPerRequest).toFixed(2)}{' '}
+                  deducted
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

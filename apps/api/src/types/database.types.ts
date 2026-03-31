@@ -97,18 +97,21 @@ export type Database = {
           created_at: string;
           endpoint: string;
           id: string;
+          is_overage: boolean;
           user_id: string;
         };
         Insert: {
           created_at?: string;
           endpoint: string;
           id?: string;
+          is_overage?: boolean;
           user_id: string;
         };
         Update: {
           created_at?: string;
           endpoint?: string;
           id?: string;
+          is_overage?: boolean;
           user_id?: string;
         };
         Relationships: [];
@@ -119,6 +122,7 @@ export type Database = {
           current_period_end: string | null;
           current_period_start: string | null;
           id: string;
+          overage_cost_per_request: number | null;
           plan_tier: string;
           requests_per_month: number;
           stripe_customer_id: string | null;
@@ -127,12 +131,14 @@ export type Database = {
           total_requests: number | null;
           updated_at: string;
           user_id: string;
+          wallet_balance: number;
         };
         Insert: {
           created_at?: string;
           current_period_end?: string | null;
           current_period_start?: string | null;
           id?: string;
+          overage_cost_per_request?: number | null;
           plan_tier?: string;
           requests_per_month?: number;
           stripe_customer_id?: string | null;
@@ -141,12 +147,14 @@ export type Database = {
           total_requests?: number | null;
           updated_at?: string;
           user_id: string;
+          wallet_balance?: number;
         };
         Update: {
           created_at?: string;
           current_period_end?: string | null;
           current_period_start?: string | null;
           id?: string;
+          overage_cost_per_request?: number | null;
           plan_tier?: string;
           requests_per_month?: number;
           stripe_customer_id?: string | null;
@@ -155,6 +163,7 @@ export type Database = {
           total_requests?: number | null;
           updated_at?: string;
           user_id?: string;
+          wallet_balance?: number;
         };
         Relationships: [];
       };
