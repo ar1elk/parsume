@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
+import { BillingService } from 'src/billing/billing.service';
 import {
   ACCOUNT_DELETE_FAILED,
   AUDIT_LOG_TABLE,
@@ -28,6 +29,7 @@ export class AccountService {
     @Inject(SUPABASE_CLIENT_TOKEN)
     private readonly supabase: SupabaseClient<Database>,
     private readonly config: ConfigService,
+    private readonly billingService: BillingService,
   ) {
     this.supabaseUrl = this.config.get<string>('SUPABASE_URL') as string;
     this.supabaseAnonKey = this.config.get<string>(
@@ -77,8 +79,15 @@ export class AccountService {
       plan_tier: plan.plan_tier,
     });
 
-    // TODO: Cancel active subscription via BillingService before deletion
-    // when payment processor (Paddle) is integrated.
+    // Cancel active subscription via Grow before deletion
+    try {
+      await this.billingService.cancelSubscription(userId);
+    } catch {
+      // Non-blocking — user may not have an active subscription
+      this.logger.log(
+        `No active subscription to cancel for user ${userId} (or cancel failed)`,
+      );
+    }
 
     // Supabase admin deleteUser cascades to all tables with
     // ON DELETE CASCADE (user_plans, usage_logs, api_keys)

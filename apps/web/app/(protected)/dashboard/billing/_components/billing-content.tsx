@@ -2,29 +2,29 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
+  CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
 import { PROTECTED_ROUTES } from '@/lib/constants';
 import { PLANS, PLAN_TIERS, TIER_ORDER } from '@/lib/plans';
 import type { UsageResponse } from '@/lib/api-server.types';
 import type { FlashMessage } from '@/lib/flash';
-import { createCheckoutSession, createPortalSession } from '@/lib/api-server';
+import { createCheckoutSession, requestDowngrade } from '@/lib/api-server';
 import {
   CHECKOUT_REDIRECT_MESSAGE,
-  PORTAL_REDIRECT_MESSAGE,
   PLAN_UPGRADED_MESSAGE,
   FAILED_TO_START_CHECKOUT,
-  FAILED_TO_OPEN_PORTAL,
+  FAILED_TO_DOWNGRADE,
 } from '@/app/messages';
+import { PLAN_DISPLAY_NAMES, SUBSCRIPTION_TIERS } from '../../consts';
+import CancelSubscriptionDialog from './cancel-subscription-dialog';
 import PlanCard from './plan-card';
 
 interface BillingContentProps {
@@ -39,9 +39,12 @@ export default function BillingContent({
   flash,
 }: BillingContentProps) {
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
-  const [portalLoading, setPortalLoading] = useState<string | null>(null);
+  const [downgradeLoading, setDowngradeLoading] = useState<string | null>(null);
 
   const currentPlan = usage.plan;
+  const isSubscription = SUBSCRIPTION_TIERS.has(currentPlan);
+  const isActive = usage.subscriptionStatus === 'active';
+  const isPendingDowngrade = usage.subscriptionStatus === 'pending_downgrade';
 
   useEffect(() => {
     if (checkoutSuccess) {
@@ -70,16 +73,17 @@ export default function BillingContent({
     }
   }
 
-  async function handlePortal(source: string) {
-    setPortalLoading(source);
-    try {
-      const url = await createPortalSession();
-      toast.info(PORTAL_REDIRECT_MESSAGE);
-      window.location.assign(url);
-    } catch {
-      toast.error(FAILED_TO_OPEN_PORTAL);
-      setPortalLoading(null);
+  async function handleDowngrade(targetTier: string) {
+    setDowngradeLoading(targetTier);
+    const { error } = await requestDowngrade(targetTier);
+    if (error) {
+      toast.error(FAILED_TO_DOWNGRADE);
+    } else {
+      toast.success(
+        `Downgrade to ${PLAN_DISPLAY_NAMES[targetTier] ?? targetTier} requested. Takes effect at end of billing period.`,
+      );
     }
+    setDowngradeLoading(null);
   }
 
   return (
@@ -98,40 +102,52 @@ export default function BillingContent({
         </p>
       </div>
 
-      {currentPlan !== PLAN_TIERS.UNPAID &&
-        currentPlan !== PLAN_TIERS.STARTER_PACK && (
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="text-lg">Manage Subscription</CardTitle>
-              <CardDescription>
-                Update payment method, view invoices, or cancel your
-                subscription.
-              </CardDescription>
-            </CardHeader>
-            <CardFooter>
-              <Button
-                onClick={() => handlePortal('manage')}
-                disabled={portalLoading === 'manage'}
-              >
-                {portalLoading === 'manage' ? (
-                  <Spinner />
-                ) : (
-                  <>
-                    <ExternalLink aria-hidden="true" className="mr-1 h-4 w-4" />
-                    Open Billing Portal
-                  </>
+      {isSubscription && (
+        <Card className="mb-8">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-lg">Subscription</CardTitle>
+                <CardDescription>
+                  {PLAN_DISPLAY_NAMES[currentPlan] ?? currentPlan} plan
+                </CardDescription>
+              </div>
+              <div className="flex items-center gap-2">
+                {isActive && <Badge variant="default">Active</Badge>}
+                {isPendingDowngrade && (
+                  <Badge variant="secondary">
+                    Downgrading to{' '}
+                    {PLAN_DISPLAY_NAMES[usage.pendingPlanTier ?? ''] ??
+                      usage.pendingPlanTier}
+                  </Badge>
                 )}
-              </Button>
-            </CardFooter>
-          </Card>
-        )}
+                {usage.subscriptionStatus === 'canceled' && (
+                  <Badge variant="destructive">Canceled</Badge>
+                )}
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="flex items-center justify-between">
+            <div className="text-sm text-muted-foreground">
+              {usage.periodEnd && (
+                <span>
+                  {isActive ? 'Next billing date: ' : 'Access until: '}
+                  {new Date(usage.periodEnd).toLocaleDateString()}
+                </span>
+              )}
+            </div>
+            {(isActive || isPendingDowngrade) && (
+              <CancelSubscriptionDialog periodEnd={usage.periodEnd} />
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {PLANS.map((plan) => {
           const isCurrent = plan.tier === currentPlan;
           const currentIndex = TIER_ORDER.indexOf(currentPlan);
           const planIndex = TIER_ORDER.indexOf(plan.tier);
-          // Starter pack is a one-time purchase — never a downgrade target for subscription users
           const isStarterPackForSubscriber =
             plan.tier === PLAN_TIERS.STARTER_PACK && currentIndex > planIndex;
           const isUpgrade =
@@ -142,6 +158,7 @@ export default function BillingContent({
             !isCurrent &&
             planIndex < currentIndex &&
             !isStarterPackForSubscriber;
+          const isPending = usage.pendingPlanTier === plan.tier;
 
           return (
             <PlanCard
@@ -154,10 +171,11 @@ export default function BillingContent({
               isCurrent={isCurrent}
               isUpgrade={isUpgrade}
               isDowngrade={isDowngrade}
+              isPending={isPending}
               checkoutLoading={checkoutLoading === plan.tier}
-              portalLoading={portalLoading === plan.tier}
+              downgradeLoading={downgradeLoading === plan.tier}
               onCheckout={() => handleCheckout(plan.tier)}
-              onPortal={() => handlePortal(plan.tier)}
+              onDowngrade={() => handleDowngrade(plan.tier)}
             />
           );
         })}

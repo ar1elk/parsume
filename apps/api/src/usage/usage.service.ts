@@ -85,6 +85,8 @@ export class UsageService {
       overageCount,
       overageCostPerRequest,
       walletBalance: Number(plan.wallet_balance),
+      subscriptionStatus: plan.subscription_status,
+      pendingPlanTier: plan.pending_plan_tier ?? null,
     };
   }
 }
