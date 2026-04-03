@@ -124,6 +124,25 @@ export interface GrowTokenChargeResponse {
   };
 }
 
+export interface GrowGetPaymentProcessInfoParams {
+  pageCode: string;
+  processId: string;
+  processToken: string;
+}
+
+export interface GrowGetPaymentProcessInfoResponse {
+  status: number;
+  err: string;
+  data: {
+    processId: number;
+    processToken: string;
+    sum: string;
+    statusCode: string;
+    transactionId: string;
+    transactionToken: string;
+  };
+}
+
 export interface GrowUpdateDirectDebitResponse {
   status: number;
   err: string;

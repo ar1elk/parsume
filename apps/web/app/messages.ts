@@ -25,6 +25,8 @@ export const FAILED_TO_CANCEL_SUBSCRIPTION =
   'Failed to cancel subscription. Please try again later.';
 export const SUCCESSFULLY_REQUESTED_DOWNGRADE =
   'Downgrade requested. Your plan will change at the end of your billing period.';
+export const DOWNGRADE_REQUESTED_WITH_TIER = (tier: string) =>
+  `Downgrade to ${tier} requested. Takes effect at end of billing period.`;
 export const FAILED_TO_DOWNGRADE =
   'Failed to request downgrade. Please try again later.';
 export const CONFIRM_CANCEL_TITLE = 'Cancel Subscription';

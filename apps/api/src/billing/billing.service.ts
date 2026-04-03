@@ -19,6 +19,7 @@ import {
 import type { Database } from 'src/types/database.types';
 import {
   ALREADY_ON_PLAN,
+  BILLING_PAGE_PATH,
   BILLING_PERIOD_DAYS,
   CANNOT_DOWNGRADE_STARTER_PACK,
   CFIELD_PAYMENT_PURPOSE,
@@ -27,9 +28,13 @@ import {
   CFIELD_REQUEST_COUNT,
   CFIELD_USER_ID,
   CHECKOUT_DESCRIPTION_PREFIX,
+  CHECKOUT_SUCCESS_QUERY,
+  CHECKOUT_WEBHOOK_FAILED,
+  DASHBOARD_PATH,
   DEFAULT_FULL_NAME,
   DEFAULT_PHONE,
   DOWNGRADE_MUST_BE_LOWER,
+  GROW_VERIFICATION_SUCCESS,
   INVALID_PLAN_FOR_CHECKOUT,
   MS_PER_DAY,
   NO_ACTIVE_SUBSCRIPTION,
@@ -44,6 +49,7 @@ import {
   SUBSCRIPTION_TIERS,
   TIER_ORDER,
   WALLET_TOP_UP_DESCRIPTION,
+  WEBHOOK_PATH,
 } from './billing.constants';
 import { GrowService } from './grow.service';
 import {
@@ -53,11 +59,6 @@ import {
   PaymentPurpose,
   type GrowWebhookPayload,
 } from './grow.types';
-
-const BILLING_PAGE_PATH = '/dashboard/billing';
-const CHECKOUT_SUCCESS_QUERY = '?checkout=success';
-const DASHBOARD_PATH = '/dashboard';
-const WEBHOOK_PATH = '/billing/webhook/grow';
 
 const SAVE_CARD_TOKEN = 1;
 const USER_PLANS_TABLE = 'user_plans';
@@ -75,7 +76,10 @@ export class BillingService {
     private readonly planService: PlanService,
     private readonly config: ConfigService,
   ) {
-    this.webUrl = this.config.get<string>('CORS_ORIGINS')?.split(',')[0] ?? '';
+    this.webUrl =
+      this.config.get<string>('WEB_URL') ??
+      this.config.get<string>('CORS_ORIGINS')?.split(',')[0] ??
+      '';
     this.apiUrl =
       this.config.get<string>('API_URL') ??
       `http://localhost:${this.config.get<number>('PORT') ?? 3000}`;
@@ -105,15 +109,15 @@ export class BillingService {
     let sum = PLAN_PRICES[planTier];
     let remainingDays = '';
 
-    // Prorated upgrade: credit unused old plan time, charge net difference
+    // Prorated upgrade: credit unused old plan time, charge net difference.
+    // The old subscription is NOT canceled here — it's canceled in the webhook
+    // handler after payment succeeds. This prevents leaving users without a plan
+    // if they abandon checkout.
     const isUpgrade = this.isUpgrade(plan.plan_tier, planTier);
     if (isUpgrade && this.hasActiveSubscription(plan)) {
       const prorated = this.calculateProration(plan, planTier);
       sum = prorated.netCharge;
       remainingDays = String(prorated.remainingDays);
-
-      // Cancel old subscription before creating new one
-      await this.cancelGrowSubscription(plan);
     }
 
     const successUrl = `${this.webUrl}${BILLING_PAGE_PATH}${CHECKOUT_SUCCESS_QUERY}`;
@@ -214,10 +218,16 @@ export class BillingService {
 
     await this.cancelGrowSubscription(plan);
 
-    await this.supabase
+    const { error } = await this.supabase
       .from(USER_PLANS_TABLE)
       .update({ subscription_status: SUBSCRIPTION_CANCELED })
       .eq('user_id', userId);
+
+    if (error) {
+      this.logger.error(
+        `Failed to update subscription status for ${userId}: ${error.message}`,
+      );
+    }
   }
 
   // ── Request Downgrade ────────────────────────────────
@@ -244,13 +254,19 @@ export class BillingService {
     await this.cancelGrowSubscription(plan);
 
     // Set pending downgrade — cron job processes it after period_end
-    await this.supabase
+    const { error } = await this.supabase
       .from(USER_PLANS_TABLE)
       .update({
         subscription_status: SUBSCRIPTION_PENDING_DOWNGRADE,
         pending_plan_tier: targetTier,
       })
       .eq('user_id', userId);
+
+    if (error) {
+      this.logger.error(
+        `Failed to set pending downgrade for ${userId}: ${error.message}`,
+      );
+    }
   }
 
   // ── Webhook Handler ──────────────────────────────────
@@ -263,6 +279,16 @@ export class BillingService {
 
     if (!userId) {
       this.logger.warn('Webhook missing userId in cField1');
+      return;
+    }
+
+    // SECURITY: Verify the payment is real by calling Grow's API.
+    // Without this, anyone could forge a webhook and upgrade themselves.
+    const verified = await this.verifyWebhookPayment(data);
+    if (!verified) {
+      this.logger.error(
+        `Webhook verification failed for processId=${data.processId}, transactionId=${data.transactionId}`,
+      );
       return;
     }
 
@@ -351,11 +377,66 @@ export class BillingService {
 
   // ── Private Helpers ──────────────────────────────────
 
+  /**
+   * Verify a webhook is legitimate by calling Grow's getPaymentProcessInfo.
+   * Confirms the processId/processToken match and the transaction is paid.
+   */
+  private async verifyWebhookPayment(
+    data: GrowWebhookPayload['data'],
+  ): Promise<boolean> {
+    if (!data.processId || !data.processToken) {
+      return false;
+    }
+
+    try {
+      const info = await this.growService.getPaymentProcessInfo({
+        pageCode: this.growService.getPageCode(),
+        processId: data.processId,
+        processToken: data.processToken,
+      });
+
+      // Verify Grow confirms this is a real, paid transaction
+      if (info.status !== GROW_VERIFICATION_SUCCESS) {
+        return false;
+      }
+
+      // Verify the transaction ID matches what was reported in the webhook
+      if (
+        info.data?.transactionId &&
+        String(info.data.transactionId) !== String(data.transactionId)
+      ) {
+        this.logger.warn(
+          `Webhook transactionId mismatch: webhook=${data.transactionId}, Grow=${info.data.transactionId}`,
+        );
+        return false;
+      }
+
+      return true;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      this.logger.error(`Webhook verification API call failed: ${message}`);
+      return false;
+    }
+  }
+
   private async handleCheckoutWebhook(
     userId: string,
     planTier: PlanTier,
     data: GrowWebhookPayload['data'],
   ): Promise<void> {
+    // If user had an active subscription, cancel the old one now that payment
+    // has been confirmed. This is done here (not in createCheckoutSession) so
+    // that abandoned checkouts don't leave users without a plan.
+    const currentPlan = await this.planService.getUserPlan(userId);
+    if (this.hasActiveSubscription(currentPlan)) {
+      await this.cancelGrowSubscription(currentPlan).catch((err) => {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        this.logger.warn(
+          `Failed to cancel old subscription for ${userId} during upgrade: ${message}`,
+        );
+      });
+    }
+
     const limits = PLAN_LIMITS[planTier];
     const overageCost = OVERAGE_COST_PER_REQUEST[planTier];
     const isSubscription = SUBSCRIPTION_TIERS.has(planTier);
@@ -395,9 +476,7 @@ export class BillingService {
       this.logger.error(
         `Failed to update plan for ${userId}: ${error.message}`,
       );
-      throw new InternalServerErrorException(
-        'Failed to process checkout webhook',
-      );
+      throw new InternalServerErrorException(CHECKOUT_WEBHOOK_FAILED);
     }
 
     this.logger.log(
@@ -426,18 +505,18 @@ export class BillingService {
       (requestCount * overageCost).toFixed(PRORATION_DECIMAL_PLACES),
     );
 
-    const currentBalance = Number(plan.wallet_balance);
-    const newBalance = Number(
-      (currentBalance + creditAmount).toFixed(PRORATION_DECIMAL_PLACES),
-    );
+    // Atomic wallet update to prevent race conditions (double-spend)
+    const { error } = await this.supabase.rpc('add_wallet_balance', {
+      p_user_id: userId,
+      p_amount: creditAmount,
+      p_card_token: data.cardToken ?? null,
+    });
 
-    await this.supabase
-      .from(USER_PLANS_TABLE)
-      .update({
-        wallet_balance: newBalance,
-        grow_card_token: data.cardToken ?? plan.grow_card_token,
-      })
-      .eq('user_id', userId);
+    if (error) {
+      this.logger.error(
+        `Failed to top up wallet for ${userId}: ${error.message}`,
+      );
+    }
 
     this.logger.log(
       `Wallet top-up for ${userId}: +$${creditAmount} (${requestCount} requests)`,
@@ -462,7 +541,7 @@ export class BillingService {
       now.getTime() + BILLING_PERIOD_DAYS * MS_PER_DAY,
     ).toISOString();
 
-    await this.supabase
+    const { error } = await this.supabase
       .from(USER_PLANS_TABLE)
       .update({
         current_period_start: now.toISOString(),
@@ -472,6 +551,13 @@ export class BillingService {
         grow_asmachta: data.asmachta,
       })
       .eq('user_id', userId);
+
+    if (error) {
+      this.logger.error(
+        `Failed to update renewal for ${userId}: ${error.message}`,
+      );
+      return;
+    }
 
     this.logger.log(
       `Subscription renewal for ${userId} (transaction ${data.transactionId})`,
@@ -499,15 +585,19 @@ export class BillingService {
     const creditAmount = Number(
       (requestCount * overageCost).toFixed(PRORATION_DECIMAL_PLACES),
     );
-    const currentBalance = Number(plan.wallet_balance);
-    const newBalance = Number(
-      (currentBalance + creditAmount).toFixed(PRORATION_DECIMAL_PLACES),
-    );
 
-    await this.supabase
-      .from(USER_PLANS_TABLE)
-      .update({ wallet_balance: newBalance })
-      .eq('user_id', userId);
+    // Atomic wallet update to prevent race conditions
+    const { error } = await this.supabase.rpc('add_wallet_balance', {
+      p_user_id: userId,
+      p_amount: creditAmount,
+      p_card_token: null,
+    });
+
+    if (error) {
+      this.logger.error(
+        `Failed to top up wallet for ${userId}: ${error.message}`,
+      );
+    }
   }
 
   private calculateProration(

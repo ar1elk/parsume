@@ -22,6 +22,7 @@ import {
   PLAN_UPGRADED_MESSAGE,
   FAILED_TO_START_CHECKOUT,
   FAILED_TO_DOWNGRADE,
+  DOWNGRADE_REQUESTED_WITH_TIER,
 } from '@/app/messages';
 import { PLAN_DISPLAY_NAMES, SUBSCRIPTION_TIERS } from '../../consts';
 import CancelSubscriptionDialog from './cancel-subscription-dialog';
@@ -80,7 +81,9 @@ export default function BillingContent({
       toast.error(FAILED_TO_DOWNGRADE);
     } else {
       toast.success(
-        `Downgrade to ${PLAN_DISPLAY_NAMES[targetTier] ?? targetTier} requested. Takes effect at end of billing period.`,
+        DOWNGRADE_REQUESTED_WITH_TIER(
+          PLAN_DISPLAY_NAMES[targetTier] ?? targetTier,
+        ),
       );
     }
     setDowngradeLoading(null);

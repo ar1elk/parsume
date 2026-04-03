@@ -10,6 +10,8 @@ import type {
   GrowApproveTransactionResponse,
   GrowCreatePaymentParams,
   GrowCreatePaymentResponse,
+  GrowGetPaymentProcessInfoParams,
+  GrowGetPaymentProcessInfoResponse,
   GrowTokenChargeParams,
   GrowTokenChargeResponse,
   GrowUpdateDirectDebitParams,
@@ -113,6 +115,16 @@ export class GrowService {
     }
 
     return response;
+  }
+
+  async getPaymentProcessInfo(
+    params: GrowGetPaymentProcessInfoParams,
+  ): Promise<GrowGetPaymentProcessInfoResponse> {
+    this.ensureConfigured();
+    return this.post<GrowGetPaymentProcessInfoResponse>(
+      'getPaymentProcessInfo',
+      params,
+    );
   }
 
   async approveTransaction(

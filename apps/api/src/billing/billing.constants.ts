@@ -80,8 +80,24 @@ export const NOT_A_SUBSCRIPTION_TIER =
   'Wallet top-up is only available for subscription tiers.';
 export const GROW_NOT_CONFIGURED =
   'Payment processing is not configured. Contact support.';
+export const WEBHOOK_VERIFICATION_FAILED =
+  'Webhook verification failed — payment could not be confirmed with Grow.';
+export const CHECKOUT_WEBHOOK_FAILED = 'Failed to process checkout webhook';
+
+/** Grow status code indicating a successful/paid transaction. */
+export const GROW_PAID_STATUS_CODE = '2';
+
+/** Grow API response status for successful verification calls. */
+export const GROW_VERIFICATION_SUCCESS = 1;
 export const DOWNGRADE_MUST_BE_LOWER =
   'Downgrade target must be a lower tier than your current plan.';
+
+// ── URL Paths ──────────────────────────────────────────
+
+export const BILLING_PAGE_PATH = '/dashboard/billing';
+export const CHECKOUT_SUCCESS_QUERY = '?checkout=success';
+export const DASHBOARD_PATH = '/dashboard';
+export const WEBHOOK_PATH = '/billing/webhook/grow';
 
 // ── Grow Payment Descriptions ──────────────────────────
 

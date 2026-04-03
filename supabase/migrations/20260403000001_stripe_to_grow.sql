@@ -55,3 +55,27 @@ CREATE INDEX idx_user_plans_grow_transaction_id
 CREATE INDEX idx_user_plans_grow_card_token
   ON public.user_plans (grow_card_token)
   WHERE grow_card_token IS NOT NULL;
+
+-- -----------------------------------------------
+-- 6. Atomic wallet balance top-up RPC
+-- Prevents race conditions by using row-level locking.
+-- Optionally updates the saved card token.
+-- -----------------------------------------------
+CREATE OR REPLACE FUNCTION public.add_wallet_balance(
+  p_user_id uuid,
+  p_amount numeric(12, 2),
+  p_card_token text DEFAULT NULL
+) RETURNS void AS $$
+BEGIN
+  UPDATE public.user_plans
+  SET
+    wallet_balance = wallet_balance + p_amount,
+    grow_card_token = COALESCE(p_card_token, grow_card_token)
+  WHERE user_id = p_user_id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- Restrict to service_role only
+REVOKE EXECUTE ON FUNCTION public.add_wallet_balance(uuid, numeric, text) FROM public;
+REVOKE EXECUTE ON FUNCTION public.add_wallet_balance(uuid, numeric, text) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.add_wallet_balance(uuid, numeric, text) FROM authenticated;

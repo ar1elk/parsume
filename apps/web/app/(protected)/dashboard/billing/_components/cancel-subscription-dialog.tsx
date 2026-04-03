@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -28,7 +29,9 @@ interface CancelSubscriptionDialogProps {
 export default function CancelSubscriptionDialog({
   periodEnd,
 }: CancelSubscriptionDialogProps) {
+  const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   async function handleCancel(e: React.MouseEvent) {
     e.preventDefault();
@@ -38,11 +41,12 @@ export default function CancelSubscriptionDialog({
 
     if (error) {
       toast.error(error);
+      setIsSubmitting(false);
     } else {
       toast.success(result);
+      setOpen(false);
+      router.refresh();
     }
-
-    setIsSubmitting(false);
   }
 
   const formattedDate = periodEnd
@@ -50,7 +54,7 @@ export default function CancelSubscriptionDialog({
     : 'the end of your billing period';
 
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <Button variant="outline" size="sm">
           Cancel Subscription

@@ -184,6 +184,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_wallet_balance: {
+        Args: {
+          p_user_id: string;
+          p_amount: number;
+          p_card_token?: string | null;
+        };
+        Returns: undefined;
+      };
       check_and_log_usage: {
         Args: { p_endpoint: string; p_user_id: string };
         Returns: string;
