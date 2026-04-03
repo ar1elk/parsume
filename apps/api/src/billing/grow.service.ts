@@ -143,10 +143,7 @@ export class GrowService {
     }
   }
 
-  private async post<T>(
-    endpoint: string,
-    params: Record<string, string | number | undefined>,
-  ): Promise<T> {
+  private async post<T>(endpoint: string, params: object): Promise<T> {
     const url = `${this.baseUrl}/${endpoint}`;
     const formData = new FormData();
 
