@@ -34,6 +34,8 @@ import {
   DEFAULT_FULL_NAME,
   DEFAULT_PHONE,
   DOWNGRADE_MUST_BE_LOWER,
+  GROW_PAID_STATUS_CODE,
+  MIN_CHECKOUT_SUM,
   GROW_VERIFICATION_SUCCESS,
   INVALID_PLAN_FOR_CHECKOUT,
   MS_PER_DAY,
@@ -116,8 +118,16 @@ export class BillingService {
     const isUpgrade = this.isUpgrade(plan.plan_tier, planTier);
     if (isUpgrade && this.hasActiveSubscription(plan)) {
       const prorated = this.calculateProration(plan, planTier);
-      sum = prorated.netCharge;
-      remainingDays = String(prorated.remainingDays);
+
+      // If remaining days is 0 or proration yields less than $1,
+      // charge full price for a fresh billing period instead.
+      if (
+        prorated.remainingDays > 0 &&
+        prorated.netCharge >= MIN_CHECKOUT_SUM
+      ) {
+        sum = prorated.netCharge;
+        remainingDays = String(prorated.remainingDays);
+      }
     }
 
     const successUrl = `${this.webUrl}${BILLING_PAGE_PATH}${CHECKOUT_SUCCESS_QUERY}`;
@@ -279,6 +289,15 @@ export class BillingService {
 
     if (!userId) {
       this.logger.warn('Webhook missing userId in cField1');
+      return;
+    }
+
+    // SECURITY: Only process successful payments. Grow sends webhooks for
+    // declined/failed transactions too — ignore anything that isn't paid.
+    if (data.statusCode !== GROW_PAID_STATUS_CODE) {
+      this.logger.log(
+        `Ignoring non-success webhook for transaction ${data.transactionId} (statusCode: ${data.statusCode})`,
+      );
       return;
     }
 

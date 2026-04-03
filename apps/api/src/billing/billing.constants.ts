@@ -64,6 +64,9 @@ export const TIER_ORDER: string[] = [
 
 export const PRORATION_DECIMAL_PLACES = 2;
 
+/** Minimum charge for prorated upgrades. If net < this, charge full price. */
+export const MIN_CHECKOUT_SUM = 1;
+
 // ── Error Messages ─────────────────────────────────────
 
 export const GROW_API_FAILED =
