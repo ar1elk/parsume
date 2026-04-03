@@ -22,44 +22,33 @@ Before you submit to a single directory, have these ready:
 
 ---
 
-### Tier 1: Free API Directories (Backlinks + Discovery)
+### Tier 1: API Directories That Accept Paid APIs
 
-These are directories, not marketplaces. They don't handle payments — they just list your API and link to your docs. The value is SEO backlinks and developer discovery.
+These are directories that list your API and link to your docs. The value is SEO backlinks and developer discovery. All entries below have been verified to accept paid APIs.
 
 #### 1. APIs.guru (OpenAPI Directory)
 - **URL:** https://apis.guru
 - **Submission page:** https://apis.guru/add-api
-- **Status:** Active. "Wikipedia for Web APIs."
+- **Status:** Active. "Wikipedia for Web APIs." Accepts both free and paid APIs.
 - **Cost:** Free.
 - **How to submit:** Provide a stable URL to your OpenAPI spec (JSON or YAML). They aggregate definitions and keep them updated automatically.
-- **Requirements:** Machine-readable API definition (OpenAPI 2.0 or 3.x). They don't host it — they link to your hosted spec.
+- **Requirements:** Machine-readable API definition (OpenAPI 2.0 or 3.x). API must be public, persistent, and useful.
 - **Recommendation:** Easy win. Takes 5 minutes. Good backlink.
 
-#### 2. Public APIs (GitHub)
-- **URL:** https://github.com/public-apis/public-apis
-- **Status:** Active. 300K+ stars. One of the most popular GitHub repos.
-- **Cost:** Free.
-- **How to submit:** Open a pull request adding your API to the appropriate category. Follow their contribution guidelines (alphabetical order, specific format).
-- **Caveat:** This repo lists *free* APIs. Since Cheetah-Res has no free tier, your PR may be rejected. Worth trying — you could list the $5 starter pack as "freemium" since it's a one-time low-cost entry. Check their rules first.
-- **Recommendation:** High visibility if accepted. The backlink from a 300K-star repo is valuable for SEO.
-
-#### 3. PublicAPIs.dev
+#### 2. PublicAPIs.dev
 - **URL:** https://publicapis.dev
-- **Status:** Active. Community-maintained.
+- **Status:** Active (last submissions April 2026). 1,400+ APIs listed. Accepts paid APIs.
 - **Cost:** Free.
-- **How to submit:** Check their contribution process on the site. Similar to the GitHub repo above.
+- **How to submit:** Click "Submit API" in the header navigation. Fill in API details.
+- **Recommendation:** Active community, accepts paid APIs. Submit early.
 
-#### 4. API List
-- **URL:** https://apilist.fun
-- **Status:** Active. Categorized directory of 800+ APIs.
-- **Cost:** Free.
-- **How to submit:** Submit through their website.
-
-#### 5. Nordic APIs Directory
-- **URL:** https://nordicapis.com/api-marketplace/
-- **Status:** Active. Well-known in the API industry.
-- **Cost:** Free directory listing.
-- **How to submit:** Check their submission process. They also have a blog that accepts guest posts (good for SEO).
+#### 3. PublicAPIs.io
+- **URL:** https://publicapis.io
+- **Submission page:** https://publicapis.io/submit
+- **Status:** Active. 1,000+ APIs, 37,000+ monthly developer visitors.
+- **Cost:** Free listing (goes live in 4-5 weeks) or Pro listing ($99, live in 72 hours).
+- **How to submit:** Submit via form. Must be documented and not spam.
+- **Recommendation:** Free listing is worth it for the backlink. Skip the $99 Pro until you have traction.
 
 ---
 
@@ -100,7 +89,10 @@ These directories exist primarily for backlinks. Submit to 20-30 in one sitting:
 
 | Directory | Status | Notes |
 |-----------|--------|-------|
-| **ProgrammableWeb** | DEAD | Shut down February 2023 after 17 years. Was acquired by MuleSoft/Salesforce. Do not waste time here. |
+| **ProgrammableWeb** | DEAD | Shut down February 2023 by MuleSoft/Salesforce. Do not waste time here. |
+| **public-apis (GitHub)** | FREE ONLY | Explicitly rejects paid APIs: "must have full, free access." No free tier = instant PR rejection. |
+| **API List (apilist.fun)** | FREE ONLY | Lists "free APIs for programmers." 90% free. Paid APIs unlikely to be accepted. |
+| **Nordic APIs** | NO DIRECTORY | Blog/media company, not an API directory. No submission page for API listings. Guest posts are possible (see Part 2: SEO). |
 | **RapidAPI Hub** | SKIP | 20-25% commission. We have our own website and billing — no reason to give away revenue. |
 | **APILayer** | SKIP | 15% commission. Same reason. |
 | **Zyla API Hub** | SKIP | 20% commission + punitive uptime penalties. Not worth it. |
@@ -396,7 +388,7 @@ From your GTM plan: 20% recurring commission. Set this up once you have happy cu
 
 **Week 1:**
 - [ ] Prepare listing materials (description, logo, OpenAPI spec, code examples)
-- [ ] Submit to APIs.guru, API List, PublicAPIs.dev, Nordic APIs
+- [ ] Submit to APIs.guru, PublicAPIs.dev, PublicAPIs.io (free listing)
 - [ ] Submit to 20 SaaS directories from the Launchpedia/GetLeadWave lists
 - [ ] Create Crunchbase and Wellfound profiles
 
@@ -458,4 +450,6 @@ From your GTM plan: 20% recurring commission. Set this up once you have happy cu
 - [GitHub: awesome-saas-directories](https://github.com/mahseema/awesome-saas-directories)
 - [MuleSoft: ProgrammableWeb Has Been Retired](https://www.mulesoft.com/programmableweb)
 - [APIs.guru: Add API](https://apis.guru/add-api)
-- [GitHub: public-apis](https://github.com/public-apis/public-apis)
+- [PublicAPIs.dev](https://publicapis.dev/)
+- [PublicAPIs.io: Submit](https://publicapis.io/submit)
+- [GitHub: public-apis — CONTRIBUTING.md (free APIs only)](https://github.com/public-apis/public-apis/blob/master/CONTRIBUTING.md)
