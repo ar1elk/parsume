@@ -71,7 +71,6 @@ export const MIN_CHECKOUT_SUM = 1;
 
 export const GROW_API_FAILED =
   'Payment processor request failed. Please try again later.';
-export const GROW_WEBHOOK_INVALID = 'Invalid webhook payload';
 export const INVALID_PLAN_FOR_CHECKOUT =
   'Invalid plan tier for checkout. Choose a valid plan.';
 export const ALREADY_ON_PLAN = 'You are already on this plan.';
@@ -83,8 +82,6 @@ export const NOT_A_SUBSCRIPTION_TIER =
   'Wallet top-up is only available for subscription tiers.';
 export const GROW_NOT_CONFIGURED =
   'Payment processing is not configured. Contact support.';
-export const WEBHOOK_VERIFICATION_FAILED =
-  'Webhook verification failed — payment could not be confirmed with Grow.';
 export const CHECKOUT_WEBHOOK_FAILED = 'Failed to process checkout webhook';
 
 /** Grow status code indicating a successful/paid transaction. */
