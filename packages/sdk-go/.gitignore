@@ -13,3 +13,7 @@
 
 # Example binaries
 examples/file-watcher/file-watcher
+
+# Example test data
+examples/file-watcher/resumes/
+examples/file-watcher/top/
