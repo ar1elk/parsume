@@ -1,6 +1,6 @@
 import type React from 'react';
 
-type TabKey = 'curl' | 'node' | 'python' | 'response';
+type TabKey = 'curl' | 'node' | 'python' | 'go' | 'response';
 
 export function highlightSyntax(
   line: string,
@@ -11,6 +11,9 @@ export function highlightSyntax(
   }
   if (type === 'python') {
     return highlightPython(line);
+  }
+  if (type === 'go') {
+    return highlightGo(line);
   }
   return highlightCode(line);
 }
@@ -59,6 +62,17 @@ function highlightPython(line: string): React.ReactNode[] {
   return parseHighlighted(highlighted);
 }
 
+function highlightGo(line: string): React.ReactNode[] {
+  const highlighted = line
+    .replace(
+      /\b(package|import|func|if|err|nil|fmt|context|log)\b/g,
+      '<keyword>$1</keyword>',
+    )
+    .replace(/(\"[^\"]*\")/g, '<string>$1</string>');
+
+  return parseHighlighted(highlighted);
+}
+
 function highlightCode(line: string): React.ReactNode[] {
   const highlighted = line
     .replace(
@@ -79,8 +93,7 @@ function highlightCode(line: string): React.ReactNode[] {
       '<string>$1$2</string>',
     )
     .replace(/('POST')|(\"POST\")/g, '<string>$1$2</string>')
-    .replace(/(\"@parsume\/sdk\")|(\"resume\.pdf\")/g, '<string>$1$2</string>')
-    .replace(/(\"fs\")/g, '<string>$1</string>');
+    .replace(/(\"@parsume\/sdk\")|(\"resume\.pdf\")/g, '<string>$1$2</string>');
 
   return parseHighlighted(highlighted);
 }

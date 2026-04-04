@@ -13,15 +13,13 @@ const curlExample = `curl -X POST https://api.parsume.com/resume/parse \\
   -F "resume=@resume.pdf"`;
 
 const nodeExample = `import { Parsume } from "@parsume/sdk";
-import { readFileSync } from "fs";
 
 const client = new Parsume({
   apiKey: "YOUR_API_KEY",
 });
 
 const parsed = await client.parse({
-  file: readFileSync("resume.pdf"),
-  filename: "resume.pdf",
+  file: "resume.pdf",
 });
 
 console.log(parsed.personal_info?.full_name);
@@ -35,6 +33,28 @@ parsed = client.parse("resume.pdf")
 
 print(parsed.personal_info.full_name)
 print(parsed.skills.technical)`;
+
+const goExample = `package main
+
+import (
+  "context"
+  "fmt"
+  "log"
+
+  "github.com/ar1elk/parsume/packages/sdk-go"
+)
+
+func main() {
+  client := parsume.NewClient("YOUR_API_KEY")
+
+  parsed, err := client.Parse(context.Background(), "resume.pdf")
+  if err != nil {
+    log.Fatal(err)
+  }
+
+  fmt.Println(*parsed.PersonalInfo.FullName)
+  fmt.Println(parsed.Skills.Technical)
+}`;
 
 const responseExample = `{
   "personal_info": {
@@ -96,6 +116,7 @@ const TABS: TabDefinition[] = [
   { key: 'curl', label: 'cURL' },
   { key: 'node', label: 'Node.js' },
   { key: 'python', label: 'Python' },
+  { key: 'go', label: 'Go' },
   { key: 'response', label: 'Response' },
 ];
 
@@ -103,6 +124,7 @@ const CODE: Record<TabKey, string> = {
   curl: curlExample,
   node: nodeExample,
   python: pythonExample,
+  go: goExample,
   response: responseExample,
 };
 
