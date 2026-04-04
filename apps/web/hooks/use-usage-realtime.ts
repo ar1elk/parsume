@@ -99,12 +99,9 @@ export function useUsageRealtime({
       // Listen for rollback broadcasts from the API (SECURITY DEFINER RPCs
       // don't trigger postgres_changes for the authenticated user).
       rollbackChannel = supabase
-        .channel(USAGE_ROLLBACK_CHANNEL)
-        .on('broadcast', { event: USAGE_ROLLBACK_EVENT }, (payload) => {
-          const data = payload.payload as { userId: string };
-          if (data?.userId === userId) {
-            setRequestsUsed((prev) => Math.max(prev - 1, 0));
-          }
+        .channel(`${USAGE_ROLLBACK_CHANNEL}:${userId}`)
+        .on('broadcast', { event: USAGE_ROLLBACK_EVENT }, () => {
+          setRequestsUsed((prev) => Math.max(prev - 1, 0));
         })
         .subscribe();
     }
