@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
+import ScrollReveal from './scroll-reveal';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -90,14 +91,16 @@ export default function Pricing({ user, currentPlanTier }: PricingProps) {
       className="border-y border-border bg-secondary/30 py-24 md:py-32"
     >
       <div className="container mx-auto px-4">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            Simple, transparent pricing
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Start for $5, scale as you grow
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center">
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
+              Simple, transparent pricing
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground">
+              Start for $5, scale as you grow
+            </p>
+          </div>
+        </ScrollReveal>
 
         <div className="mx-auto mt-16 grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-4">
           {PLANS.map((plan) => {

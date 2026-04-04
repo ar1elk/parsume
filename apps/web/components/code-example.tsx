@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { TabKey, TabDefinition } from './code-example/types';
 import TabHeader from './code-example/tab-header';
 import CodeContent from './code-example/code-content';
+import ScrollReveal from './scroll-reveal';
 
 const COPY_RESET_DELAY_MS = 2000;
 
@@ -117,29 +118,36 @@ export default function CodeExample() {
   }
 
   return (
-    <section id="code" className="py-24 md:py-32">
+    <section
+      id="code"
+      className="border-y border-border bg-secondary/30 py-24 md:py-32"
+    >
       <div className="container mx-auto px-4">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            Simple integration
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Get started with just a few lines of code
-          </p>
-        </div>
-
-        <div className="mx-auto mt-12 max-w-3xl">
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
-            <TabHeader
-              tabs={TABS}
-              activeTab={activeTab}
-              onTabChange={setActiveTab}
-              onCopy={copyToClipboard}
-              copied={copied}
-            />
-            <CodeContent code={CODE[activeTab]} tabKey={activeTab} />
+        <ScrollReveal>
+          <div className="text-center">
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
+              Simple integration
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground">
+              Get started with just a few lines of code
+            </p>
           </div>
-        </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={0.15}>
+          <div className="mx-auto mt-12 max-w-3xl">
+            <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <TabHeader
+                tabs={TABS}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+                onCopy={copyToClipboard}
+                copied={copied}
+              />
+              <CodeContent code={CODE[activeTab]} tabKey={activeTab} />
+            </div>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );
