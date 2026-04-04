@@ -11,7 +11,7 @@
  */
 
 import { Parsume } from '../packages/sdk-node/dist/index.js';
-import { readFileSync, existsSync } from 'fs';
+import { existsSync } from 'fs';
 
 const API_KEY = process.env.PARSUME_API_KEY ?? '';
 const BASE_URL = process.env.PARSUME_BASE_URL ?? 'http://localhost:3000';
@@ -55,7 +55,6 @@ if (!existsSync(RESUME_PATH)) {
 // ── Test ──────────────────────────────────────────────
 
 const client = new Parsume({ apiKey: API_KEY, baseUrl: BASE_URL });
-const resumeBuffer = readFileSync(RESUME_PATH);
 
 console.log(`Testing Parsume Node.js SDK against ${BASE_URL}`);
 console.log(`Resume: ${RESUME_PATH}`);
@@ -63,20 +62,20 @@ console.log(`Resume: ${RESUME_PATH}`);
 try {
   // 1. Parse
   printSection('POST /resume/parse');
-  const parsed = await client.parse({ file: resumeBuffer });
+  const parsed = await client.parse({ file: RESUME_PATH });
   printResponse(parsed);
   console.log('  ✓ Parse passed');
 
   // 2. Score
   printSection('POST /resume/score');
-  const score = await client.score({ file: resumeBuffer });
+  const score = await client.score({ file: RESUME_PATH });
   printResponse(score);
   console.log('  ✓ Score passed');
 
   // 3. Match
   printSection('POST /resume/match');
   const match = await client.match({
-    file: resumeBuffer,
+    file: RESUME_PATH,
     jobDescription: JOB_DESCRIPTION,
   });
   printResponse(match);
@@ -85,7 +84,7 @@ try {
   // 4. Gaps
   printSection('POST /resume/gaps');
   const gaps = await client.gaps({
-    file: resumeBuffer,
+    file: RESUME_PATH,
     jobDescription: JOB_DESCRIPTION,
   });
   printResponse(gaps);
