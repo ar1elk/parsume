@@ -62,7 +62,7 @@ function highlightPython(line: string): React.ReactNode[] {
 function highlightCode(line: string): React.ReactNode[] {
   const highlighted = line
     .replace(
-      /(curl|const|await|fetch|import|readFileSync|console)/g,
+      /(curl|const|await|fetch|import|console)/g,
       '<keyword>$1</keyword>',
     )
     .replace(

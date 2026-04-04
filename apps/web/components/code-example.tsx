@@ -14,15 +14,13 @@ const curlExample = `curl -X POST https://api.parsume.com/resume/parse \\
   -F "resume=@resume.pdf"`;
 
 const nodeExample = `import { Parsume } from "@parsume/sdk";
-import { readFileSync } from "fs";
 
 const client = new Parsume({
   apiKey: "YOUR_API_KEY",
 });
 
 const parsed = await client.parse({
-  file: readFileSync("resume.pdf"),
-  filename: "resume.pdf",
+  file: "resume.pdf",
 });
 
 console.log(parsed.personal_info?.full_name);
