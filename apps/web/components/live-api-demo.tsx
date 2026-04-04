@@ -109,7 +109,7 @@ const DEMOS: EndpointDemo[] = [
 ];
 
 const TAB_COLORS: Record<string, string> = {
-  parse: 'text-primary',
+  parse: 'text-sky-400',
   match: 'text-emerald-400',
   gaps: 'text-rose-400',
   score: 'text-amber-400',
