@@ -79,21 +79,6 @@ export function useUsageRealtime({
             }
           },
         )
-        .on(
-          'postgres_changes',
-          {
-            event: 'DELETE',
-            schema: SUPABASE_SCHEMA,
-            table: USAGE_LOGS_TABLE,
-            filter: userFilter,
-          },
-          (payload: RealtimePostgresChangesPayload<UsageLogRecord>) => {
-            const record = payload.old as UsageLogRecord;
-            if (record?.user_id === userId) {
-              setRequestsUsed((prev) => Math.max(prev - 1, 0));
-            }
-          },
-        )
         .subscribe();
 
       // Listen for rollback broadcasts from the API (SECURITY DEFINER RPCs
