@@ -8,14 +8,10 @@ import {
   GENERIC_AUTH_ERROR,
   SUCCESSFULLY_REVOKED_KEY,
   SUCCESSFULLY_DELETED_ACCOUNT,
-  SUCCESSFULLY_CANCELED_SUBSCRIPTION,
-  SUCCESSFULLY_REQUESTED_DOWNGRADE,
   FAILED_TO_GENERATE_KEY,
   FAILED_TO_REVOKE_KEY,
   FAILED_TO_DELETE_ACCOUNT,
   FAILED_TO_TOP_UP_WALLET,
-  FAILED_TO_CANCEL_SUBSCRIPTION,
-  FAILED_TO_DOWNGRADE,
   INCORRECT_PASSWORD,
 } from '@/app/messages';
 import { StatusCodes } from 'http-status-codes';
@@ -150,6 +146,10 @@ interface CheckoutResponse {
   url: string;
 }
 
+interface PortalResponse {
+  url: string;
+}
+
 export async function createCheckoutSession(planTier: string): Promise<string> {
   const token = await getToken();
   const { url } = await apiFetch<CheckoutResponse>('/billing/checkout', token, {
@@ -159,29 +159,12 @@ export async function createCheckoutSession(planTier: string): Promise<string> {
   return url;
 }
 
-export async function cancelSubscription(): Promise<ActionResult> {
-  try {
-    const token = await getToken();
-    await apiFetch('/billing/cancel', token, { method: 'POST' });
-    return { result: SUCCESSFULLY_CANCELED_SUBSCRIPTION };
-  } catch {
-    return { error: FAILED_TO_CANCEL_SUBSCRIPTION };
-  }
-}
-
-export async function requestDowngrade(
-  targetTier: string,
-): Promise<ActionResult> {
-  try {
-    const token = await getToken();
-    await apiFetch('/billing/downgrade', token, {
-      method: 'POST',
-      body: JSON.stringify({ targetTier }),
-    });
-    return { result: SUCCESSFULLY_REQUESTED_DOWNGRADE };
-  } catch {
-    return { error: FAILED_TO_DOWNGRADE };
-  }
+export async function createPortalSession(): Promise<string> {
+  const token = await getToken();
+  const { url } = await apiFetch<PortalResponse>('/billing/portal', token, {
+    method: 'POST',
+  });
+  return url;
 }
 
 export async function createWalletTopUpSession(

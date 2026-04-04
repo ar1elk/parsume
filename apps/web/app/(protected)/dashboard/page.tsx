@@ -21,8 +21,6 @@ const DEFAULT_USAGE: UsageResponse = {
   overageCount: 0,
   overageCostPerRequest: null,
   walletBalance: 0,
-  subscriptionStatus: 'none',
-  pendingPlanTier: null,
 };
 
 export default async function DashboardPage() {

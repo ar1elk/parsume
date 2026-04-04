@@ -45,11 +45,8 @@ import { AccountController } from './account/account.controller';
 import { AccountService } from './account/account.service';
 import { ApiKeysController } from './api-keys/api-keys.controller';
 import { ApiKeysService } from './api-keys/api-keys.service';
-import { ScheduleModule } from '@nestjs/schedule';
 import { BillingController } from './billing/billing.controller';
 import { BillingService } from './billing/billing.service';
-import { DowngradeCronService } from './billing/downgrade-cron.service';
-import { GrowService } from './billing/grow.service';
 import { WebhookController } from './billing/webhook.controller';
 import { ResumeController } from './resume/resume.controller';
 import { ResumeService } from './resume/resume.service';
@@ -65,7 +62,6 @@ const DEVELOPMENT_ENV = 'development';
     ThrottlerModule.forRoot({
       throttlers: [{ ttl: THROTTLE_TTL_MS, limit: THROTTLE_LIMIT }],
     }),
-    ScheduleModule.forRoot(),
     LoggerModule.forRoot({
       pinoHttp: {
         transport:
@@ -188,9 +184,7 @@ const DEVELOPMENT_ENV = 'development';
     AccountService,
     ApiKeysService,
     UsageService,
-    GrowService,
     BillingService,
-    DowngradeCronService,
     PlanService,
     {
       provide: APP_INTERCEPTOR,

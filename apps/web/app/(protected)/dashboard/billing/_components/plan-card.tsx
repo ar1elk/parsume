@@ -23,11 +23,10 @@ interface PlanCardProps {
   isCurrent: boolean;
   isUpgrade: boolean;
   isDowngrade: boolean;
-  isPending: boolean;
   checkoutLoading: boolean;
-  downgradeLoading: boolean;
+  portalLoading: boolean;
   onCheckout: () => void;
-  onDowngrade: () => void;
+  onPortal: () => void;
 }
 
 export default function PlanCard({
@@ -39,11 +38,10 @@ export default function PlanCard({
   isCurrent,
   isUpgrade,
   isDowngrade,
-  isPending,
   checkoutLoading,
-  downgradeLoading,
+  portalLoading,
   onCheckout,
-  onDowngrade,
+  onPortal,
 }: PlanCardProps) {
   return (
     <Card
@@ -68,11 +66,6 @@ export default function PlanCard({
           {isCurrent && (
             <Badge variant="default" className="ml-2 text-xs">
               Current
-            </Badge>
-          )}
-          {isPending && (
-            <Badge variant="secondary" className="ml-2 text-xs">
-              Pending
             </Badge>
           )}
         </CardTitle>
@@ -106,10 +99,6 @@ export default function PlanCard({
           <Button className="w-full" variant="outline" disabled>
             Current Plan
           </Button>
-        ) : isPending ? (
-          <Button className="w-full" variant="outline" disabled>
-            Pending Downgrade
-          </Button>
         ) : isUpgrade ? (
           <Button
             className="w-full"
@@ -123,10 +112,10 @@ export default function PlanCard({
           <Button
             className="w-full"
             variant="outline"
-            onClick={onDowngrade}
-            disabled={downgradeLoading}
+            onClick={onPortal}
+            disabled={portalLoading}
           >
-            {downgradeLoading ? <Spinner /> : 'Downgrade'}
+            {portalLoading ? <Spinner /> : 'Downgrade'}
           </Button>
         ) : (
           <Button className="w-full" variant="outline" disabled>

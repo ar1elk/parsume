@@ -15,23 +15,13 @@ export const FAILED_TO_GENERATE_KEY =
 export const FAILED_TO_REVOKE_KEY =
   'Failed to revoke API key. Please try again later.';
 export const CHECKOUT_REDIRECT_MESSAGE = 'Redirecting to checkout...';
+export const PORTAL_REDIRECT_MESSAGE = 'Redirecting to billing portal...';
 export const PLAN_UPGRADED_MESSAGE =
   'Your plan has been upgraded! It may take a moment to reflect.';
 export const FAILED_TO_START_CHECKOUT =
   'Failed to start checkout. Please try again later.';
-export const SUCCESSFULLY_CANCELED_SUBSCRIPTION =
-  'Your subscription has been canceled. You retain access until the end of your billing period.';
-export const FAILED_TO_CANCEL_SUBSCRIPTION =
-  'Failed to cancel subscription. Please try again later.';
-export const SUCCESSFULLY_REQUESTED_DOWNGRADE =
-  'Downgrade requested. Your plan will change at the end of your billing period.';
-export const DOWNGRADE_REQUESTED_WITH_TIER = (tier: string) =>
-  `Downgrade to ${tier} requested. Takes effect at end of billing period.`;
-export const FAILED_TO_DOWNGRADE =
-  'Failed to request downgrade. Please try again later.';
-export const CONFIRM_CANCEL_TITLE = 'Cancel Subscription';
-export const CONFIRM_CANCEL_DESCRIPTION =
-  'Your subscription will remain active until the end of your billing period. After that, your plan will revert to Unpaid and API access will be disabled.';
+export const FAILED_TO_OPEN_PORTAL =
+  'Failed to open billing portal. Please try again later.';
 export const PASSWORDS_DO_NOT_MATCH = 'Passwords do not match';
 export const GENERIC_AUTH_ERROR =
   'Something went wrong. Please try again later.';

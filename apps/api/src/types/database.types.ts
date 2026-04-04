@@ -121,16 +121,12 @@ export type Database = {
           created_at: string;
           current_period_end: string | null;
           current_period_start: string | null;
-          grow_asmachta: string | null;
-          grow_card_token: string | null;
-          grow_process_id: string | null;
-          grow_transaction_id: string | null;
-          grow_transaction_token: string | null;
           id: string;
           overage_cost_per_request: number | null;
-          pending_plan_tier: string | null;
           plan_tier: string;
           requests_per_month: number;
+          stripe_customer_id: string | null;
+          stripe_subscription_id: string | null;
           subscription_status: string;
           total_requests: number | null;
           updated_at: string;
@@ -141,16 +137,12 @@ export type Database = {
           created_at?: string;
           current_period_end?: string | null;
           current_period_start?: string | null;
-          grow_asmachta?: string | null;
-          grow_card_token?: string | null;
-          grow_process_id?: string | null;
-          grow_transaction_id?: string | null;
-          grow_transaction_token?: string | null;
           id?: string;
           overage_cost_per_request?: number | null;
-          pending_plan_tier?: string | null;
           plan_tier?: string;
           requests_per_month?: number;
+          stripe_customer_id?: string | null;
+          stripe_subscription_id?: string | null;
           subscription_status?: string;
           total_requests?: number | null;
           updated_at?: string;
@@ -161,16 +153,12 @@ export type Database = {
           created_at?: string;
           current_period_end?: string | null;
           current_period_start?: string | null;
-          grow_asmachta?: string | null;
-          grow_card_token?: string | null;
-          grow_process_id?: string | null;
-          grow_transaction_id?: string | null;
-          grow_transaction_token?: string | null;
           id?: string;
           overage_cost_per_request?: number | null;
-          pending_plan_tier?: string | null;
           plan_tier?: string;
           requests_per_month?: number;
+          stripe_customer_id?: string | null;
+          stripe_subscription_id?: string | null;
           subscription_status?: string;
           total_requests?: number | null;
           updated_at?: string;
@@ -184,14 +172,6 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      add_wallet_balance: {
-        Args: {
-          p_user_id: string;
-          p_amount: number;
-          p_card_token?: string | null;
-        };
-        Returns: undefined;
-      };
       check_and_log_usage: {
         Args: { p_endpoint: string; p_user_id: string };
         Returns: string;

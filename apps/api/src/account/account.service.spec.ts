@@ -6,7 +6,6 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
-import { BillingService } from 'src/billing/billing.service';
 import { AccountService } from './account.service';
 import { ACCOUNT_DELETE_FAILED, INVALID_PASSWORD } from './account.constants';
 
@@ -63,14 +62,6 @@ describe('AccountService', () => {
         AccountService,
         { provide: SUPABASE_CLIENT_TOKEN, useValue: mockSupabase },
         { provide: ConfigService, useValue: mockConfigService },
-        {
-          provide: BillingService,
-          useValue: {
-            cancelSubscription: jest
-              .fn()
-              .mockRejectedValue(new Error('No active subscription')),
-          },
-        },
       ],
     }).compile();
 

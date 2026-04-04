@@ -54,37 +54,6 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   REDIS_URL?: string;
-
-  // Grow (Meshulam) payment processor — optional, billing non-functional without them
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  GROW_USER_ID?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  GROW_API_KEY?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  GROW_PAGE_CODE?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  GROW_PAGE_CODE_RECURRING?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  GROW_BASE_URL?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  API_URL?: string;
 }
 
 export function validate(

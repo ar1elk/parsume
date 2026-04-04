@@ -25,6 +25,4 @@ export interface UsageResponse {
   overageCount: number;
   overageCostPerRequest: number | null;
   walletBalance: number;
-  subscriptionStatus: string;
-  pendingPlanTier: string | null;
 }
