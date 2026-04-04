@@ -172,11 +172,11 @@ export default function LiveApiDemo() {
                         )}
                         {visibleLines < RESPONSE_LINES.length && (
                           <motion.span
-                            animate={{ opacity: [1, 0, 1] }}
+                            animate={{ opacity: [1, 0] }}
                             transition={{
-                              duration: 0.8,
+                              duration: 0.5,
                               repeat: Infinity,
-                              ease: 'steps(2)',
+                              repeatType: 'reverse',
                             }}
                             className="inline-block h-4 w-1.5 translate-y-0.5 bg-primary"
                           />

@@ -42,9 +42,7 @@ const ENDPOINT_COLORS: Record<string, string> = {
 const MAX_VISIBLE = 8;
 const EVENT_INTERVAL_MS = 1800;
 
-const INITIAL_EVENTS: FeedEvent[] = Array.from({ length: 5 }, (_, i) =>
-  generateEvent(i),
-);
+const INITIAL_SEED_COUNT = 5;
 
 function generateEvent(id: number): FeedEvent {
   const endpoint = ENDPOINTS[Math.floor(Math.random() * ENDPOINTS.length)];
@@ -59,13 +57,23 @@ function generateEvent(id: number): FeedEvent {
 export default function LiveEventsFeed() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
-  const [events, setEvents] = useState<FeedEvent[]>(INITIAL_EVENTS);
+  const [events, setEvents] = useState<FeedEvent[]>([]);
   const [totalProcessed, setTotalProcessed] = useState(12847);
+  const seeded = useRef(false);
 
   useEffect(() => {
     if (!isInView) return;
 
-    let id = INITIAL_EVENTS.length;
+    let id = 0;
+
+    if (!seeded.current) {
+      seeded.current = true;
+      const seed: FeedEvent[] = [];
+      for (let i = 0; i < INITIAL_SEED_COUNT; i++) {
+        seed.push(generateEvent(id++));
+      }
+      setEvents(seed);
+    }
 
     const interval = setInterval(() => {
       setEvents((prev) => {
