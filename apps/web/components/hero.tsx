@@ -44,7 +44,7 @@ export default function Hero({ user }: HeroProps) {
         <div className="flex flex-col items-center text-center">
           <motion.h1
             variants={fadeUp}
-            className="max-w-4xl text-balance text-4xl font-bold tracking-tight md:text-6xl lg:text-7xl"
+            className="max-w-5xl text-balance text-5xl font-bold tracking-tight md:text-7xl lg:text-8xl"
           >
             Parse resumes with
             <span className="text-primary"> AI precision</span>
@@ -52,7 +52,7 @@ export default function Hero({ user }: HeroProps) {
 
           <motion.p
             variants={fadeUp}
-            className="mt-6 max-w-2xl text-pretty text-lg text-muted-foreground md:text-xl"
+            className="mt-8 max-w-2xl text-pretty text-xl text-muted-foreground md:text-2xl"
           >
             One API call turns any resume into structured JSON. Parse, match,
             score, and analyze candidates in seconds — not weeks of regex and
