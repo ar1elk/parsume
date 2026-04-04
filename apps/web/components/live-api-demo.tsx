@@ -34,24 +34,40 @@ const RESPONSE_LINES = [
 ];
 
 const LINE_DELAY_MS = 60;
-const START_DELAY_MS = 800;
+const CHAR_DELAY_MS = 18;
+const PAUSE_AFTER_TYPE_MS = 600;
 
 export default function LiveApiDemo() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
+  const [typedChars, setTypedChars] = useState(0);
   const [visibleLines, setVisibleLines] = useState(0);
   const [showResponse, setShowResponse] = useState(false);
   const responseRef = useRef<HTMLDivElement>(null);
+  const requestDone = typedChars >= REQUEST_CODE.length;
 
+  // Type the request character by character
   useEffect(() => {
     if (!isInView) return;
+    if (typedChars >= REQUEST_CODE.length) return;
 
-    const startTimer = setTimeout(() => {
+    const timer = setTimeout(() => {
+      setTypedChars((prev) => prev + 1);
+    }, CHAR_DELAY_MS);
+
+    return () => clearTimeout(timer);
+  }, [isInView, typedChars]);
+
+  // Start response after typing finishes
+  useEffect(() => {
+    if (!requestDone) return;
+
+    const timer = setTimeout(() => {
       setShowResponse(true);
-    }, START_DELAY_MS);
+    }, PAUSE_AFTER_TYPE_MS);
 
-    return () => clearTimeout(startTimer);
-  }, [isInView]);
+    return () => clearTimeout(timer);
+  }, [requestDone]);
 
   useEffect(() => {
     if (!showResponse) return;
@@ -103,7 +119,20 @@ export default function LiveApiDemo() {
                 </div>
                 <div className="p-4">
                   <pre className="text-sm leading-relaxed text-foreground/90">
-                    <code>{REQUEST_CODE}</code>
+                    <code>
+                      {REQUEST_CODE.slice(0, typedChars)}
+                      {!requestDone && (
+                        <motion.span
+                          animate={{ opacity: [1, 0] }}
+                          transition={{
+                            duration: 0.5,
+                            repeat: Infinity,
+                            repeatType: 'reverse',
+                          }}
+                          className="inline-block h-4 w-1.5 translate-y-0.5 bg-primary"
+                        />
+                      )}
+                    </code>
                   </pre>
                 </div>
               </motion.div>
