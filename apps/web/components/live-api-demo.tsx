@@ -86,7 +86,13 @@ export default function LiveApiDemo() {
           <div className="mx-auto mt-12 max-w-4xl">
             <div className="grid gap-4 md:grid-cols-2">
               {/* Request panel */}
-              <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <motion.div
+                initial={{ opacity: 0.5 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+                className="overflow-hidden rounded-lg border border-border bg-card"
+              >
                 <div className="flex items-center gap-2 border-b border-border px-4 py-3">
                   <div className="h-3 w-3 rounded-full bg-red-500/60" />
                   <div className="h-3 w-3 rounded-full bg-yellow-500/60" />
@@ -100,10 +106,16 @@ export default function LiveApiDemo() {
                     <code>{REQUEST_CODE}</code>
                   </pre>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Response panel */}
-              <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <div
+                className={`overflow-hidden rounded-lg border bg-card transition-colors duration-500 ${
+                  showResponse && visibleLines < RESPONSE_LINES.length
+                    ? 'border-primary/40'
+                    : 'border-border'
+                }`}
+              >
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
                   <div className="flex items-center gap-2">
                     <div className="h-3 w-3 rounded-full bg-red-500/60" />
@@ -157,6 +169,17 @@ export default function LiveApiDemo() {
                               {highlightJson(line)}
                             </motion.span>
                           ),
+                        )}
+                        {visibleLines < RESPONSE_LINES.length && (
+                          <motion.span
+                            animate={{ opacity: [1, 0, 1] }}
+                            transition={{
+                              duration: 0.8,
+                              repeat: Infinity,
+                              ease: 'steps(2)',
+                            }}
+                            className="inline-block h-4 w-1.5 translate-y-0.5 bg-primary"
+                          />
                         )}
                       </code>
                     </pre>

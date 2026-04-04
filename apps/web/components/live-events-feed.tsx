@@ -115,15 +115,16 @@ export default function LiveEventsFeed() {
                 </motion.span>
               </div>
 
-              <div className="divide-y divide-border/50">
-                <AnimatePresence initial={false}>
+              <div className="divide-y divide-border/50 overflow-hidden">
+                <AnimatePresence initial={false} mode="popLayout">
                   {events.map((event) => (
                     <motion.div
                       key={event.id}
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      layout
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                       className="flex items-center justify-between px-4 py-2.5"
                     >
                       <div className="flex items-center gap-3 overflow-hidden">
