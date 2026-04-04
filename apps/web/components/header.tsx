@@ -36,12 +36,12 @@ export default function Header({ user }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+      <div className="container relative mx-auto flex h-16 items-center justify-between px-4">
         <LogoLink />
 
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-6 md:flex"
+          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex"
         >
           {NAV_LINKS.map((link) => (
             <a
