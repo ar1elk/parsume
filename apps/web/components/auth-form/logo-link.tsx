@@ -13,8 +13,8 @@ export default function LogoLink({ className }: LogoLinkProps) {
       href={HOME_ENDPOINT}
       className={cn('flex items-center gap-2', className)}
     >
-      <Braces aria-hidden="true" className="h-5 w-5 text-primary" />
-      <span className="font-semibold">Parsume</span>
+      <Braces aria-hidden="true" className="h-6 w-6 text-primary" />
+      <span className="text-lg font-semibold">Parsume</span>
     </Link>
   );
 }
