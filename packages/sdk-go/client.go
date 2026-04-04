@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime"
 	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"os"
 	"path/filepath"
 )
@@ -98,7 +100,14 @@ func (c *Client) post(ctx context.Context, endpoint string, file any, jobDescrip
 			defer closer.Close()
 		}
 
-		part, err := writer.CreateFormFile(resumeFieldName, filename)
+		mimeType := mime.TypeByExtension(filepath.Ext(filename))
+		if mimeType == "" {
+			mimeType = "application/octet-stream"
+		}
+		h := make(textproto.MIMEHeader)
+		h.Set("Content-Disposition", fmt.Sprintf(`form-data; name=%q; filename=%q`, resumeFieldName, filename))
+		h.Set("Content-Type", mimeType)
+		part, err := writer.CreatePart(h)
 		if err != nil {
 			pw.CloseWithError(err)
 			return
