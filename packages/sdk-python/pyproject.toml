@@ -3,14 +3,14 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cheetah-res"
+name = "parsume"
 version = "0.1.0"
-description = "Official Python SDK for the Cheetah-Res resume analysis API"
+description = "Official Python SDK for the Parsume resume analysis API"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
 dependencies = ["httpx>=0.25.0"]
-keywords = ["resume", "parser", "ats", "hr-tech", "ai", "cheetah-res"]
+keywords = ["resume", "parser", "ats", "hr-tech", "ai", "parsume"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -23,6 +23,6 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://cheetah-res.com"
-Documentation = "https://cheetah-res.com/docs"
-Repository = "https://github.com/cheetah-res/sdk-python"
+Homepage = "https://parsume.com"
+Documentation = "https://parsume.com/docs"
+Repository = "https://github.com/parsume/sdk-python"

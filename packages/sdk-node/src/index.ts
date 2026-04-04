@@ -1,8 +1,8 @@
-export { CheetahRes } from "./client";
-export { CheetahResError } from "./errors";
+export { Parsume } from "./client";
+export { ParsumeError } from "./errors";
 export type {
   // Client options
-  CheetahResOptions,
+  ParsumeOptions,
   ResumeInput,
   JobMatchInput,
   ApiError,

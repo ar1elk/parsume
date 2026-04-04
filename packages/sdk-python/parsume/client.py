@@ -25,7 +25,7 @@ from .constants import (
     HTTP_ERROR_THRESHOLD,
     DEFAULT_TIMEOUT_SECONDS,
 )
-from .errors import CheetahResError
+from .errors import ParsumeError
 from .types import GapsResponse, MatchResponse, ParseResponse, ScoreResponse
 
 T = TypeVar("T")
@@ -76,8 +76,8 @@ def _prepare_file(file: str | Path | BinaryIO) -> tuple[str, BinaryIO]:
     return (DEFAULT_FILENAME, file)
 
 
-class CheetahRes:
-    """Official Python client for the Cheetah-Res API (synchronous)."""
+class Parsume:
+    """Official Python client for the Parsume API (synchronous)."""
 
     def __init__(
         self,
@@ -141,7 +141,7 @@ class CheetahRes:
 
         body = response.json()
         if response.status_code >= HTTP_ERROR_THRESHOLD:
-            raise CheetahResError(
+            raise ParsumeError(
                 status_code=response.status_code,
                 message=body.get("message", UNKNOWN_ERROR),
                 error_type=body.get("error", UNKNOWN_ERROR_TYPE),
@@ -150,8 +150,8 @@ class CheetahRes:
         return _to_dataclass(cls, body)
 
 
-class AsyncCheetahRes:
-    """Official Python client for the Cheetah-Res API (asynchronous)."""
+class AsyncParsume:
+    """Official Python client for the Parsume API (asynchronous)."""
 
     def __init__(
         self,
@@ -215,7 +215,7 @@ class AsyncCheetahRes:
 
         body = response.json()
         if response.status_code >= HTTP_ERROR_THRESHOLD:
-            raise CheetahResError(
+            raise ParsumeError(
                 status_code=response.status_code,
                 message=body.get("message", UNKNOWN_ERROR),
                 error_type=body.get("error", UNKNOWN_ERROR_TYPE),

@@ -3,14 +3,14 @@
 import os
 import sys
 
-API_KEY = os.environ.get("CHEETAH_RES_API_KEY", "")
+API_KEY = os.environ.get("PARSUME_API_KEY", "")
 if not API_KEY:
-    print("Set CHEETAH_RES_API_KEY env var")
+    print("Set PARSUME_API_KEY env var")
     sys.exit(1)
 
-from cheetah_res import CheetahRes
+from parsume import Parsume
 
-client = CheetahRes(api_key=API_KEY, base_url="http://localhost:3000")
+client = Parsume(api_key=API_KEY, base_url="http://localhost:3000")
 parsed = client.parse("test-sdks/resume.pdf")
 print(parsed.personal_info.full_name)
 print(parsed.skills.technical)

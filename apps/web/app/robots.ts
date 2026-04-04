@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/dashboard', '/auth'],
     },
-    sitemap: 'https://cheetah-res.com/sitemap.xml',
+    sitemap: 'https://parsume.com/sitemap.xml',
   };
 }

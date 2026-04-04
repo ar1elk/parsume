@@ -1,4 +1,4 @@
-export interface CheetahResOptions {
+export interface ParsumeOptions {
   apiKey: string;
   baseUrl?: string;
 }

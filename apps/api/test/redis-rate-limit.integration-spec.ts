@@ -50,7 +50,7 @@ import type { TextResolver } from 'src/types';
 // Test constants
 // ---------------------------------------------------------------------------
 
-const REDIS_CONTAINER_NAME = 'cheetah-redis-rate-limit-e2e';
+const REDIS_CONTAINER_NAME = 'parsume-redis-rate-limit-e2e';
 const REDIS_TEST_PORT = 6399;
 const REDIS_DOCKER_URL = `redis://localhost:${REDIS_TEST_PORT}`;
 

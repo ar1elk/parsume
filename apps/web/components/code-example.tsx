@@ -7,15 +7,15 @@ import CodeContent from './code-example/code-content';
 
 const COPY_RESET_DELAY_MS = 2000;
 
-const curlExample = `curl -X POST https://api.cheetah-res.com/resume/parse \\
+const curlExample = `curl -X POST https://api.parsume.com/resume/parse \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: multipart/form-data" \\
   -F "resume=@resume.pdf"`;
 
-const nodeExample = `import { CheetahRes } from "@cheetah-res/sdk";
+const nodeExample = `import { Parsume } from "@parsume/sdk";
 import { readFileSync } from "fs";
 
-const client = new CheetahRes({
+const client = new Parsume({
   apiKey: "YOUR_API_KEY",
 });
 
@@ -27,9 +27,9 @@ const parsed = await client.parse({
 console.log(parsed.personal_info?.full_name);
 console.log(parsed.skills?.technical);`;
 
-const pythonExample = `from cheetah_res import CheetahRes
+const pythonExample = `from parsume import Parsume
 
-client = CheetahRes(api_key="YOUR_API_KEY")
+client = Parsume(api_key="YOUR_API_KEY")
 
 parsed = client.parse("resume.pdf")
 

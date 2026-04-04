@@ -19,7 +19,7 @@ export default function LogoLink({ className }: LogoLinkProps) {
           className="h-4 w-4 text-primary-foreground"
         />
       </div>
-      <span className="font-semibold">Cheetah-Res</span>
+      <span className="font-semibold">Parsume</span>
     </Link>
   );
 }

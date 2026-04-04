@@ -1,5 +1,5 @@
-from .client import AsyncCheetahRes, CheetahRes
-from .errors import CheetahResError
+from .client import AsyncParsume, Parsume
+from .errors import ParsumeError
 from .types import (
     GapsResponse,
     MatchResponse,
@@ -8,9 +8,9 @@ from .types import (
 )
 
 __all__ = [
-    "AsyncCheetahRes",
-    "CheetahRes",
-    "CheetahResError",
+    "AsyncParsume",
+    "Parsume",
+    "ParsumeError",
     "GapsResponse",
     "MatchResponse",
     "ParseResponse",

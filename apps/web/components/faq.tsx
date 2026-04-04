@@ -44,7 +44,7 @@ const faqs = [
   {
     question: 'Do you offer SDKs or client libraries?',
     answer:
-      'Yes. We offer official SDKs for Node.js (@cheetah-res/sdk) and Python (cheetah-res), plus a standard REST API that works with any HTTP client.',
+      'Yes. We offer official SDKs for Node.js (@parsume/sdk) and Python (parsume), plus a standard REST API that works with any HTTP client.',
   },
 ];
 

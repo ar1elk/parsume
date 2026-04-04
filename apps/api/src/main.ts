@@ -39,7 +39,7 @@ async function bootstrap() {
   });
 
   const config = new DocumentBuilder()
-    .setTitle('Cheetah-Res API')
+    .setTitle('Parsume API')
     .setDescription(API_DESCRIPTION)
     .setVersion(API_VERSION)
     .addTag('Resume', 'Resume parsing and analysis endpoints')
@@ -48,7 +48,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document, {
-    customSiteTitle: 'Cheetah-Res API Docs',
+    customSiteTitle: 'Parsume API Docs',
     swaggerOptions: {
       persistAuthorization: true,
       displayRequestDuration: true,

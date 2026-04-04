@@ -33,13 +33,13 @@ export const ENDPOINTS = [
   },
 ];
 
-export const NODE_INSTALL = 'npm install @cheetah-res/sdk';
-export const PYTHON_INSTALL = 'pip install cheetah-res';
+export const NODE_INSTALL = 'npm install @parsume/sdk';
+export const PYTHON_INSTALL = 'pip install parsume';
 
-export const NODE_EXAMPLE = `import { CheetahRes } from '@cheetah-res/sdk';
+export const NODE_EXAMPLE = `import { Parsume } from '@parsume/sdk';
 import { readFileSync } from 'fs';
 
-const client = new CheetahRes({
+const client = new Parsume({
   apiKey: 'YOUR_API_KEY',
 });
 
@@ -51,9 +51,9 @@ const parsed = await client.parse({
 console.log(parsed.personal_info?.full_name);
 console.log(parsed.skills?.technical);`;
 
-export const PYTHON_EXAMPLE = `from cheetah_res import CheetahRes
+export const PYTHON_EXAMPLE = `from parsume import Parsume
 
-client = CheetahRes(api_key="YOUR_API_KEY")
+client = Parsume(api_key="YOUR_API_KEY")
 
 parsed = client.parse("resume.pdf")
 

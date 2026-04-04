@@ -1,4 +1,5 @@
 import { readFileSync } from "fs";
+import { extname } from "path";
 import {
   API_KEY_REQUIRED,
   AUTH_HEADER,
@@ -13,9 +14,16 @@ import {
   UNKNOWN_ERROR,
   UNKNOWN_ERROR_TYPE,
 } from "./constants";
-import { CheetahResError } from "./errors";
+
+const MIME_TYPES: Record<string, string> = {
+  ".pdf": "application/pdf",
+  ".doc": "application/msword",
+  ".docx":
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+import { ParsumeError } from "./errors";
 import type {
-  CheetahResOptions,
+  ParsumeOptions,
   GapsResponse,
   JobMatchInput,
   MatchResponse,
@@ -24,11 +32,11 @@ import type {
   ScoreResponse,
 } from "./types";
 
-export class CheetahRes {
+export class Parsume {
   private readonly apiKey: string;
   private readonly baseUrl: string;
 
-  constructor(options: CheetahResOptions) {
+  constructor(options: ParsumeOptions) {
     if (!options.apiKey) {
       throw new Error(API_KEY_REQUIRED);
     }
@@ -72,18 +80,20 @@ export class CheetahRes {
   private buildForm(input: ResumeInput): FormData {
     const form = new FormData();
     let blob: Blob;
+    let filename = "resume";
 
     if (typeof input.file === "string") {
-      // File path — read from disk
-      const buffer = readFileSync(input.file);
-      blob = new Blob([buffer]);
+      filename = input.file.split("/").pop() ?? filename;
+      const buffer = new Uint8Array(readFileSync(input.file));
+      const mime = MIME_TYPES[extname(input.file).toLowerCase()];
+      blob = new Blob([buffer], mime ? { type: mime } : undefined);
     } else if (input.file instanceof Blob) {
       blob = input.file;
     } else {
-      blob = new Blob([input.file]);
+      blob = new Blob([new Uint8Array(input.file)]);
     }
 
-    form.append(RESUME_FIELD_NAME, blob);
+    form.append(RESUME_FIELD_NAME, blob, filename);
     return form;
   }
 
@@ -101,7 +111,7 @@ export class CheetahRes {
     const data = (await response.json()) as Record<string, unknown>;
 
     if (!response.ok) {
-      throw new CheetahResError(
+      throw new ParsumeError(
         response.status,
         (data.message as string) ?? UNKNOWN_ERROR,
         (data.error as string) ?? UNKNOWN_ERROR_TYPE,

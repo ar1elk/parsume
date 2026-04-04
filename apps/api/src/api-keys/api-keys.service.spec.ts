@@ -126,7 +126,7 @@ describe('ApiKeysService', () => {
 
       expect(result.id).toBe(MOCK_KEY_ID);
       expect(result.name).toBe(MOCK_KEY_NAME);
-      expect(result.key).toMatch(/^cr_live_/);
+      expect(result.key).toMatch(/^parsume_/);
       expect(result.prefix).toHaveLength(12);
       expect(result.createdAt).toBe(MOCK_CREATED_AT);
     });
@@ -151,7 +151,7 @@ describe('ApiKeysService', () => {
 
       mockFrom.mockReturnValueOnce(chain).mockReturnValueOnce(updateChain);
 
-      const result = await service.validateKey('cr_live_abc123');
+      const result = await service.validateKey('parsume_abc123');
 
       expect(result).toEqual({ id: MOCK_USER_ID });
     });
@@ -169,7 +169,7 @@ describe('ApiKeysService', () => {
 
       mockFrom.mockReturnValue(chain);
 
-      const result = await service.validateKey('cr_live_invalid');
+      const result = await service.validateKey('parsume_invalid');
 
       expect(result).toBeNull();
     });
@@ -187,10 +187,10 @@ describe('ApiKeysService', () => {
 
       mockFrom.mockReturnValue(chain);
 
-      await expect(service.validateKey('cr_live_abc')).rejects.toThrow(
+      await expect(service.validateKey('parsume_abc')).rejects.toThrow(
         InternalServerErrorException,
       );
-      await expect(service.validateKey('cr_live_abc')).rejects.toThrow(
+      await expect(service.validateKey('parsume_abc')).rejects.toThrow(
         API_KEY_VALIDATION_FAILED,
       );
     });
@@ -201,7 +201,7 @@ describe('ApiKeysService', () => {
       const rows = [
         {
           id: MOCK_KEY_ID,
-          key_prefix: 'cr_live_1234',
+          key_prefix: 'parsume_1234',
           name: 'key-1',
           created_at: MOCK_CREATED_AT,
           last_used_at: null,
@@ -220,7 +220,7 @@ describe('ApiKeysService', () => {
       expect(result).toEqual([
         {
           id: MOCK_KEY_ID,
-          prefix: 'cr_live_1234',
+          prefix: 'parsume_1234',
           name: 'key-1',
           createdAt: MOCK_CREATED_AT,
           lastUsedAt: null,

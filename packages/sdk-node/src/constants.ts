@@ -1,4 +1,4 @@
-export const DEFAULT_BASE_URL = "https://api.cheetah-res.com";
+export const DEFAULT_BASE_URL = "https://api.parsume.com";
 export const PARSE_ENDPOINT = "/resume/parse";
 export const MATCH_ENDPOINT = "/resume/match";
 export const GAPS_ENDPOINT = "/resume/gaps";

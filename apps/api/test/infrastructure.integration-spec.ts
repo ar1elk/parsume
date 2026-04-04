@@ -251,7 +251,7 @@ describe('CORS (E2E-101–105)', () => {
   let app: INestApplication;
   let server: Server;
 
-  const ALLOWED_ORIGIN = 'https://cheetah-res.com';
+  const ALLOWED_ORIGIN = 'https://parsume.com';
   const BLOCKED_ORIGIN = 'https://evil.example.com';
 
   beforeEach(async () => {
