@@ -43,11 +43,11 @@ import (
 	"fmt"
 	"log"
 
-	cheetahres "github.com/ar1elk/cheetah-res/packages/sdk-go"
+	"github.com/ar1elk/parsume/packages/sdk-go"
 )
 
 func main() {
-	client := cheetahres.NewClient("YOUR_API_KEY")
+	client := parsume.NewClient("YOUR_API_KEY")
 
 	parsed, err := client.Parse(
 		context.Background(), "resume.pdf",
