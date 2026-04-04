@@ -1,14 +1,14 @@
-package cheetahres
+package parsume
 
 import "fmt"
 
-// CheetahResError represents an API error response from the Cheetah-Res API.
-type CheetahResError struct {
+// ParsumeError represents an API error response from the Parsume API.
+type ParsumeError struct {
 	StatusCode int    `json:"statusCode"`
 	Message    string `json:"message"`
 	ErrorType  string `json:"error"`
 }
 
-func (e *CheetahResError) Error() string {
-	return fmt.Sprintf("cheetah-res API error %d: %s", e.StatusCode, e.Message)
+func (e *ParsumeError) Error() string {
+	return fmt.Sprintf("parsume API error %d: %s", e.StatusCode, e.Message)
 }

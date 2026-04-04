@@ -1,17 +1,17 @@
-// Package cheetahres provides the official Go SDK for the Cheetah-Res resume analysis API.
+// Package parsume provides the official Go SDK for the Parsume resume analysis API.
 //
 // Create a client with NewClient and call Parse, Match, Gaps, or Score to analyze resumes.
 // File inputs accept a file path (string), io.Reader, or []byte.
 //
-//	client := cheetahres.NewClient("cr_live_xxx")
+//	client := parsume.NewClient("parsume_xxx")
 //	parsed, err := client.Parse(ctx, "resume.pdf")
-package cheetahres
+package parsume
 
 import "net/http"
 
 const (
 	// DefaultBaseURL is the production API base URL.
-	DefaultBaseURL = "https://api.cheetah-res.com"
+	DefaultBaseURL = "https://api.parsume.com"
 
 	parseEndpoint = "/resume/parse"
 	matchEndpoint = "/resume/match"
@@ -24,7 +24,7 @@ const (
 	bearerPrefix            = "Bearer"
 	defaultFilename         = "resume.pdf"
 
-	apiKeyRequired   = "cheetahres: apiKey is required"
+	apiKeyRequired   = "parsume: apiKey is required"
 	unknownError     = "Unknown error"
 	unknownErrorType = "UnknownError"
 
@@ -48,7 +48,7 @@ func WithHTTPClient(httpClient *http.Client) Option {
 	}
 }
 
-// NewClient creates a new Cheetah-Res API client.
+// NewClient creates a new Parsume API client.
 // Panics if apiKey is empty.
 func NewClient(apiKey string, opts ...Option) *Client {
 	if apiKey == "" {

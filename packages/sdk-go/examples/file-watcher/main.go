@@ -1,12 +1,12 @@
 // file-watcher watches a directory for new resume files (PDF/DOCX), scores them
-// concurrently via the Cheetah-Res API, and copies the top N highest-scoring
+// concurrently via the Parsume API, and copies the top N highest-scoring
 // resumes to a destination directory.
 //
 // Usage:
 //
-//	go run main.go -api-key cr_live_xxx -src ./resumes -dst ./top-resumes -top 5 -concurrency 4
+//	go run main.go -api-key parsume_xxx -src ./resumes -dst ./top-resumes -top 5 -concurrency 4
 //
-// The API key can also be set via the CHEETAH_RES_API_KEY environment variable.
+// The API key can also be set via the PARSUME_API_KEY environment variable.
 package main
 
 import (
@@ -24,7 +24,7 @@ import (
 	"sync"
 	"syscall"
 
-	cheetahres "github.com/ar1elk/cheetah-res/packages/sdk-go"
+	parsume "github.com/ar1elk/parsume/packages/sdk-go"
 	"github.com/fsnotify/fsnotify"
 )
 
@@ -32,7 +32,7 @@ const (
 	defaultConcurrency = 4
 	defaultTopN        = 5
 	dstDirPermissions  = 0700
-	apiKeyEnvVar       = "CHEETAH_RES_API_KEY"
+	apiKeyEnvVar       = "PARSUME_API_KEY"
 )
 
 var supportedExtensions = map[string]bool{
@@ -44,13 +44,13 @@ var supportedExtensions = map[string]bool{
 type scoredResume struct {
 	path  string
 	score int
-	grade cheetahres.Grade
+	grade parsume.Grade
 	name  string
 }
 
 func main() {
-	apiKey := flag.String("api-key", "", "Cheetah-Res API key (or set CHEETAH_RES_API_KEY env var)")
-	baseURL := flag.String("base-url", cheetahres.DefaultBaseURL, "API base URL")
+	apiKey := flag.String("api-key", "", "Parsume API key (or set PARSUME_API_KEY env var)")
+	baseURL := flag.String("base-url", parsume.DefaultBaseURL, "API base URL")
 	srcDir := flag.String("src", "", "Source directory to watch for resumes (required)")
 	dstDir := flag.String("dst", "", "Destination directory for top resumes (required)")
 	topN := flag.Int("top", defaultTopN, "Number of top resumes to keep")
@@ -78,7 +78,7 @@ func main() {
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
 
-	client := cheetahres.NewClient(*apiKey, cheetahres.WithBaseURL(*baseURL))
+	client := parsume.NewClient(*apiKey, parsume.WithBaseURL(*baseURL))
 
 	fileChan := make(chan string, *concurrency*2)
 	resultChan := make(chan scoredResume, *concurrency*2)
@@ -175,7 +175,7 @@ func main() {
 	copyTopResumes(results, *dstDir, *topN)
 }
 
-func worker(ctx context.Context, client *cheetahres.Client, files <-chan string, results chan<- scoredResume, wg *sync.WaitGroup, id int) {
+func worker(ctx context.Context, client *parsume.Client, files <-chan string, results chan<- scoredResume, wg *sync.WaitGroup, id int) {
 	defer wg.Done()
 	for path := range files {
 		select {

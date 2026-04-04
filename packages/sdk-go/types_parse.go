@@ -1,4 +1,4 @@
-package cheetahres
+package parsume
 
 // SeniorityLevel represents the candidate's experience level.
 type SeniorityLevel string

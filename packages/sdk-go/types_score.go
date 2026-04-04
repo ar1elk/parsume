@@ -1,4 +1,4 @@
-package cheetahres
+package parsume
 
 // Grade represents the overall resume quality grade.
 type Grade string

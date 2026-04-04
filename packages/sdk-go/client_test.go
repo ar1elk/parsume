@@ -1,4 +1,4 @@
-package cheetahres
+package parsume
 
 import (
 	"context"
@@ -146,7 +146,7 @@ func newMockServer(t *testing.T, fixtures map[string]any) *httptest.Server {
 		}
 
 		// Check if fixture is an error response
-		if errResp, ok := fixture.(*CheetahResError); ok {
+		if errResp, ok := fixture.(*ParsumeError); ok {
 			writeError(w, errResp.StatusCode, errResp.Message, errResp.ErrorType)
 			return
 		}
@@ -344,16 +344,16 @@ func TestFileInputInvalid(t *testing.T) {
 
 func TestError401(t *testing.T) {
 	srv := newMockServer(t, map[string]any{
-		parseEndpoint: &CheetahResError{StatusCode: 401, Message: "Invalid or expired token", ErrorType: "Unauthorized"},
+		parseEndpoint: &ParsumeError{StatusCode: 401, Message: "Invalid or expired token", ErrorType: "Unauthorized"},
 	})
 	defer srv.Close()
 
 	client := NewClient("cr_live_invalid", WithBaseURL(srv.URL))
 	_, err := client.Parse(context.Background(), []byte("fake"))
 
-	var apiErr *CheetahResError
+	var apiErr *ParsumeError
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected CheetahResError, got %T: %v", err, err)
+		t.Fatalf("expected ParsumeError, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode != 401 {
 		t.Errorf("expected status 401, got %d", apiErr.StatusCode)
@@ -362,16 +362,16 @@ func TestError401(t *testing.T) {
 
 func TestError403(t *testing.T) {
 	srv := newMockServer(t, map[string]any{
-		parseEndpoint: &CheetahResError{StatusCode: 403, Message: "Plan quota exceeded", ErrorType: "Forbidden"},
+		parseEndpoint: &ParsumeError{StatusCode: 403, Message: "Plan quota exceeded", ErrorType: "Forbidden"},
 	})
 	defer srv.Close()
 
 	client := NewClient("cr_live_test", WithBaseURL(srv.URL))
 	_, err := client.Parse(context.Background(), []byte("fake"))
 
-	var apiErr *CheetahResError
+	var apiErr *ParsumeError
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected CheetahResError, got %T: %v", err, err)
+		t.Fatalf("expected ParsumeError, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode != 403 {
 		t.Errorf("expected status 403, got %d", apiErr.StatusCode)
@@ -380,16 +380,16 @@ func TestError403(t *testing.T) {
 
 func TestError400(t *testing.T) {
 	srv := newMockServer(t, map[string]any{
-		parseEndpoint: &CheetahResError{StatusCode: 400, Message: "Unsupported file type", ErrorType: "Bad Request"},
+		parseEndpoint: &ParsumeError{StatusCode: 400, Message: "Unsupported file type", ErrorType: "Bad Request"},
 	})
 	defer srv.Close()
 
 	client := NewClient("cr_live_test", WithBaseURL(srv.URL))
 	_, err := client.Parse(context.Background(), []byte("fake"))
 
-	var apiErr *CheetahResError
+	var apiErr *ParsumeError
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected CheetahResError, got %T: %v", err, err)
+		t.Fatalf("expected ParsumeError, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode != 400 {
 		t.Errorf("expected status 400, got %d", apiErr.StatusCode)
@@ -398,16 +398,16 @@ func TestError400(t *testing.T) {
 
 func TestError500(t *testing.T) {
 	srv := newMockServer(t, map[string]any{
-		parseEndpoint: &CheetahResError{StatusCode: 500, Message: "Internal server error", ErrorType: "Internal Server Error"},
+		parseEndpoint: &ParsumeError{StatusCode: 500, Message: "Internal server error", ErrorType: "Internal Server Error"},
 	})
 	defer srv.Close()
 
 	client := NewClient("cr_live_test", WithBaseURL(srv.URL))
 	_, err := client.Parse(context.Background(), []byte("fake"))
 
-	var apiErr *CheetahResError
+	var apiErr *ParsumeError
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected CheetahResError, got %T: %v", err, err)
+		t.Fatalf("expected ParsumeError, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode != 500 {
 		t.Errorf("expected status 500, got %d", apiErr.StatusCode)

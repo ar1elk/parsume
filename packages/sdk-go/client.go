@@ -1,4 +1,4 @@
-package cheetahres
+package parsume
 
 import (
 	"bytes"
@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 )
 
-// Client is the Cheetah-Res API client.
+// Client is the Parsume API client.
 type Client struct {
 	apiKey     string
 	baseURL    string
@@ -75,7 +75,7 @@ func (c *Client) post(ctx context.Context, endpoint string, file any, jobDescrip
 		opened, err := os.Open(f)
 		if err != nil {
 			pw.Close()
-			return fmt.Errorf("cheetahres: failed to open file %q: %w", f, err)
+			return fmt.Errorf("parsume: failed to open file %q: %w", f, err)
 		}
 		reader = opened
 		filename = filepath.Base(f)
@@ -88,7 +88,7 @@ func (c *Client) post(ctx context.Context, endpoint string, file any, jobDescrip
 		filename = defaultFilename
 	default:
 		pw.Close()
-		return fmt.Errorf("cheetahres: unsupported file type %T; expected string, io.Reader, or []byte", file)
+		return fmt.Errorf("parsume: unsupported file type %T; expected string, io.Reader, or []byte", file)
 	}
 
 	// Write multipart body in a goroutine to stream via pipe
@@ -125,7 +125,7 @@ func (c *Client) post(ctx context.Context, endpoint string, file any, jobDescrip
 	url := c.baseURL + endpoint
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, pr)
 	if err != nil {
-		return fmt.Errorf("cheetahres: failed to create request: %w", err)
+		return fmt.Errorf("parsume: failed to create request: %w", err)
 	}
 
 	req.Header.Set(authHeader, bearerPrefix+" "+c.apiKey)
@@ -133,7 +133,7 @@ func (c *Client) post(ctx context.Context, endpoint string, file any, jobDescrip
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return fmt.Errorf("cheetahres: request failed: %w", err)
+		return fmt.Errorf("parsume: request failed: %w", err)
 	}
 	defer resp.Body.Close()
 
@@ -141,13 +141,13 @@ func (c *Client) post(ctx context.Context, endpoint string, file any, jobDescrip
 	const maxResponseSize = 10 << 20
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseSize))
 	if err != nil {
-		return fmt.Errorf("cheetahres: failed to read response: %w", err)
+		return fmt.Errorf("parsume: failed to read response: %w", err)
 	}
 
 	if resp.StatusCode >= httpErrorThreshold {
-		var apiErr CheetahResError
+		var apiErr ParsumeError
 		if jsonErr := json.Unmarshal(body, &apiErr); jsonErr != nil {
-			return &CheetahResError{
+			return &ParsumeError{
 				StatusCode: resp.StatusCode,
 				Message:    unknownError,
 				ErrorType:  unknownErrorType,
@@ -158,7 +158,7 @@ func (c *Client) post(ctx context.Context, endpoint string, file any, jobDescrip
 	}
 
 	if err := json.Unmarshal(body, result); err != nil {
-		return fmt.Errorf("cheetahres: failed to decode response: %w", err)
+		return fmt.Errorf("parsume: failed to decode response: %w", err)
 	}
 
 	return nil

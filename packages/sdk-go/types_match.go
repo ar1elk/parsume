@@ -1,4 +1,4 @@
-package cheetahres
+package parsume
 
 // MatchVerdict represents the overall match assessment.
 type MatchVerdict string

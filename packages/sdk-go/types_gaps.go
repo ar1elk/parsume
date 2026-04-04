@@ -1,4 +1,4 @@
-package cheetahres
+package parsume
 
 // Importance represents whether a skill is required or preferred.
 type Importance string
