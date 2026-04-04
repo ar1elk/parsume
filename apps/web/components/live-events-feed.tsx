@@ -33,7 +33,7 @@ const RESULTS_BY_ENDPOINT: Record<string, string[]> = {
 };
 
 const ENDPOINT_COLORS: Record<string, string> = {
-  parse: 'text-primary',
+  parse: 'text-sky-400',
   match: 'text-emerald-400',
   score: 'text-amber-400',
   gaps: 'text-rose-400',
