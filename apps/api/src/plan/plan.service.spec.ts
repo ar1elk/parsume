@@ -12,7 +12,15 @@ const MOCK_USER_ID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
 
 const mockFrom = jest.fn();
 const mockRpc = jest.fn();
-const mockSupabase = { from: mockFrom, rpc: mockRpc };
+const mockSend = jest.fn().mockResolvedValue('ok');
+const mockRemoveChannel = jest.fn();
+const mockChannel = jest.fn().mockReturnValue({ send: mockSend });
+const mockSupabase = {
+  from: mockFrom,
+  rpc: mockRpc,
+  channel: mockChannel,
+  removeChannel: mockRemoveChannel,
+};
 
 describe('PlanService', () => {
   let service: PlanService;

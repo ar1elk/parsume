@@ -4,6 +4,8 @@ import {
   SUPABASE_SCHEMA,
   USAGE_LOGS_TABLE,
   USAGE_REALTIME_CHANNEL,
+  USAGE_ROLLBACK_CHANNEL,
+  USAGE_ROLLBACK_EVENT,
 } from '@/app/(protected)/dashboard/consts';
 import { createClient } from '@/lib/supabase/client';
 import type {
@@ -42,6 +44,7 @@ export function useUsageRealtime({
   useEffect(() => {
     const supabase = createClient();
     let channel: RealtimeChannel | null = null;
+    let rollbackChannel: RealtimeChannel | null = null;
     let cancelled = false;
 
     async function subscribe() {
@@ -92,15 +95,26 @@ export function useUsageRealtime({
           },
         )
         .subscribe();
+
+      // Listen for rollback broadcasts from the API (SECURITY DEFINER RPCs
+      // don't trigger postgres_changes for the authenticated user).
+      rollbackChannel = supabase
+        .channel(USAGE_ROLLBACK_CHANNEL)
+        .on('broadcast', { event: USAGE_ROLLBACK_EVENT }, (payload) => {
+          const data = payload.payload as { userId: string };
+          if (data?.userId === userId) {
+            setRequestsUsed((prev) => Math.max(prev - 1, 0));
+          }
+        })
+        .subscribe();
     }
 
     void subscribe();
 
     return () => {
       cancelled = true;
-      if (channel) {
-        supabase.removeChannel(channel);
-      }
+      if (channel) supabase.removeChannel(channel);
+      if (rollbackChannel) supabase.removeChannel(rollbackChannel);
     };
   }, [userId]);
 

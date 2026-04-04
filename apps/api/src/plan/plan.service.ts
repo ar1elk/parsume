@@ -19,6 +19,9 @@ import {
 import type { UserPlanRow } from './plan.types';
 import { PLAN_LIMITS, PlanTier } from './plan.types';
 
+const USAGE_ROLLBACK_CHANNEL = 'usage_rollback';
+const USAGE_ROLLBACK_EVENT = 'usage_rollback';
+
 @Injectable()
 export class PlanService {
   constructor(
@@ -108,5 +111,20 @@ export class PlanService {
     if (error) {
       throw new InternalServerErrorException(USAGE_ROLLBACK_FAILED);
     }
+
+    await this.broadcastUsageRollback(userId, logId);
+  }
+
+  private async broadcastUsageRollback(
+    userId: string,
+    logId: string,
+  ): Promise<void> {
+    const channel = this.supabase.channel(USAGE_ROLLBACK_CHANNEL);
+    await channel.send({
+      type: 'broadcast',
+      event: USAGE_ROLLBACK_EVENT,
+      payload: { userId, logId },
+    });
+    await this.supabase.removeChannel(channel);
   }
 }
