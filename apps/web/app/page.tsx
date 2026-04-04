@@ -32,10 +32,10 @@ export default async function Home() {
       <Header user={user} />
       <main id="main-content" className="flex-1">
         <Hero user={user} />
+        <LiveEventsFeed />
         <LiveApiDemo />
         <Features />
         <HowItWorks />
-        <LiveEventsFeed />
         <CodeExample />
         <Pricing user={user} currentPlanTier={currentPlanTier} />
         <FAQ />
