@@ -1,14 +1,14 @@
 """
-Cheetah-Res Python SDK Test
+Parsume Python SDK Test
 
 Prerequisites:
     1. Start the API:  npm run dev:api
     2. Generate an API key from the dashboard
     3. Place a resume PDF in this directory as "resume.pdf"
-    4. Install the SDK:  pip install ../packages/sdk-python/dist/cheetah_res-0.1.0-py3-none-any.whl
+    4. Install the SDK:  pip install ../packages/sdk-python/dist/parsume-0.1.0-py3-none-any.whl
 
 Run:
-    CHEETAH_RES_API_KEY=cr_live_... python test-sdks/test-python.py
+    PARSUME_API_KEY=parsume_... python test-sdks/test-python.py
 """
 
 import dataclasses
@@ -16,10 +16,10 @@ import json
 import os
 import sys
 
-from cheetah_res import CheetahRes
+from parsume import Parsume
 
-API_KEY = os.environ.get("CHEETAH_RES_API_KEY", "")
-BASE_URL = os.environ.get("CHEETAH_RES_BASE_URL", "http://localhost:3000")
+API_KEY = os.environ.get("PARSUME_API_KEY", "")
+BASE_URL = os.environ.get("PARSUME_BASE_URL", "http://localhost:3000")
 RESUME_PATH = os.environ.get("RESUME_PATH", "test-sdks/resume.pdf")
 
 JOB_DESCRIPTION = """
@@ -47,8 +47,8 @@ def print_response(response: object) -> None:
 # ── Validation ────────────────────────────────────────
 
 if not API_KEY:
-    print("ERROR: Set CHEETAH_RES_API_KEY environment variable")
-    print("  export CHEETAH_RES_API_KEY=cr_live_...")
+    print("ERROR: Set PARSUME_API_KEY environment variable")
+    print("  export PARSUME_API_KEY=parsume_...")
     sys.exit(1)
 
 if not os.path.exists(RESUME_PATH):
@@ -59,9 +59,9 @@ if not os.path.exists(RESUME_PATH):
 
 # ── Test ──────────────────────────────────────────────
 
-client = CheetahRes(api_key=API_KEY, base_url=BASE_URL)
+client = Parsume(api_key=API_KEY, base_url=BASE_URL)
 
-print(f"Testing Cheetah-Res Python SDK against {BASE_URL}")
+print(f"Testing Parsume Python SDK against {BASE_URL}")
 print(f"Resume: {RESUME_PATH}")
 
 try:

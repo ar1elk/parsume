@@ -1,15 +1,15 @@
 /** Landing page Node.js example — verbatim from the website. */
 
-import { CheetahRes } from '../packages/sdk-node/dist/index.js';
+import { Parsume } from '../packages/sdk-node/dist/index.js';
 import { readFileSync } from 'fs';
 
-const API_KEY = process.env.CHEETAH_RES_API_KEY ?? '';
+const API_KEY = process.env.PARSUME_API_KEY ?? '';
 if (!API_KEY) {
-  console.error('Set CHEETAH_RES_API_KEY env var');
+  console.error('Set PARSUME_API_KEY env var');
   process.exit(1);
 }
 
-const client = new CheetahRes({
+const client = new Parsume({
   apiKey: API_KEY,
   baseUrl: 'http://localhost:3000',
 });

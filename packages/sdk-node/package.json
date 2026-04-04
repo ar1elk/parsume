@@ -1,7 +1,7 @@
 {
-  "name": "@cheetah-res/sdk",
+  "name": "@parsume/sdk",
   "version": "0.1.0",
-  "description": "Official Node.js SDK for the Cheetah-Res resume analysis API",
+  "description": "Official Node.js SDK for the Parsume resume analysis API",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": ["dist"],
@@ -17,9 +17,9 @@
     "job-matching",
     "ai",
     "hr-tech",
-    "cheetah-res"
+    "parsume"
   ],
-  "author": "Cheetah-Res",
+  "author": "Parsume",
   "license": "MIT",
   "engines": {
     "node": ">=18"

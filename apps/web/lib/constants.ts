@@ -24,9 +24,9 @@ export const PRIVACY_ROUTE = '/privacy';
 export const TERMS_ROUTE = '/terms';
 export const ACCESSIBILITY_ROUTE = '/accessibility';
 
-export const SUPPORT_EMAIL = 'support@cheetah-res.com';
+export const SUPPORT_EMAIL = 'support@parsume.com';
 
-export const API_KEY_PREFIX = 'cr_live_';
+export const API_KEY_PREFIX = 'parsume_';
 export const MAX_API_KEYS_PER_USER = 5;
 
 export const AUTH_ROUTES_PREFIX = '/auth/';

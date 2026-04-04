@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Cheetah-Res** is an AI-powered resume analysis platform. It's an npm workspaces monorepo with two apps:
+**Parsume** is an AI-powered resume analysis platform. It's an npm workspaces monorepo with two apps:
 
 - `apps/api` — NestJS REST API deployed on **Railway**
 - `apps/web` — Next.js 16 marketing/landing page deployed on **Vercel**

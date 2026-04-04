@@ -1,4 +1,4 @@
-DEFAULT_BASE_URL = "https://api.cheetah-res.com"
+DEFAULT_BASE_URL = "https://api.parsume.com"
 PARSE_ENDPOINT = "/resume/parse"
 MATCH_ENDPOINT = "/resume/match"
 GAPS_ENDPOINT = "/resume/gaps"

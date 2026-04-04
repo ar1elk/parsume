@@ -27,12 +27,12 @@ export default function PrivacyPage() {
               Data We Collect
             </h2>
             <p>
-              When you use Cheetah-Res, we collect your email address for
-              account creation. Resumes uploaded via the API are processed in
-              real-time and are not persistently stored by Cheetah-Res after
-              processing is complete. Note that our AI provider (Anthropic) may
-              temporarily retain API inputs for up to 30 days for trust and
-              safety purposes, in accordance with their data retention policy.
+              When you use Parsume, we collect your email address for account
+              creation. Resumes uploaded via the API are processed in real-time
+              and are not persistently stored by Parsume after processing is
+              complete. Note that our AI provider (Anthropic) may temporarily
+              retain API inputs for up to 30 days for trust and safety purposes,
+              in accordance with their data retention policy.
             </p>
           </section>
 
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
               <li>
                 <strong>Contract Performance</strong> — Processing your email,
                 account data, and payment information is necessary to provide
-                the Cheetah-Res service you subscribed to.
+                the Parsume service you subscribed to.
               </li>
               <li>
                 <strong>Legitimate Interests</strong> — We process API usage
@@ -74,8 +74,8 @@ export default function PrivacyPage() {
               Third-Party Service Providers
             </h2>
             <p className="mb-3">
-              We use the following third-party services to operate Cheetah-Res.
-              Each processes personal data on our behalf:
+              We use the following third-party services to operate Parsume. Each
+              processes personal data on our behalf:
             </p>
             <ul className="list-inside list-disc space-y-2">
               <li>
@@ -221,8 +221,8 @@ export default function PrivacyPage() {
               Children&apos;s Privacy
             </h2>
             <p>
-              Cheetah-Res is not intended for use by individuals under the age
-              of 16. We do not knowingly collect personal information from
+              Parsume is not intended for use by individuals under the age of
+              16. We do not knowingly collect personal information from
               children. If you believe a child has provided us with personal
               data, contact{' '}
               <a

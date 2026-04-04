@@ -27,8 +27,8 @@ export default function AccessibilityPage() {
               Our Commitment
             </h2>
             <p>
-              Cheetah-Res is committed to ensuring digital accessibility for
-              people with disabilities. We are continually improving the user
+              Parsume is committed to ensuring digital accessibility for people
+              with disabilities. We are continually improving the user
               experience for everyone and applying the relevant accessibility
               standards.
             </p>
@@ -82,8 +82,8 @@ export default function AccessibilityPage() {
               Feedback
             </h2>
             <p>
-              We welcome your feedback on the accessibility of Cheetah-Res. If
-              you encounter accessibility barriers or have suggestions for
+              We welcome your feedback on the accessibility of Parsume. If you
+              encounter accessibility barriers or have suggestions for
               improvement, please contact us at{' '}
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}

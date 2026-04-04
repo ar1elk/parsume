@@ -1,4 +1,4 @@
-export const API_KEY_PREFIX = 'cr_live_';
+export const API_KEY_PREFIX = 'parsume_';
 export const API_KEY_RANDOM_BYTES = 32;
 export const API_KEY_PREFIX_DISPLAY_LENGTH = 12;
 export const MAX_API_KEYS_PER_USER = 5;

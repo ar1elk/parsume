@@ -41,7 +41,7 @@ export default function DocsPage() {
             <h1 className="text-3xl font-bold">API Quickstart</h1>
           </div>
           <p className="text-lg text-muted-foreground">
-            Get up and running with Cheetah-Res in under 5 minutes.
+            Get up and running with Parsume in under 5 minutes.
           </p>
         </div>
 

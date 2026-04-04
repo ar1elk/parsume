@@ -1,4 +1,4 @@
-# Cheetah-Res Marketing Guide: Zero to Revenue
+# Parsume Marketing Guide: Zero to Revenue
 
 **Context:** You're in Israel, building a lifestyle business ($10K MRR target, 5-10 hrs/week). This guide is ordered from easiest/fastest wins to longer-term plays. Every recommendation has been verified as active and legitimate as of April 2026.
 
@@ -15,8 +15,8 @@ Before you submit to a single directory, have these ready:
 1. **OpenAPI/Swagger spec** — Your `/docs` endpoint already serves this. Export the JSON/YAML file. Every serious directory wants a machine-readable spec.
 2. **Logo** — 512x512 PNG, clean on white and dark backgrounds. Use it everywhere for brand consistency.
 3. **One-paragraph description (under 250 words):**
-   > "Cheetah-Res is an AI-powered resume analysis API with 4 endpoints: parse resumes into structured JSON, match candidates to job descriptions, identify skill gaps, and score resume quality. Supports PDF and DOCX. Returns structured JSON. No free tier — starts at $5 for 50 requests. Built for ATS builders, HR tech startups, and staffing platforms."
-4. **API base URL and docs URL** — `https://api.cheetah-res.com` and `https://api.cheetah-res.com/docs`
+   > "Parsume is an AI-powered resume analysis API with 4 endpoints: parse resumes into structured JSON, match candidates to job descriptions, identify skill gaps, and score resume quality. Supports PDF and DOCX. Returns structured JSON. No free tier — starts at $5 for 50 requests. Built for ATS builders, HR tech startups, and staffing platforms."
+4. **API base URL and docs URL** — `https://api.parsume.com` and `https://api.parsume.com/docs`
 5. **Code examples** — curl, Node.js, and Python snippets for at least the `/resume/parse` endpoint.
 6. **Pricing page** — A clear page on your marketing site showing all tiers.
 
@@ -65,7 +65,7 @@ These aren't API-specific, but listing here builds backlinks and domain authorit
 #### 7. Crunchbase
 - **URL:** https://crunchbase.com
 - **Cost:** Free basic profile.
-- **How:** Create a company profile for Cheetah-Res. Adds legitimacy.
+- **How:** Create a company profile for Parsume. Adds legitimacy.
 
 #### 8. AngelList (Wellfound)
 - **URL:** https://wellfound.com
@@ -140,11 +140,11 @@ Developers find APIs by Googling problems. Your blog posts need to rank for thos
 - "Affinda alternatives"
 - "best resume parsing API for startups"
 - "cheap resume parsing API"
-- "Textkernel vs Affinda vs Cheetah-Res"
+- "Textkernel vs Affinda vs Parsume"
 
 ### Blog Posts to Write (in order of priority)
 
-1. **"Resume Parsing API Comparison 2026: Affinda vs Textkernel vs Cheetah-Res"**
+1. **"Resume Parsing API Comparison 2026: Affinda vs Textkernel vs Parsume"**
    - This is your #1 SEO play. Developers searching for resume parsing APIs will find this.
    - Be honest about competitors. Show pricing side-by-side. Your $5-$199 pricing vs their $800+/yr is your strongest selling point.
    - Include a comparison table with features, pricing, and code examples.
@@ -158,7 +158,7 @@ Developers find APIs by Googling problems. Your blog posts need to rank for thos
    - Target: "resume parser Python", "parse resume PDF Python"
 
 4. **"How to Build an ATS from Scratch: The Developer's Guide"**
-   - Long-form guide. Position Cheetah-Res as the engine behind it.
+   - Long-form guide. Position Parsume as the engine behind it.
    - Target: "build ATS from scratch", "applicant tracking system tutorial"
 
 5. **"AI Resume Scoring: How It Works and How to Add It to Your App"**
@@ -167,7 +167,7 @@ Developers find APIs by Googling problems. Your blog posts need to rank for thos
 
 ### Writing Tips for Developer Blog Posts
 
-- **Lead with the problem, not the product.** "Parsing resumes is hard because PDF is a terrible format" > "Introducing Cheetah-Res."
+- **Lead with the problem, not the product.** "Parsing resumes is hard because PDF is a terrible format" > "Introducing Parsume."
 - **Include working code examples.** Developers copy-paste. Make it work on first try.
 - **Add a live demo or playground.** Interactive > static.
 - **Post on your own domain first** (for SEO juice), then cross-post to Dev.to and Hashnode a week later.
@@ -191,7 +191,7 @@ This is potentially your biggest single-day traffic spike. Handle with care.
 
 **Title format:**
 ```
-Show HN: Cheetah-Res - Resume parsing, matching, and scoring API for $5
+Show HN: Parsume - Resume parsing, matching, and scoring API for $5
 ```
 Keep it factual. No superlatives. The HN crowd hates marketing-speak.
 
@@ -287,18 +287,18 @@ Save this for 4-6 weeks after Show HN. Different audience, different approach.
 Your GTM plan already includes this. Reiterating because it's critical.
 
 **Why SDKs matter:**
-- Developers don't want to write HTTP clients. They want `npm install @cheetah-res/sdk`.
+- Developers don't want to write HTTP clients. They want `npm install @parsume/sdk`.
 - SDKs reduce time-to-first-API-call from 30 minutes to 3 minutes.
 - SDKs get listed on npm/PyPI which are themselves discovery channels.
 - 80% of developers say clear documentation is the #1 factor in API adoption.
 
-**Node.js SDK (`@cheetah-res/sdk`):**
+**Node.js SDK (`@parsume/sdk`):**
 - Publish on npm
 - TypeScript-first with full type definitions
 - Include README with quickstart code
 - Include examples/ directory with real use cases
 
-**Python SDK (`cheetah-res`):**
+**Python SDK (`parsume`):**
 - Publish on PyPI
 - Type hints (Python 3.8+)
 - Include examples/
@@ -317,7 +317,7 @@ Your GTM plan already includes this. Reiterating because it's critical.
 
 ### Code Examples and Tutorials
 
-- Create a `cheetah-res-examples` repo on GitHub
+- Create a `parsume-examples` repo on GitHub
 - Include examples for:
   - Node.js: Parse a resume, match to job description, score quality
   - Python: Same as above

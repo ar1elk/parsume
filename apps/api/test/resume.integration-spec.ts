@@ -921,7 +921,7 @@ describe('Resume endpoints (e2e)', () => {
     it('rejects invalid API key', async () => {
       const res = await request(server)
         .post('/resume/parse')
-        .set('Authorization', 'Bearer cr_live_invalidkey1234567890abcdef')
+        .set('Authorization', 'Bearer parsume_invalidkey1234567890abcdef')
         .attach(TEST_FILE_FIELD_NAME, TEST_PDF_BUFFER, {
           filename: 'resume.pdf',
           contentType: PDF_MIME_TYPE,
@@ -943,7 +943,7 @@ describe('Resume endpoints (e2e)', () => {
 
       const res = await request(server)
         .post('/resume/parse')
-        .set('Authorization', 'Bearer cr_live_validkey1234567890abcdefgh')
+        .set('Authorization', 'Bearer parsume_validkey1234567890abcdefgh')
         .attach(TEST_FILE_FIELD_NAME, TEST_PDF_BUFFER, {
           filename: 'resume.pdf',
           contentType: PDF_MIME_TYPE,
@@ -2118,7 +2118,7 @@ describe('Resume endpoints (e2e)', () => {
 
       const res = await request(server)
         .post('/resume/parse')
-        .set('Authorization', 'Bearer cr_live_testapikey1234567890abcdef')
+        .set('Authorization', 'Bearer parsume_testapikey1234567890abcdef')
         .attach(TEST_FILE_FIELD_NAME, TEST_PDF_BUFFER, {
           filename: 'resume.pdf',
           contentType: PDF_MIME_TYPE,
@@ -2128,7 +2128,7 @@ describe('Resume endpoints (e2e)', () => {
       expect(res.body).toEqual(CANNED_PARSE_RESPONSE);
       expect(
         (mockApiKeysService.validateKey as jest.Mock).mock.calls[0][0],
-      ).toBe('cr_live_testapikey1234567890abcdef');
+      ).toBe('parsume_testapikey1234567890abcdef');
     });
   });
 
@@ -3751,7 +3751,7 @@ describe('Landing page API dependencies (E2E-141–156)', () => {
     // Apply production middleware (helmet, CORS, Swagger)
     app.use(helmet());
     app.enableCors({
-      origin: ['https://cheetah-res.vercel.app', 'http://localhost:3001'],
+      origin: ['https://parsume.vercel.app', 'http://localhost:3001'],
       methods: CORS_ENABLED_METHODS,
       allowedHeaders: ALLOWED_HEADERS,
     });
@@ -3794,14 +3794,14 @@ describe('Landing page API dependencies (E2E-141–156)', () => {
   });
 
   // E2E-144: CORS allows the landing page origin
-  it('CORS allows cheetah-res.vercel.app origin', async () => {
+  it('CORS allows parsume.vercel.app origin', async () => {
     const res = await request(server)
       .options('/health')
-      .set('Origin', 'https://cheetah-res.vercel.app')
+      .set('Origin', 'https://parsume.vercel.app')
       .set('Access-Control-Request-Method', 'GET');
 
     expect(res.headers['access-control-allow-origin']).toBe(
-      'https://cheetah-res.vercel.app',
+      'https://parsume.vercel.app',
     );
   });
 

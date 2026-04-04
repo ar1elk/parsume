@@ -9,8 +9,8 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://cheetah-res.com'),
-  title: 'Cheetah-Res — AI Resume Parsing & Analysis API',
+  metadataBase: new URL('https://parsume.com'),
+  title: 'Parsume — AI Resume Parsing & Analysis API',
   description:
     'Add AI-powered resume parsing, job matching, skill gap analysis, and ATS scoring to your applications with a simple API.',
   icons: {
@@ -31,21 +31,21 @@ export const metadata: Metadata = {
     apple: '/apple-icon.png',
   },
   openGraph: {
-    title: 'Cheetah-Res — AI Resume Parsing & Analysis API',
+    title: 'Parsume — AI Resume Parsing & Analysis API',
     description:
       'Add AI-powered resume parsing, job matching, skill gap analysis, and ATS scoring to your applications with a simple API.',
-    url: 'https://cheetah-res.com',
-    siteName: 'Cheetah-Res',
+    url: 'https://parsume.com',
+    siteName: 'Parsume',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Cheetah-Res — AI Resume Parsing & Analysis API',
+    title: 'Parsume — AI Resume Parsing & Analysis API',
     description:
       'Add AI-powered resume parsing, job matching, skill gap analysis, and ATS scoring to your applications with a simple API.',
   },
   alternates: {
-    canonical: 'https://cheetah-res.com',
+    canonical: 'https://parsume.com',
   },
 };
 

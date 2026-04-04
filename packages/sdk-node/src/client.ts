@@ -13,9 +13,9 @@ import {
   UNKNOWN_ERROR,
   UNKNOWN_ERROR_TYPE,
 } from "./constants";
-import { CheetahResError } from "./errors";
+import { ParsumeError } from "./errors";
 import type {
-  CheetahResOptions,
+  ParsumeOptions,
   GapsResponse,
   JobMatchInput,
   MatchResponse,
@@ -24,11 +24,11 @@ import type {
   ScoreResponse,
 } from "./types";
 
-export class CheetahRes {
+export class Parsume {
   private readonly apiKey: string;
   private readonly baseUrl: string;
 
-  constructor(options: CheetahResOptions) {
+  constructor(options: ParsumeOptions) {
     if (!options.apiKey) {
       throw new Error(API_KEY_REQUIRED);
     }
@@ -101,7 +101,7 @@ export class CheetahRes {
     const data = (await response.json()) as Record<string, unknown>;
 
     if (!response.ok) {
-      throw new CheetahResError(
+      throw new ParsumeError(
         response.status,
         (data.message as string) ?? UNKNOWN_ERROR,
         (data.error as string) ?? UNKNOWN_ERROR_TYPE,

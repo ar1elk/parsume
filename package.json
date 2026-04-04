@@ -1,5 +1,5 @@
 {
-  "name": "cheetahres",
+  "name": "parsume",
   "private": true,
   "overrides": {
     "file-type": "^21.3.1",

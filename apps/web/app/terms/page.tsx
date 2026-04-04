@@ -27,8 +27,8 @@ export default function TermsPage() {
               Acceptance of Terms
             </h2>
             <p>
-              By accessing or using the Cheetah-Res API, you agree to be bound
-              by these terms. If you do not agree, do not use the service.
+              By accessing or using the Parsume API, you agree to be bound by
+              these terms. If you do not agree, do not use the service.
             </p>
           </section>
 
@@ -37,8 +37,8 @@ export default function TermsPage() {
               Use of the Service
             </h2>
             <p>
-              Cheetah-Res provides an AI-powered resume analysis API. You may
-              use the API in accordance with your plan limits. Abuse, reverse
+              Parsume provides an AI-powered resume analysis API. You may use
+              the API in accordance with your plan limits. Abuse, reverse
               engineering, or unauthorized resale of the service is prohibited.
             </p>
           </section>
@@ -48,8 +48,8 @@ export default function TermsPage() {
               AI Processing Disclaimer
             </h2>
             <p>
-              Cheetah-Res uses artificial intelligence (Anthropic&apos;s Claude)
-              to analyze resume content. You acknowledge and agree that:
+              Parsume uses artificial intelligence (Anthropic&apos;s Claude) to
+              analyze resume content. You acknowledge and agree that:
             </p>
             <ul className="mt-3 list-inside list-disc space-y-2">
               <li>
@@ -81,7 +81,7 @@ export default function TermsPage() {
               Data Processing
             </h2>
             <p>
-              When you submit resumes to the Cheetah-Res API, you represent and
+              When you submit resumes to the Parsume API, you represent and
               warrant that:
             </p>
             <ul className="mt-3 list-inside list-disc space-y-2">
@@ -93,7 +93,7 @@ export default function TermsPage() {
                 You are the data controller (as defined under GDPR) for any
                 personal data contained in resumes you submit.
               </li>
-              <li>Cheetah-Res acts as a data processor on your behalf.</li>
+              <li>Parsume acts as a data processor on your behalf.</li>
               <li>
                 You will not submit resumes containing data of individuals under
                 the age of 16.
@@ -160,13 +160,13 @@ export default function TermsPage() {
               Intellectual Property
             </h2>
             <p>
-              All rights, title, and interest in the Cheetah-Res service,
-              including its API, documentation, algorithms, and branding, remain
-              our exclusive property. You retain all rights to the resumes and
-              job descriptions you submit. By using the API, you grant us a
-              limited, temporary license to process your submitted content
-              solely for the purpose of delivering the API response. This
-              license terminates immediately upon delivery of the response.
+              All rights, title, and interest in the Parsume service, including
+              its API, documentation, algorithms, and branding, remain our
+              exclusive property. You retain all rights to the resumes and job
+              descriptions you submit. By using the API, you grant us a limited,
+              temporary license to process your submitted content solely for the
+              purpose of delivering the API response. This license terminates
+              immediately upon delivery of the response.
             </p>
           </section>
 
@@ -224,8 +224,8 @@ export default function TermsPage() {
               Limitation of Liability
             </h2>
             <p>
-              Cheetah-Res is provided &quot;as is&quot; without warranty. We are
-              not liable for any damages arising from the use of the service,
+              Parsume is provided &quot;as is&quot; without warranty. We are not
+              liable for any damages arising from the use of the service,
               including but not limited to inaccurate resume parsing results.
             </p>
           </section>
@@ -235,13 +235,13 @@ export default function TermsPage() {
               Indemnification
             </h2>
             <p>
-              You agree to indemnify and hold harmless Cheetah-Res, its
-              officers, directors, and employees from any claims, damages, or
-              expenses (including reasonable attorney fees) arising from your
-              use of the service, your violation of these terms, your violation
-              of any third-party rights including the privacy rights of
-              individuals whose resumes you submit, or your use of AI-generated
-              outputs in a manner that violates applicable law.
+              You agree to indemnify and hold harmless Parsume, its officers,
+              directors, and employees from any claims, damages, or expenses
+              (including reasonable attorney fees) arising from your use of the
+              service, your violation of these terms, your violation of any
+              third-party rights including the privacy rights of individuals
+              whose resumes you submit, or your use of AI-generated outputs in a
+              manner that violates applicable law.
             </p>
           </section>
 
@@ -288,7 +288,7 @@ export default function TermsPage() {
               <Link href="/privacy" className="text-primary hover:underline">
                 Privacy Policy
               </Link>
-              , constitute the entire agreement between you and Cheetah-Res
+              , constitute the entire agreement between you and Parsume
               regarding the service and supersede all prior agreements.
             </p>
           </section>

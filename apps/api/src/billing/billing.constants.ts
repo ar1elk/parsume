@@ -101,8 +101,8 @@ export const WEBHOOK_PATH = '/billing/webhook/grow';
 
 // ── Grow Payment Descriptions ──────────────────────────
 
-export const CHECKOUT_DESCRIPTION_PREFIX = 'Cheetah-Res';
-export const WALLET_TOP_UP_DESCRIPTION = 'Cheetah-Res Wallet Top-Up';
+export const CHECKOUT_DESCRIPTION_PREFIX = 'Parsume';
+export const WALLET_TOP_UP_DESCRIPTION = 'Parsume Wallet Top-Up';
 
 // ── Default Grow Page Field Values ─────────────────────
 // Grow requires fullName and phone for all payment processes.

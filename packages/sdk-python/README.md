@@ -1,19 +1,19 @@
-# cheetah-res
+# parsume
 
-Official Python SDK for the [Cheetah-Res](https://cheetah-res.com) resume analysis API.
+Official Python SDK for the [Parsume](https://parsume.com) resume analysis API.
 
 ## Install
 
 ```bash
-pip install cheetah-res
+pip install parsume
 ```
 
 ## Quick Start
 
 ```python
-from cheetah_res import CheetahRes
+from parsume import Parsume
 
-client = CheetahRes(api_key="YOUR_API_KEY")
+client = Parsume(api_key="YOUR_API_KEY")
 
 # Parse a resume
 parsed = client.parse("resume.pdf")
@@ -35,17 +35,17 @@ print(score.overall_score, score.grade)
 ## Error Handling
 
 ```python
-from cheetah_res import CheetahRes, CheetahResError
+from parsume import Parsume, ParsumeError
 
 try:
     parsed = client.parse("resume.pdf")
-except CheetahResError as e:
+except ParsumeError as e:
     print(e.status_code, str(e))
 ```
 
 ## API Reference
 
-### `CheetahRes(api_key, base_url="https://api.cheetah-res.com")`
+### `Parsume(api_key, base_url="https://api.parsume.com")`
 
 ### Methods
 

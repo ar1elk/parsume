@@ -1,6 +1,6 @@
 -- ==========================================================================
 -- Migration: Replace Stripe billing columns with Grow (Meshulam) columns
--- Grow is the payment processor for Cheetah-Res.
+-- Grow is the payment processor for Parsume.
 -- ==========================================================================
 
 -- -----------------------------------------------

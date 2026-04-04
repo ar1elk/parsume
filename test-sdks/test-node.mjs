@@ -1,5 +1,5 @@
 /**
- * Cheetah-Res Node.js SDK Test
+ * Parsume Node.js SDK Test
  *
  * Prerequisites:
  *   1. Start the API:  npm run dev:api
@@ -7,14 +7,14 @@
  *   3. Place a resume PDF in this directory as "resume.pdf"
  *
  * Run:
- *   CHEETAH_RES_API_KEY=cr_live_... node test-sdks/test-node.mjs
+ *   PARSUME_API_KEY=parsume_... node test-sdks/test-node.mjs
  */
 
-import { CheetahRes } from '../packages/sdk-node/dist/index.js';
+import { Parsume } from '../packages/sdk-node/dist/index.js';
 import { readFileSync, existsSync } from 'fs';
 
-const API_KEY = process.env.CHEETAH_RES_API_KEY ?? '';
-const BASE_URL = process.env.CHEETAH_RES_BASE_URL ?? 'http://localhost:3000';
+const API_KEY = process.env.PARSUME_API_KEY ?? '';
+const BASE_URL = process.env.PARSUME_BASE_URL ?? 'http://localhost:3000';
 const RESUME_PATH = process.env.RESUME_PATH ?? 'test-sdks/resume.pdf';
 
 const JOB_DESCRIPTION = `
@@ -40,8 +40,8 @@ function printResponse(data) {
 // ── Validation ────────────────────────────────────────
 
 if (!API_KEY) {
-  console.error('ERROR: Set CHEETAH_RES_API_KEY environment variable');
-  console.error('  export CHEETAH_RES_API_KEY=cr_live_...');
+  console.error('ERROR: Set PARSUME_API_KEY environment variable');
+  console.error('  export PARSUME_API_KEY=parsume_...');
   process.exit(1);
 }
 
@@ -54,10 +54,10 @@ if (!existsSync(RESUME_PATH)) {
 
 // ── Test ──────────────────────────────────────────────
 
-const client = new CheetahRes({ apiKey: API_KEY, baseUrl: BASE_URL });
+const client = new Parsume({ apiKey: API_KEY, baseUrl: BASE_URL });
 const resumeBuffer = readFileSync(RESUME_PATH);
 
-console.log(`Testing Cheetah-Res Node.js SDK against ${BASE_URL}`);
+console.log(`Testing Parsume Node.js SDK against ${BASE_URL}`);
 console.log(`Resume: ${RESUME_PATH}`);
 
 try {

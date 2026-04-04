@@ -1,20 +1,20 @@
-# @cheetah-res/sdk
+# @parsume/sdk
 
-Official Node.js SDK for the [Cheetah-Res](https://cheetah-res.com) resume analysis API.
+Official Node.js SDK for the [Parsume](https://parsume.com) resume analysis API.
 
 ## Install
 
 ```bash
-npm install @cheetah-res/sdk
+npm install @parsume/sdk
 ```
 
 ## Quick Start
 
 ```typescript
-import { CheetahRes } from "@cheetah-res/sdk";
+import { Parsume } from "@parsume/sdk";
 import { readFileSync } from "fs";
 
-const client = new CheetahRes({ apiKey: "YOUR_API_KEY" });
+const client = new Parsume({ apiKey: "YOUR_API_KEY" });
 
 // Parse a resume
 const parsed = await client.parse({
@@ -50,12 +50,12 @@ console.log(score.overall_score, score.grade);
 ## Error Handling
 
 ```typescript
-import { CheetahRes, CheetahResError } from "@cheetah-res/sdk";
+import { Parsume, ParsumeError } from "@parsume/sdk";
 
 try {
   const parsed = await client.parse({ file, filename: "resume.pdf" });
 } catch (err) {
-  if (err instanceof CheetahResError) {
+  if (err instanceof ParsumeError) {
     console.error(err.statusCode, err.message);
   }
 }
@@ -63,12 +63,12 @@ try {
 
 ## API Reference
 
-### `new CheetahRes(options)`
+### `new Parsume(options)`
 
 | Option    | Type     | Required | Default                         |
 | --------- | -------- | -------- | ------------------------------- |
 | `apiKey`  | `string` | Yes      | —                               |
-| `baseUrl` | `string` | No       | `https://api.cheetah-res.com`   |
+| `baseUrl` | `string` | No       | `https://api.parsume.com`   |
 
 ### Methods
 
