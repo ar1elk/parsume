@@ -26,7 +26,7 @@ export class AccountService {
 
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database>,
+    private readonly supabase: SupabaseClient<Database, 'parsume'>,
     private readonly config: ConfigService,
   ) {
     this.supabaseUrl = this.config.get<string>('SUPABASE_URL') as string;

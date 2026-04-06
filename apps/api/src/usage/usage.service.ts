@@ -14,7 +14,7 @@ import type { UsageResponse } from './usage.types';
 export class UsageService {
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database>,
+    private readonly supabase: SupabaseClient<Database, 'parsume'>,
     private readonly planService: PlanService,
   ) {}
 

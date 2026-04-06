@@ -87,9 +87,10 @@ const DEVELOPMENT_ENV = 'development';
     {
       provide: SUPABASE_CLIENT_TOKEN,
       useFactory: (config: ConfigService) =>
-        createClient<Database>(
+        createClient<Database, 'parsume'>(
           config.get<string>('SUPABASE_URL') as string,
           config.get<string>('SUPABASE_SERVICE_ROLE_KEY') as string,
+          { db: { schema: 'parsume' } },
         ),
       inject: [ConfigService],
     },

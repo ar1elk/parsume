@@ -27,7 +27,7 @@ import { IS_PUBLIC_KEY } from './public.decorator';
 export class AuthGuard implements CanActivate {
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database>,
+    private readonly supabase: SupabaseClient<Database, 'parsume'>,
     private readonly reflector: Reflector,
     private readonly apiKeysService: ApiKeysService,
   ) {}

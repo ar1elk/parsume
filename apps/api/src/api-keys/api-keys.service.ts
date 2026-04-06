@@ -35,7 +35,7 @@ import type {
 export class ApiKeysService {
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database>,
+    private readonly supabase: SupabaseClient<Database, 'parsume'>,
   ) {}
 
   private hashKey(rawKey: string): string {

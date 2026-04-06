@@ -29,7 +29,7 @@ export class PlanService {
 
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database>,
+    private readonly supabase: SupabaseClient<Database, 'parsume'>,
   ) {}
 
   async getUserPlan(userId: string): Promise<UserPlanRow> {
