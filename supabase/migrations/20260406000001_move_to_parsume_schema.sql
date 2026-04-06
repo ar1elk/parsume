@@ -5,24 +5,52 @@
 -- Create the new schema
 create schema if not exists parsume;
 
--- Grant usage to authenticated and service_role
-grant usage on schema parsume to authenticated, service_role, anon;
-grant all on all tables in schema parsume to authenticated, service_role;
-grant all on all sequences in schema parsume to authenticated, service_role;
-alter default privileges in schema parsume grant all on tables to authenticated, service_role;
-alter default privileges in schema parsume grant all on sequences to authenticated, service_role;
+-- Grant scoped permissions:
+-- service_role: full access (used by API backend)
+-- authenticated: read-only by default, write only on api_keys (managed via RLS)
+-- anon: no schema access (auth operations use auth.*, not application tables)
+grant usage on schema parsume to authenticated, service_role;
+grant all on all tables in schema parsume to service_role;
+grant all on all sequences in schema parsume to service_role;
+grant select on all tables in schema parsume to authenticated;
+alter default privileges in schema parsume grant all on tables to service_role;
+alter default privileges in schema parsume grant all on sequences to service_role;
+alter default privileges in schema parsume grant select on tables to authenticated;
 
--- Move tables (RLS policies, indexes, and constraints are preserved)
+-- Move tables (RLS policies, indexes, and constraints are preserved by ALTER TABLE SET SCHEMA)
 alter table public.user_plans set schema parsume;
 alter table public.usage_logs set schema parsume;
 alter table public.api_keys set schema parsume;
 alter table public.account_deletions set schema parsume;
 
+-- Grant INSERT/UPDATE on api_keys to authenticated (dashboard CRUD via RLS)
+grant insert, update on parsume.api_keys to authenticated;
+
 -- Drop old functions (they reference public.* in their bodies)
 drop trigger if exists on_auth_user_created on auth.users;
+drop trigger if exists user_plans_updated_at on parsume.user_plans;
 drop function if exists public.handle_new_user();
 drop function if exists public.check_and_log_usage(uuid, text);
 drop function if exists public.rollback_usage(uuid, uuid);
+drop function if exists public.update_updated_at();
+
+-- Recreate update_updated_at in parsume schema
+create or replace function parsume.update_updated_at()
+returns trigger as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$ language plpgsql;
+
+revoke execute on function parsume.update_updated_at() from public;
+revoke execute on function parsume.update_updated_at() from anon;
+revoke execute on function parsume.update_updated_at() from authenticated;
+
+-- Recreate user_plans updated_at trigger
+create trigger user_plans_updated_at
+  before update on parsume.user_plans
+  for each row execute function parsume.update_updated_at();
 
 -- Recreate handle_new_user in parsume schema
 create or replace function parsume.handle_new_user()
@@ -148,6 +176,6 @@ revoke execute on function parsume.rollback_usage(uuid, uuid) from public;
 revoke execute on function parsume.rollback_usage(uuid, uuid) from anon;
 revoke execute on function parsume.rollback_usage(uuid, uuid) from authenticated;
 
--- Update realtime publication
+-- Update realtime publication (ALTER TABLE SET SCHEMA may not update it automatically)
 alter publication supabase_realtime drop table parsume.usage_logs;
 alter publication supabase_realtime add table parsume.usage_logs;
