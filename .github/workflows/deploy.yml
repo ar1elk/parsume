@@ -14,11 +14,15 @@ jobs:
     steps:
       - name: Trigger Railway deploy
         run: |
+          if [ -z "$RAILWAY_DEPLOY_WEBHOOK" ]; then
+            echo "::error::RAILWAY_DEPLOY_WEBHOOK secret is not configured"
+            exit 1
+          fi
           response=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X POST "$RAILWAY_DEPLOY_WEBHOOK")
-          if [ "$response" != "200" ]; then
+          if [[ ! "$response" =~ ^2[0-9][0-9]$ ]]; then
             echo "::error::Railway deploy trigger failed with HTTP $response"
             exit 1
           fi
-          echo "Railway deploy triggered successfully"
+          echo "Railway deploy triggered successfully (HTTP $response)"
         env:
           RAILWAY_DEPLOY_WEBHOOK: ${{ secrets.RAILWAY_DEPLOY_WEBHOOK }}
