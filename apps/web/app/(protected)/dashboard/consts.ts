@@ -4,6 +4,8 @@ export const USAGE_FULL_PERCENT = 100;
 export const CHECKOUT_SUCCESS_PARAM = 'success';
 export const API_KEYS_CHANNEL_NAME = 'api_keys_channel';
 export const USAGE_REALTIME_CHANNEL = 'usage_realtime';
+export const USAGE_ROLLBACK_CHANNEL = 'usage_rollback';
+export const USAGE_ROLLBACK_EVENT = 'usage_rollback';
 export const USAGE_LOGS_TABLE = 'usage_logs';
 // TODO: Moving away from the public schema is a future PR.
 export const SUPABASE_SCHEMA = 'public';

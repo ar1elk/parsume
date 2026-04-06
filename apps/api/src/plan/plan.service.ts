@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
+  Logger,
 } from '@nestjs/common';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'src/types/database.types';
@@ -19,8 +20,13 @@ import {
 import type { UserPlanRow } from './plan.types';
 import { PLAN_LIMITS, PlanTier } from './plan.types';
 
+const USAGE_ROLLBACK_CHANNEL = 'usage_rollback';
+const USAGE_ROLLBACK_EVENT = 'usage_rollback';
+
 @Injectable()
 export class PlanService {
+  private readonly logger = new Logger(PlanService.name);
+
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
     private readonly supabase: SupabaseClient<Database>,
@@ -108,5 +114,34 @@ export class PlanService {
     if (error) {
       throw new InternalServerErrorException(USAGE_ROLLBACK_FAILED);
     }
+
+    try {
+      await this.broadcastUsageRollback(userId, logId);
+    } catch (err) {
+      this.logger.warn(`Failed to broadcast usage rollback for ${userId}`, err);
+    }
+  }
+
+  private async broadcastUsageRollback(
+    userId: string,
+    logId: string,
+  ): Promise<void> {
+    const channelName = `${USAGE_ROLLBACK_CHANNEL}:${userId}`;
+    const channel = this.supabase.channel(channelName);
+
+    await new Promise<void>((resolve, reject) => {
+      channel.subscribe((status: string) => {
+        if (status === 'SUBSCRIBED') resolve();
+        else if (status === 'CHANNEL_ERROR') reject(new Error('channel error'));
+      });
+    });
+
+    await channel.send({
+      type: 'broadcast',
+      event: USAGE_ROLLBACK_EVENT,
+      payload: { logId },
+    });
+
+    await this.supabase.removeChannel(channel);
   }
 }

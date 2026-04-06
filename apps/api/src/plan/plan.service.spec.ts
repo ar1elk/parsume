@@ -12,7 +12,23 @@ const MOCK_USER_ID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
 
 const mockFrom = jest.fn();
 const mockRpc = jest.fn();
-const mockSupabase = { from: mockFrom, rpc: mockRpc };
+const mockSend = jest.fn().mockResolvedValue('ok');
+const mockRemoveChannel = jest.fn();
+const mockSubscribe = jest
+  .fn()
+  .mockImplementation((cb: (status: string) => void) => {
+    cb('SUBSCRIBED');
+  });
+const mockChannel = jest.fn().mockReturnValue({
+  send: mockSend,
+  subscribe: mockSubscribe,
+});
+const mockSupabase = {
+  from: mockFrom,
+  rpc: mockRpc,
+  channel: mockChannel,
+  removeChannel: mockRemoveChannel,
+};
 
 describe('PlanService', () => {
   let service: PlanService;
@@ -28,6 +44,10 @@ describe('PlanService', () => {
     service = module.get<PlanService>(PlanService);
     mockFrom.mockReset();
     mockRpc.mockReset();
+    mockSend.mockClear();
+    mockChannel.mockClear();
+    mockRemoveChannel.mockClear();
+    mockSubscribe.mockClear();
   });
 
   describe('getUserPlan', () => {
@@ -217,6 +237,16 @@ describe('PlanService', () => {
         p_log_id: MOCK_LOG_ID,
         p_user_id: MOCK_USER_ID,
       });
+
+      expect(mockChannel).toHaveBeenCalledWith(
+        `usage_rollback:${MOCK_USER_ID}`,
+      );
+      expect(mockSend).toHaveBeenCalledWith({
+        type: 'broadcast',
+        event: 'usage_rollback',
+        payload: { logId: MOCK_LOG_ID },
+      });
+      expect(mockRemoveChannel).toHaveBeenCalled();
     });
 
     it('should throw on rpc failure', async () => {
