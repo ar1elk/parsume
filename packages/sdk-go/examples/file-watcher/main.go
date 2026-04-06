@@ -111,7 +111,7 @@ func analyzeResume(ctx context.Context, client *parsume.Client, path string) {
 	log.Printf("\n--- %s ---", name)
 
 	// Parse: extract structured data
-	parsed, err := client.Parse(ctx, path)
+	parsed, err := client.Parse(ctx, parsume.FileFromPath(path))
 	if err != nil {
 		log.Printf("  Parse failed: %v", err)
 		return
@@ -137,7 +137,7 @@ func analyzeResume(ctx context.Context, client *parsume.Client, path string) {
 	}
 
 	// Score: ATS quality check
-	scored, err := client.Score(ctx, path)
+	scored, err := client.Score(ctx, parsume.FileFromPath(path))
 	if err != nil {
 		log.Printf("  Score failed: %v", err)
 		return

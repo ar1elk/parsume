@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -129,7 +130,7 @@ func strPtr(s string) *string { return &s }
 
 // --- Mock server ---
 
-func newMockServer(t *testing.T, fixtures map[string]any) *httptest.Server {
+func newMockServer(t *testing.T, fixtures map[string]interface{}) *httptest.Server {
 	t.Helper()
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Verify auth header
@@ -159,8 +160,8 @@ func newMockServer(t *testing.T, fixtures map[string]any) *httptest.Server {
 func writeError(w http.ResponseWriter, status int, message, errorType string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(map[string]any{
-		"statusCode": status,
+	json.NewEncoder(w).Encode(map[string]string{
+		"statusCode": fmt.Sprintf("%d", status),
 		"message":    message,
 		"error":      errorType,
 	})
@@ -180,11 +181,11 @@ func createTestFile(t *testing.T) string {
 
 func TestParse(t *testing.T) {
 	fixture := parseFixture()
-	srv := newMockServer(t, map[string]any{parseEndpoint: fixture})
+	srv := newMockServer(t, map[string]interface{}{parseEndpoint: fixture})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	result, err := client.Parse(context.Background(), []byte("fake pdf"))
+	result, err := client.Parse(context.Background(), FileFromBytes([]byte("fake pdf"), "resume.pdf"))
 	if err != nil {
 		t.Fatalf("Parse() error: %v", err)
 	}
@@ -208,11 +209,11 @@ func TestParse(t *testing.T) {
 
 func TestMatch(t *testing.T) {
 	fixture := matchFixture()
-	srv := newMockServer(t, map[string]any{matchEndpoint: fixture})
+	srv := newMockServer(t, map[string]interface{}{matchEndpoint: fixture})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	result, err := client.Match(context.Background(), []byte("fake pdf"), "Senior Go developer needed")
+	result, err := client.Match(context.Background(), FileFromBytes([]byte("fake pdf"), "resume.pdf"), "Senior Go developer needed")
 	if err != nil {
 		t.Fatalf("Match() error: %v", err)
 	}
@@ -230,11 +231,11 @@ func TestMatch(t *testing.T) {
 
 func TestGaps(t *testing.T) {
 	fixture := gapsFixture()
-	srv := newMockServer(t, map[string]any{gapsEndpoint: fixture})
+	srv := newMockServer(t, map[string]interface{}{gapsEndpoint: fixture})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	result, err := client.Gaps(context.Background(), []byte("fake pdf"), "Senior Go developer needed")
+	result, err := client.Gaps(context.Background(), FileFromBytes([]byte("fake pdf"), "resume.pdf"), "Senior Go developer needed")
 	if err != nil {
 		t.Fatalf("Gaps() error: %v", err)
 	}
@@ -252,11 +253,11 @@ func TestGaps(t *testing.T) {
 
 func TestScore(t *testing.T) {
 	fixture := scoreFixture()
-	srv := newMockServer(t, map[string]any{scoreEndpoint: fixture})
+	srv := newMockServer(t, map[string]interface{}{scoreEndpoint: fixture})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	result, err := client.Score(context.Background(), []byte("fake pdf"))
+	result, err := client.Score(context.Background(), FileFromBytes([]byte("fake pdf"), "resume.pdf"))
 	if err != nil {
 		t.Fatalf("Score() error: %v", err)
 	}
@@ -282,12 +283,12 @@ func TestScore(t *testing.T) {
 
 func TestFileInputPath(t *testing.T) {
 	fixture := parseFixture()
-	srv := newMockServer(t, map[string]any{parseEndpoint: fixture})
+	srv := newMockServer(t, map[string]interface{}{parseEndpoint: fixture})
 	defer srv.Close()
 
 	path := createTestFile(t)
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	result, err := client.Parse(context.Background(), path)
+	result, err := client.Parse(context.Background(), FileFromPath(path))
 	if err != nil {
 		t.Fatalf("Parse(path) error: %v", err)
 	}
@@ -298,11 +299,11 @@ func TestFileInputPath(t *testing.T) {
 
 func TestFileInputReader(t *testing.T) {
 	fixture := parseFixture()
-	srv := newMockServer(t, map[string]any{parseEndpoint: fixture})
+	srv := newMockServer(t, map[string]interface{}{parseEndpoint: fixture})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	result, err := client.Parse(context.Background(), strings.NewReader("fake pdf content"))
+	result, err := client.Parse(context.Background(), FileFromReader(strings.NewReader("fake pdf content"), "resume.pdf"))
 	if err != nil {
 		t.Fatalf("Parse(reader) error: %v", err)
 	}
@@ -313,11 +314,11 @@ func TestFileInputReader(t *testing.T) {
 
 func TestFileInputBytes(t *testing.T) {
 	fixture := parseFixture()
-	srv := newMockServer(t, map[string]any{parseEndpoint: fixture})
+	srv := newMockServer(t, map[string]interface{}{parseEndpoint: fixture})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	result, err := client.Parse(context.Background(), []byte("fake pdf content"))
+	result, err := client.Parse(context.Background(), FileFromBytes([]byte("fake pdf content"), "resume.pdf"))
 	if err != nil {
 		t.Fatalf("Parse(bytes) error: %v", err)
 	}
@@ -326,30 +327,30 @@ func TestFileInputBytes(t *testing.T) {
 	}
 }
 
-func TestFileInputInvalid(t *testing.T) {
-	srv := newMockServer(t, map[string]any{})
+func TestFileInputNoExtension(t *testing.T) {
+	srv := newMockServer(t, map[string]interface{}{parseEndpoint: parseFixture()})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	_, err := client.Parse(context.Background(), 42)
+	_, err := client.Parse(context.Background(), FileFromBytes([]byte("fake"), "resume"))
 	if err == nil {
-		t.Fatal("expected error for invalid file type")
+		t.Fatal("expected error for missing file extension")
 	}
-	if !strings.Contains(err.Error(), "unsupported file type") {
-		t.Errorf("expected 'unsupported file type' error, got: %v", err)
+	if !strings.Contains(err.Error(), "unsupported file extension") {
+		t.Errorf("expected 'unsupported file extension' error, got: %v", err)
 	}
 }
 
 // --- Error handling tests ---
 
 func TestError401(t *testing.T) {
-	srv := newMockServer(t, map[string]any{
+	srv := newMockServer(t, map[string]interface{}{
 		parseEndpoint: &ParsumeError{StatusCode: 401, Message: "Invalid or expired token", ErrorType: "Unauthorized"},
 	})
 	defer srv.Close()
 
 	client := NewClient("parsume_invalid", WithBaseURL(srv.URL))
-	_, err := client.Parse(context.Background(), []byte("fake"))
+	_, err := client.Parse(context.Background(), FileFromBytes([]byte("fake"), "resume.pdf"))
 
 	var apiErr *ParsumeError
 	if !errors.As(err, &apiErr) {
@@ -361,13 +362,13 @@ func TestError401(t *testing.T) {
 }
 
 func TestError403(t *testing.T) {
-	srv := newMockServer(t, map[string]any{
+	srv := newMockServer(t, map[string]interface{}{
 		parseEndpoint: &ParsumeError{StatusCode: 403, Message: "Plan quota exceeded", ErrorType: "Forbidden"},
 	})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	_, err := client.Parse(context.Background(), []byte("fake"))
+	_, err := client.Parse(context.Background(), FileFromBytes([]byte("fake"), "resume.pdf"))
 
 	var apiErr *ParsumeError
 	if !errors.As(err, &apiErr) {
@@ -379,13 +380,13 @@ func TestError403(t *testing.T) {
 }
 
 func TestError400(t *testing.T) {
-	srv := newMockServer(t, map[string]any{
+	srv := newMockServer(t, map[string]interface{}{
 		parseEndpoint: &ParsumeError{StatusCode: 400, Message: "Unsupported file type", ErrorType: "Bad Request"},
 	})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	_, err := client.Parse(context.Background(), []byte("fake"))
+	_, err := client.Parse(context.Background(), FileFromBytes([]byte("fake"), "resume.pdf"))
 
 	var apiErr *ParsumeError
 	if !errors.As(err, &apiErr) {
@@ -397,13 +398,13 @@ func TestError400(t *testing.T) {
 }
 
 func TestError500(t *testing.T) {
-	srv := newMockServer(t, map[string]any{
+	srv := newMockServer(t, map[string]interface{}{
 		parseEndpoint: &ParsumeError{StatusCode: 500, Message: "Internal server error", ErrorType: "Internal Server Error"},
 	})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	_, err := client.Parse(context.Background(), []byte("fake"))
+	_, err := client.Parse(context.Background(), FileFromBytes([]byte("fake"), "resume.pdf"))
 
 	var apiErr *ParsumeError
 	if !errors.As(err, &apiErr) {
@@ -426,7 +427,7 @@ func TestCustomBaseURL(t *testing.T) {
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	_, err := client.Parse(context.Background(), []byte("fake"))
+	_, err := client.Parse(context.Background(), FileFromBytes([]byte("fake"), "resume.pdf"))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -446,7 +447,7 @@ func TestContextCancellation(t *testing.T) {
 	cancel() // Cancel immediately
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	_, err := client.Parse(ctx, []byte("fake"))
+	_, err := client.Parse(ctx, FileFromBytes([]byte("fake"), "resume.pdf"))
 	if err == nil {
 		t.Fatal("expected error from cancelled context")
 	}
@@ -491,7 +492,7 @@ func TestMatchIncludesJobDescription(t *testing.T) {
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	_, err := client.Match(context.Background(), []byte("fake pdf"), expectedJD)
+	_, err := client.Match(context.Background(), FileFromBytes([]byte("fake pdf"), "resume.pdf"), expectedJD)
 	if err != nil {
 		t.Fatalf("Match() error: %v", err)
 	}
@@ -522,7 +523,7 @@ func TestParseFilePathSendsCorrectFilename(t *testing.T) {
 
 	path := createTestFile(t)
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	_, err := client.Parse(context.Background(), path)
+	_, err := client.Parse(context.Background(), FileFromPath(path))
 	if err != nil {
 		t.Fatalf("Parse() error: %v", err)
 	}
@@ -542,7 +543,7 @@ func TestAuthHeaderSent(t *testing.T) {
 	defer srv.Close()
 
 	client := NewClient("parsume_mykey123", WithBaseURL(srv.URL))
-	_, err := client.Parse(context.Background(), []byte("fake"))
+	_, err := client.Parse(context.Background(), FileFromBytes([]byte("fake"), "resume.pdf"))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -552,11 +553,11 @@ func TestAuthHeaderSent(t *testing.T) {
 }
 
 func TestFilePathNotFound(t *testing.T) {
-	srv := newMockServer(t, map[string]any{})
+	srv := newMockServer(t, map[string]interface{}{})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL))
-	_, err := client.Parse(context.Background(), "/nonexistent/file.pdf")
+	_, err := client.Parse(context.Background(), FileFromPath("/nonexistent/file.pdf"))
 	if err == nil {
 		t.Fatal("expected error for nonexistent file")
 	}
@@ -577,11 +578,11 @@ func TestWithHTTPClient(t *testing.T) {
 
 func TestBaseURLTrailingSlashStripped(t *testing.T) {
 	fixture := parseFixture()
-	srv := newMockServer(t, map[string]any{parseEndpoint: fixture})
+	srv := newMockServer(t, map[string]interface{}{parseEndpoint: fixture})
 	defer srv.Close()
 
 	client := NewClient("parsume_test", WithBaseURL(srv.URL+"///"))
-	result, err := client.Parse(context.Background(), []byte("fake"))
+	result, err := client.Parse(context.Background(), FileFromBytes([]byte("fake"), "resume.pdf"))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

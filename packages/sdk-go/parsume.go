@@ -1,10 +1,10 @@
 // Package parsume provides the official Go SDK for the Parsume resume analysis API.
 //
 // Create a client with NewClient and call Parse, Match, Gaps, or Score to analyze resumes.
-// File inputs accept a file path (string), io.Reader, or []byte.
+// File inputs are created with FileFromPath, FileFromReader, or FileFromBytes.
 //
 //	client := parsume.NewClient("parsume_xxx")
-//	parsed, err := client.Parse(ctx, "resume.pdf")
+//	parsed, err := client.Parse(ctx, parsume.FileFromPath("resume.pdf"))
 package parsume
 
 import "net/http"
