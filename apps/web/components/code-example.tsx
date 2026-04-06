@@ -37,23 +37,29 @@ print(parsed.skills.technical)`;
 const goExample = `package main
 
 import (
-  "context"
-  "fmt"
-  "log"
+	"context"
+	"fmt"
+	"log"
 
-  "github.com/ar1elk/parsume/packages/sdk-go"
+	"github.com/ar1elk/parsume/packages/sdk-go"
 )
 
 func main() {
-  client := parsume.NewClient("YOUR_API_KEY")
+	client, err := parsume.NewClient("YOUR_API_KEY")
+	if err != nil {
+		log.Fatal(err)
+	}
 
-  parsed, err := client.Parse(context.Background(), "resume.pdf")
-  if err != nil {
-    log.Fatal(err)
-  }
+	parsed, err := client.Parse(
+		context.Background(),
+		parsume.FileFromPath("resume.pdf"),
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
 
-  fmt.Println(*parsed.PersonalInfo.FullName)
-  fmt.Println(parsed.Skills.Technical)
+	fmt.Println(*parsed.PersonalInfo.FullName)
+	fmt.Println(parsed.Skills.Technical)
 }`;
 
 const responseExample = `{
