@@ -28,7 +28,7 @@ import (
 const apiKeyEnvVar = "PARSUME_API_KEY"
 
 var supportedExtensions = map[string]bool{
-	".pdf": true, ".docx": true, ".doc": true,
+	".pdf": true, ".docx": true,
 }
 
 func main() {
@@ -51,7 +51,10 @@ func main() {
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
 
-	client := parsume.NewClient(*apiKey, parsume.WithBaseURL(*baseURL))
+	client, err := parsume.NewClient(*apiKey, parsume.WithBaseURL(*baseURL))
+	if err != nil {
+		log.Fatalf("Failed to create client: %v", err)
+	}
 
 	// Process existing files
 	processExisting(ctx, client, *dir)
@@ -76,6 +79,10 @@ func main() {
 				return
 			}
 			if event.Has(fsnotify.Create) && isSupportedFile(event.Name) {
+				info, err := os.Lstat(event.Name)
+				if err != nil || info.Mode()&os.ModeSymlink != 0 {
+					continue
+				}
 				analyzeResume(ctx, client, event.Name)
 			}
 		case err, ok := <-watcher.Errors:

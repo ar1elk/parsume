@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"mime"
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
@@ -23,6 +22,7 @@ type Client struct {
 
 // FileInput represents a resume file to be sent to the API.
 // Create one using FileFromPath, FileFromReader, or FileFromBytes.
+// A FileInput is single-use: after passing it to an API method, it must not be reused.
 type FileInput struct {
 	reader   io.Reader
 	filename string
@@ -83,7 +83,7 @@ func (c *Client) Score(ctx context.Context, file FileInput) (*ScoreResponse, err
 	return &result, nil
 }
 
-// resolveFile prepares the FileInput for reading, opening the file if it's a path-only input.
+// resolve prepares the FileInput for reading, opening the file if it's a path-only input.
 func (f *FileInput) resolve() error {
 	if f.reader != nil {
 		return nil
@@ -99,26 +99,34 @@ func (f *FileInput) resolve() error {
 	return nil
 }
 
-// detectMIMEType returns the MIME type for the file's extension, or an error if unknown.
-func detectMIMEType(filename string) (string, error) {
-	mimeType := mime.TypeByExtension(filepath.Ext(filename))
-	if mimeType == "" {
-		return "", fmt.Errorf("parsume: unsupported file extension %q; expected .pdf or .docx", filepath.Ext(filename))
+// mimeTypeForFile returns the MIME type for the file's extension using the hardcoded allowlist.
+func mimeTypeForFile(filename string) (string, error) {
+	ext := filepath.Ext(filename)
+	mimeType, ok := allowedMIMETypes[ext]
+	if !ok {
+		return "", fmt.Errorf("parsume: unsupported file extension %q; expected .pdf or .docx", ext)
 	}
 	return mimeType, nil
 }
 
 // writeMultipartBody streams the multipart form data to the pipe writer.
+// It closes the pipe writer when done (with nil on success, or with the error on failure).
 func writeMultipartBody(pw *io.PipeWriter, writer *multipart.Writer, file *FileInput, jobDescription string) {
-	defer pw.Close()
+	err := writeMultipartBodyInner(writer, file, jobDescription)
 	if file.closer != nil {
-		defer file.closer.Close()
+		file.closer.Close()
 	}
-
-	mimeType, err := detectMIMEType(file.filename)
 	if err != nil {
 		pw.CloseWithError(err)
-		return
+	} else {
+		pw.Close()
+	}
+}
+
+func writeMultipartBodyInner(writer *multipart.Writer, file *FileInput, jobDescription string) error {
+	mimeType, err := mimeTypeForFile(file.filename)
+	if err != nil {
+		return err
 	}
 
 	h := make(textproto.MIMEHeader)
@@ -126,31 +134,24 @@ func writeMultipartBody(pw *io.PipeWriter, writer *multipart.Writer, file *FileI
 	h.Set("Content-Type", mimeType)
 	part, err := writer.CreatePart(h)
 	if err != nil {
-		pw.CloseWithError(err)
-		return
+		return err
 	}
 
 	if _, err := io.Copy(part, file.reader); err != nil {
-		pw.CloseWithError(err)
-		return
+		return err
 	}
 
 	if jobDescription != "" {
 		if err := writer.WriteField(jobDescriptionFieldName, jobDescription); err != nil {
-			pw.CloseWithError(err)
-			return
+			return err
 		}
 	}
 
-	if err := writer.Close(); err != nil {
-		pw.CloseWithError(err)
-		return
-	}
+	return writer.Close()
 }
 
 // decodeResponse reads the response body and unmarshals it into result, or returns a ParsumeError.
-func decodeResponse(resp *http.Response, result interface{}) error {
-	const maxResponseSize = 10 << 20
+func decodeResponse(resp *http.Response, result any) error {
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseSize))
 	if err != nil {
 		return fmt.Errorf("parsume: failed to read response: %w", err)
@@ -176,7 +177,7 @@ func decodeResponse(resp *http.Response, result interface{}) error {
 	return nil
 }
 
-func (c *Client) post(ctx context.Context, endpoint string, file FileInput, jobDescription string, result interface{}) error {
+func (c *Client) post(ctx context.Context, endpoint string, file FileInput, jobDescription string, result any) error {
 	if err := file.resolve(); err != nil {
 		return err
 	}
@@ -189,14 +190,17 @@ func (c *Client) post(ctx context.Context, endpoint string, file FileInput, jobD
 	url := c.baseURL + endpoint
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, pr)
 	if err != nil {
+		pr.Close()
 		return fmt.Errorf("parsume: failed to create request: %w", err)
 	}
 
 	req.Header.Set(authHeader, bearerPrefix+" "+c.apiKey)
 	req.Header.Set("Content-Type", writer.FormDataContentType())
+	req.Header.Set("User-Agent", userAgent)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
+		pr.Close()
 		return fmt.Errorf("parsume: request failed: %w", err)
 	}
 	defer resp.Body.Close()
