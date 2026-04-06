@@ -14,9 +14,9 @@ jobs:
     steps:
       - name: Trigger Railway deploy
         run: |
-          response=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$RAILWAY_DEPLOY_WEBHOOK")
+          response=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X POST "$RAILWAY_DEPLOY_WEBHOOK")
           if [ "$response" != "200" ]; then
-            echo "Railway deploy trigger failed with status $response"
+            echo "::error::Railway deploy trigger failed with HTTP $response"
             exit 1
           fi
           echo "Railway deploy triggered successfully"
