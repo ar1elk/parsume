@@ -130,7 +130,7 @@ export class PlanService {
     const channel = this.supabase.channel(channelName);
 
     await new Promise<void>((resolve, reject) => {
-      channel.subscribe((status) => {
+      channel.subscribe((status: string) => {
         if (status === 'SUBSCRIBED') resolve();
         else if (status === 'CHANNEL_ERROR') reject(new Error('channel error'));
       });
@@ -142,6 +142,6 @@ export class PlanService {
       payload: { logId },
     });
 
-    this.supabase.removeChannel(channel);
+    await this.supabase.removeChannel(channel);
   }
 }
