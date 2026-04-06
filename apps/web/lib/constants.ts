@@ -3,6 +3,8 @@ export const ROOT_PATH = '/';
 export const LAYOUT_TYPE = 'layout' as const;
 export const RECOVERY_TYPE = 'recovery';
 
+export const SUPABASE_SCHEMA = 'parsume' as const;
+
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
 

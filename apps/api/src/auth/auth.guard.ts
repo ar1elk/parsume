@@ -6,8 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from 'src/types/database.types';
+import type { TypedSupabaseClient } from 'src/types/database.types';
 import {
   BEARER_PREFIX,
   BEARER_PREFIX_LENGTH,
@@ -27,7 +26,7 @@ import { IS_PUBLIC_KEY } from './public.decorator';
 export class AuthGuard implements CanActivate {
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database>,
+    private readonly supabase: TypedSupabaseClient,
     private readonly reflector: Reflector,
     private readonly apiKeysService: ApiKeysService,
   ) {}

@@ -3,10 +3,9 @@ import {
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import { PlanService } from 'src/plan/plan.service';
-import type { Database } from 'src/types/database.types';
+import type { TypedSupabaseClient } from 'src/types/database.types';
 import { USAGE_QUERY_FAILED } from './usage.constants';
 import type { UsageResponse } from './usage.types';
 
@@ -14,7 +13,7 @@ import type { UsageResponse } from './usage.types';
 export class UsageService {
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database>,
+    private readonly supabase: TypedSupabaseClient,
     private readonly planService: PlanService,
   ) {}
 

@@ -7,8 +7,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from 'src/types/database.types';
+import { createClient } from '@supabase/supabase-js';
+import type { TypedSupabaseClient } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import {
   ACCOUNT_DELETE_FAILED,
@@ -26,7 +26,7 @@ export class AccountService {
 
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database>,
+    private readonly supabase: TypedSupabaseClient,
     private readonly config: ConfigService,
   ) {
     this.supabaseUrl = this.config.get<string>('SUPABASE_URL') as string;

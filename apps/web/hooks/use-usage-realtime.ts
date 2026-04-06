@@ -1,12 +1,12 @@
 'use client';
 
 import {
-  SUPABASE_SCHEMA,
   USAGE_LOGS_TABLE,
   USAGE_REALTIME_CHANNEL,
   USAGE_ROLLBACK_CHANNEL,
   USAGE_ROLLBACK_EVENT,
 } from '@/app/(protected)/dashboard/consts';
+import { SUPABASE_SCHEMA } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/client';
 import type {
   RealtimeChannel,

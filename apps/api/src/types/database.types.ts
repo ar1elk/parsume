@@ -33,7 +33,7 @@ export type Database = {
       [_ in never]: never;
     };
   };
-  public: {
+  parsume: {
     Tables: {
       account_deletions: {
         Row: {
@@ -194,7 +194,7 @@ type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
 
 type DefaultSchema = DatabaseWithoutInternals[Extract<
   keyof Database,
-  'public'
+  'parsume'
 >];
 
 export type Tables<
@@ -314,7 +314,16 @@ export const Constants = {
   graphql_public: {
     Enums: {},
   },
-  public: {
+  parsume: {
     Enums: {},
   },
 } as const;
+
+export type { SupabaseClient as SupabaseClientBase } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { SUPABASE_SCHEMA } from 'src/consts';
+
+export type TypedSupabaseClient = SupabaseClient<
+  Database,
+  typeof SUPABASE_SCHEMA
+>;
