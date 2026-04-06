@@ -7,8 +7,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from 'src/types/database.types';
+import type { TypedSupabaseClient } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN, SUPABASE_NOT_FOUND_CODE } from 'src/consts';
 import {
   API_KEY_PREFIX,
@@ -35,7 +34,7 @@ import type {
 export class ApiKeysService {
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database, 'parsume'>,
+    private readonly supabase: TypedSupabaseClient,
   ) {}
 
   private hashKey(rawKey: string): string {

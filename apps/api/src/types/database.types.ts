@@ -318,3 +318,12 @@ export const Constants = {
     Enums: {},
   },
 } as const;
+
+export type { SupabaseClient as SupabaseClientBase } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { SUPABASE_SCHEMA } from 'src/consts';
+
+export type TypedSupabaseClient = SupabaseClient<
+  Database,
+  typeof SUPABASE_SCHEMA
+>;

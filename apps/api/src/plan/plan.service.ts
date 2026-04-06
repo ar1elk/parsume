@@ -5,8 +5,7 @@ import {
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from 'src/types/database.types';
+import type { TypedSupabaseClient } from 'src/types/database.types';
 import { SUPABASE_CLIENT_TOKEN, SUPABASE_NOT_FOUND_CODE } from 'src/consts';
 import {
   PLAN_LOOKUP_FAILED,
@@ -29,7 +28,7 @@ export class PlanService {
 
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
-    private readonly supabase: SupabaseClient<Database, 'parsume'>,
+    private readonly supabase: TypedSupabaseClient,
   ) {}
 
   async getUserPlan(userId: string): Promise<UserPlanRow> {

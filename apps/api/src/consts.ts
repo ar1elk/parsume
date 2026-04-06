@@ -38,6 +38,7 @@ export const TEXT_RESOLVER_TOKEN = 'TEXT_RESOLVER';
 
 export const DOCUMENT_SERVICE_TOKEN = 'DOCUMENT_SERVICE';
 export const SUPABASE_CLIENT_TOKEN = 'SUPABASE_CLIENT';
+export const SUPABASE_SCHEMA = 'parsume' as const;
 
 export const BEARER_PREFIX = 'Bearer ';
 export const BEARER_PREFIX_LENGTH = 7;

@@ -124,5 +124,7 @@ export const PLAN_PRICING: Record<PlanTier, PlanPricing> = {
 };
 
 import type { Database } from 'src/types/database.types';
+import { SUPABASE_SCHEMA } from 'src/consts';
 
-export type UserPlanRow = Database['parsume']['Tables']['user_plans']['Row'];
+export type UserPlanRow =
+  Database[typeof SUPABASE_SCHEMA]['Tables']['user_plans']['Row'];

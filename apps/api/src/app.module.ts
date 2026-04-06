@@ -21,6 +21,7 @@ import {
   PDF_MIME_TYPE,
   REDIS_CLIENT_TOKEN,
   SUPABASE_CLIENT_TOKEN,
+  SUPABASE_SCHEMA,
   TEXT_RESOLVER_TOKEN,
   THROTTLE_LIMIT,
   THROTTLE_TTL_MS,
@@ -87,10 +88,10 @@ const DEVELOPMENT_ENV = 'development';
     {
       provide: SUPABASE_CLIENT_TOKEN,
       useFactory: (config: ConfigService) =>
-        createClient<Database, 'parsume'>(
+        createClient<Database, typeof SUPABASE_SCHEMA>(
           config.get<string>('SUPABASE_URL') as string,
           config.get<string>('SUPABASE_SERVICE_ROLE_KEY') as string,
-          { db: { schema: 'parsume' } },
+          { db: { schema: SUPABASE_SCHEMA } },
         ),
       inject: [ConfigService],
     },

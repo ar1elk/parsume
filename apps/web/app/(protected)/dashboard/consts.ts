@@ -7,7 +7,6 @@ export const USAGE_REALTIME_CHANNEL = 'usage_realtime';
 export const USAGE_ROLLBACK_CHANNEL = 'usage_rollback';
 export const USAGE_ROLLBACK_EVENT = 'usage_rollback';
 export const USAGE_LOGS_TABLE = 'usage_logs';
-export const SUPABASE_SCHEMA = 'parsume';
 
 export const PLAN_DISPLAY_NAMES: Record<string, string> = Object.fromEntries(
   PLANS.map((plan) => [plan.tier, plan.name]),
