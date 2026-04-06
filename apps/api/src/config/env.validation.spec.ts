@@ -5,6 +5,7 @@ const VALID_BASE = {
   SUPABASE_URL: 'https://abc.supabase.co',
   SUPABASE_SERVICE_ROLE_KEY: 'service-role-key-value',
   SUPABASE_ANON_KEY: 'anon-key-value',
+  REDIS_URL: 'redis://localhost:6379',
 };
 
 describe('validate (env.validation)', () => {
@@ -87,6 +88,19 @@ describe('validate (env.validation)', () => {
     it('should throw when SUPABASE_URL is missing', () => {
       const config = {
         SUPABASE_SERVICE_ROLE_KEY: 'service-role-key-value',
+        SUPABASE_ANON_KEY: 'anon-key-value',
+        REDIS_URL: 'redis://localhost:6379',
+        NODE_ENV: 'production',
+        ANTHROPIC_API_KEY: 'sk-ant-test',
+      };
+
+      expect(() => validate(config)).toThrow('Environment validation failed');
+    });
+
+    it('should throw when REDIS_URL is missing', () => {
+      const config = {
+        ...VALID_BASE,
+        REDIS_URL: undefined,
         NODE_ENV: 'production',
         ANTHROPIC_API_KEY: 'sk-ant-test',
       };
@@ -97,6 +111,8 @@ describe('validate (env.validation)', () => {
     it('should throw when SUPABASE_SERVICE_ROLE_KEY is missing', () => {
       const config = {
         SUPABASE_URL: 'https://abc.supabase.co',
+        SUPABASE_ANON_KEY: 'anon-key-value',
+        REDIS_URL: 'redis://localhost:6379',
         NODE_ENV: 'production',
         ANTHROPIC_API_KEY: 'sk-ant-test',
       };

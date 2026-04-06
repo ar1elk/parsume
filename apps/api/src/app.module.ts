@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Anthropic from '@anthropic-ai/sdk';
-import { Logger, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -33,7 +33,6 @@ import { GeminiService } from './gemini/gemini.service';
 import { HealthController } from './health/health.controller';
 import { getMaxFileSizeBytes } from './helpers';
 import { PlanGuard } from './plan/plan.guard';
-import { InMemoryRateLimitService } from './plan/in-memory-rate-limit.service';
 import {
   RATE_LIMITER_TOKEN,
   REDIS_MAX_RETRIES_PER_REQUEST,
@@ -130,8 +129,7 @@ const DEVELOPMENT_ENV = 'development';
     {
       provide: REDIS_CLIENT_TOKEN,
       useFactory: async (config: ConfigService) => {
-        const redisUrl = config.get<string>('REDIS_URL');
-        if (!redisUrl) return null;
+        const redisUrl = config.get<string>('REDIS_URL') as string;
         const redis = new Redis(redisUrl, {
           maxRetriesPerRequest: REDIS_MAX_RETRIES_PER_REQUEST,
           lazyConnect: true,
@@ -148,17 +146,7 @@ const DEVELOPMENT_ENV = 'development';
     },
     {
       provide: RATE_LIMITER_TOKEN,
-      useFactory: (redis: Redis | null) => {
-        const logger = new Logger('RateLimiter');
-        if (redis) {
-          logger.log('Using Redis for rate limiting');
-          return new RedisRateLimitService(redis);
-        }
-        logger.warn(
-          'REDIS_URL not configured — using in-memory rate limiting (not suitable for multi-instance)',
-        );
-        return new InMemoryRateLimitService();
-      },
+      useFactory: (redis: Redis) => new RedisRateLimitService(redis),
       inject: [REDIS_CLIENT_TOKEN],
     },
     DocumentService,
