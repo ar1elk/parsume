@@ -13,15 +13,13 @@ const curlExample = `curl -X POST https://api.parsume.com/resume/parse \\
   -F "resume=@resume.pdf"`;
 
 const nodeExample = `import { Parsume } from "@parsume/sdk";
-import { readFileSync } from "fs";
 
 const client = new Parsume({
   apiKey: "YOUR_API_KEY",
 });
 
 const parsed = await client.parse({
-  file: readFileSync("resume.pdf"),
-  filename: "resume.pdf",
+  file: "resume.pdf",
 });
 
 console.log(parsed.personal_info?.full_name);
@@ -47,10 +45,14 @@ import (
 )
 
 func main() {
-	client := parsume.NewClient("YOUR_API_KEY")
+	client, err := parsume.NewClient("YOUR_API_KEY")
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	parsed, err := client.Parse(
-		context.Background(), "resume.pdf",
+		context.Background(),
+		parsume.FileFromPath("resume.pdf"),
 	)
 	if err != nil {
 		log.Fatal(err)

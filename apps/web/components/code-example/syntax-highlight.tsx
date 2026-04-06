@@ -93,8 +93,7 @@ function highlightCode(line: string): React.ReactNode[] {
       '<string>$1$2</string>',
     )
     .replace(/('POST')|(\"POST\")/g, '<string>$1$2</string>')
-    .replace(/(\"@parsume\/sdk\")|(\"resume\.pdf\")/g, '<string>$1$2</string>')
-    .replace(/(\"fs\")/g, '<string>$1</string>');
+    .replace(/(\"@parsume\/sdk\")|(\"resume\.pdf\")/g, '<string>$1$2</string>');
 
   return parseHighlighted(highlighted);
 }
