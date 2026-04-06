@@ -96,7 +96,7 @@ export default function Hero({ user }: HeroProps) {
             <span className="hidden sm:inline" aria-hidden="true">
               |
             </span>
-            <span>Structured JSON in seconds</span>
+            <span>Four powerful endpoints</span>
           </motion.div>
         </div>
       </motion.div>

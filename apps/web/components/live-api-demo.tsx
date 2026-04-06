@@ -192,7 +192,7 @@ export default function LiveApiDemo() {
               See it in action
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Four endpoints. Structured JSON in seconds.
+              Four powerful endpoints
             </p>
           </div>
         </ScrollReveal>
