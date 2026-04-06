@@ -1,4 +1,4 @@
-export type TabKey = 'curl' | 'node' | 'python' | 'response';
+export type TabKey = 'curl' | 'node' | 'python' | 'go' | 'response';
 
 export interface TabDefinition {
   key: TabKey;
