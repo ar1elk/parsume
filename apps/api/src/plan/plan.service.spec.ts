@@ -14,9 +14,11 @@ const mockFrom = jest.fn();
 const mockRpc = jest.fn();
 const mockSend = jest.fn().mockResolvedValue('ok');
 const mockRemoveChannel = jest.fn();
-const mockSubscribe = jest.fn().mockImplementation((cb: (status: string) => void) => {
-  cb('SUBSCRIBED');
-});
+const mockSubscribe = jest
+  .fn()
+  .mockImplementation((cb: (status: string) => void) => {
+    cb('SUBSCRIBED');
+  });
 const mockChannel = jest.fn().mockReturnValue({
   send: mockSend,
   subscribe: mockSubscribe,
