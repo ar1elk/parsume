@@ -50,10 +50,9 @@ export class EnvironmentVariables {
   @IsString()
   NODE_ENV?: string;
 
-  @IsOptional()
   @IsString()
   @IsNotEmpty()
-  REDIS_URL?: string;
+  REDIS_URL: string;
 }
 
 export function validate(

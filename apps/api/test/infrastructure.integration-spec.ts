@@ -762,6 +762,7 @@ describe('Environment validation (E2E-118–124)', () => {
     SUPABASE_URL: 'https://abc.supabase.co',
     SUPABASE_SERVICE_ROLE_KEY: 'service-role-key-value',
     SUPABASE_ANON_KEY: 'anon-key-value',
+    REDIS_URL: 'redis://localhost:6379',
   };
 
   // E2E-118: missing SUPABASE_URL throws on startup
@@ -769,6 +770,8 @@ describe('Environment validation (E2E-118–124)', () => {
     expect(() =>
       validate({
         SUPABASE_SERVICE_ROLE_KEY: 'key',
+        SUPABASE_ANON_KEY: 'anon-key-value',
+        REDIS_URL: 'redis://localhost:6379',
         NODE_ENV: 'production',
         ANTHROPIC_API_KEY: 'sk-ant-test',
       }),
@@ -780,6 +783,8 @@ describe('Environment validation (E2E-118–124)', () => {
     expect(() =>
       validate({
         SUPABASE_URL: 'https://abc.supabase.co',
+        SUPABASE_ANON_KEY: 'anon-key-value',
+        REDIS_URL: 'redis://localhost:6379',
         NODE_ENV: 'production',
         ANTHROPIC_API_KEY: 'sk-ant-test',
       }),
@@ -828,8 +833,8 @@ describe('Environment validation (E2E-118–124)', () => {
     expect(result).toBeDefined();
   });
 
-  // E2E-124: optional fields (PORT, MAX_FILE_SIZE_MB, REDIS_URL) are accepted
-  it('accepts optional PORT, MAX_FILE_SIZE_MB, and REDIS_URL', () => {
+  // E2E-124: optional fields (PORT, MAX_FILE_SIZE_MB) are accepted
+  it('accepts optional PORT and MAX_FILE_SIZE_MB', () => {
     const result = validate({
       ...VALID_BASE,
       NODE_ENV: 'production',
