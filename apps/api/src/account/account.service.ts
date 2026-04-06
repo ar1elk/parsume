@@ -78,7 +78,7 @@ export class AccountService {
     });
 
     // TODO: Cancel active subscription via BillingService before deletion
-    // when payment processor (Paddle) is integrated.
+    // when payment processor (Polar) is integrated.
 
     // Supabase admin deleteUser cascades to all tables with
     // ON DELETE CASCADE (user_plans, usage_logs, api_keys)
