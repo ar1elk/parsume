@@ -4,6 +4,8 @@ import Header from '@/components/header';
 import Hero from '@/components/hero';
 import Features from '@/components/features';
 import HowItWorks from '@/components/how-it-works';
+import LiveApiDemo from '@/components/live-api-demo';
+import LiveEventsFeed from '@/components/live-events-feed';
 import CodeExample from '@/components/code-example';
 import Pricing from '@/components/pricing';
 import FAQ from '@/components/faq';
@@ -30,8 +32,10 @@ export default async function Home() {
       <Header user={user} />
       <main id="main-content" className="flex-1">
         <Hero user={user} />
+        <LiveApiDemo />
         <Features />
         <HowItWorks />
+        <LiveEventsFeed />
         <CodeExample />
         <Pricing user={user} currentPlanTier={currentPlanTier} />
         <FAQ />
