@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,9 +15,18 @@ import {
   ENDPOINTS,
   NODE_INSTALL,
   PYTHON_INSTALL,
+  GO_INSTALL,
   NODE_EXAMPLE,
   PYTHON_EXAMPLE,
+  GO_EXAMPLE,
+  SDK_NAV,
 } from './constants';
+
+export const metadata: Metadata = {
+  title: 'API Quickstart - Parsume',
+  description:
+    'Get up and running with the Parsume resume analysis API in under 5 minutes.',
+};
 
 export default function DocsPage() {
   return (
@@ -48,7 +58,7 @@ export default function DocsPage() {
         <div className="space-y-12">
           <section>
             <h2 className="mb-4 text-xl font-semibold">1. Install the SDK</h2>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base">Node.js</CardTitle>
@@ -66,6 +76,16 @@ export default function DocsPage() {
                 <CardContent>
                   <code className="block rounded bg-muted p-3 font-mono text-sm">
                     {PYTHON_INSTALL}
+                  </code>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Go</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <code className="block rounded bg-muted p-3 font-mono text-sm">
+                    {GO_INSTALL}
                   </code>
                 </CardContent>
               </Card>
@@ -108,7 +128,32 @@ export default function DocsPage() {
                   </pre>
                 </CardContent>
               </Card>
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Go</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <pre className="overflow-x-auto rounded bg-muted p-4 font-mono text-sm leading-relaxed">
+                    {GO_EXAMPLE}
+                  </pre>
+                </CardContent>
+              </Card>
             </div>
+            <p className="mt-4 text-sm text-muted-foreground">
+              See the full SDK documentation for all endpoints and advanced
+              usage:{' '}
+              {SDK_NAV.map((sdk, i) => (
+                <span key={sdk.href}>
+                  {i > 0 && ', '}
+                  <Link
+                    href={sdk.href}
+                    className="text-primary underline underline-offset-4 hover:text-primary/80"
+                  >
+                    {sdk.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
           </section>
 
           <section id="api-reference">
