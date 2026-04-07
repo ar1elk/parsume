@@ -64,7 +64,7 @@ export default function DocsPage() {
                   <CardTitle className="text-base">Node.js</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <code className="block rounded bg-muted p-3 font-mono text-sm">
+                  <code className="block overflow-x-auto rounded bg-muted p-3 font-mono text-sm">
                     {NODE_INSTALL}
                   </code>
                 </CardContent>
@@ -74,7 +74,7 @@ export default function DocsPage() {
                   <CardTitle className="text-base">Python</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <code className="block rounded bg-muted p-3 font-mono text-sm">
+                  <code className="block overflow-x-auto rounded bg-muted p-3 font-mono text-sm">
                     {PYTHON_INSTALL}
                   </code>
                 </CardContent>
@@ -84,7 +84,7 @@ export default function DocsPage() {
                   <CardTitle className="text-base">Go</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <code className="block rounded bg-muted p-3 font-mono text-sm">
+                  <code className="block overflow-x-auto rounded bg-muted p-3 font-mono text-sm">
                     {GO_INSTALL}
                   </code>
                 </CardContent>
