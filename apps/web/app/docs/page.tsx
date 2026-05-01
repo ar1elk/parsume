@@ -15,10 +15,8 @@ import {
   ENDPOINTS,
   NODE_INSTALL,
   PYTHON_INSTALL,
-  GO_INSTALL,
   NODE_EXAMPLE,
   PYTHON_EXAMPLE,
-  GO_EXAMPLE,
   SDK_NAV,
 } from './constants';
 
@@ -58,7 +56,7 @@ export default function DocsPage() {
         <div className="space-y-12">
           <section>
             <h2 className="mb-4 text-xl font-semibold">1. Install the SDK</h2>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2">
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base">Node.js</CardTitle>
@@ -76,16 +74,6 @@ export default function DocsPage() {
                 <CardContent>
                   <code className="block overflow-x-auto rounded bg-muted p-3 font-mono text-sm">
                     {PYTHON_INSTALL}
-                  </code>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Go</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <code className="block overflow-x-auto rounded bg-muted p-3 font-mono text-sm">
-                    {GO_INSTALL}
                   </code>
                 </CardContent>
               </Card>
@@ -125,16 +113,6 @@ export default function DocsPage() {
                 <CardContent>
                   <pre className="overflow-x-auto rounded bg-muted p-4 font-mono text-sm leading-relaxed">
                     {PYTHON_EXAMPLE}
-                  </pre>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Go</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <pre className="overflow-x-auto rounded bg-muted p-4 font-mono text-sm leading-relaxed">
-                    {GO_EXAMPLE}
                   </pre>
                 </CardContent>
               </Card>

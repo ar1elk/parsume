@@ -88,7 +88,7 @@ export default function Hero({ user }: HeroProps) {
             variants={fadeUp}
             className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm text-muted-foreground"
           >
-            <span>Node.js, Python &amp; Go SDKs</span>
+            <span>Node.js &amp; Python SDKs</span>
             <span className="hidden sm:inline" aria-hidden="true">
               |
             </span>

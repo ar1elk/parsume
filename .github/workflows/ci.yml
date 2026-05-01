@@ -91,26 +91,6 @@ jobs:
       - name: Build
         run: npm run build
 
-  sdk-go:
-    name: Go SDK - Build, Test
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: packages/sdk-go
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.21'
-
-      - name: Build
-        run: go build ./...
-
-      - name: Test
-        run: go test ./... -v
-
   sdk-node:
     name: Node SDK - Build
     runs-on: ubuntu-latest
