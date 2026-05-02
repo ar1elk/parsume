@@ -5,6 +5,7 @@ import {
   MISSING_AUTH_HEADER,
   MISSING_BEARER_TOKEN,
 } from 'src/exceptions';
+import { ApiKeysService } from 'src/api-keys/api-keys.service';
 import { AuthGuard } from './auth.guard';
 
 function createMockContext(
@@ -25,12 +26,18 @@ describe('AuthGuard', () => {
   let guard: AuthGuard;
   let mockGetUser: jest.Mock;
   let reflector: Reflector;
+  let mockApiKeysService: jest.Mocked<Pick<ApiKeysService, 'validateKey'>>;
 
   beforeEach(() => {
     mockGetUser = jest.fn();
     const mockSupabase = { auth: { getUser: mockGetUser } };
     reflector = new Reflector();
-    guard = new AuthGuard(mockSupabase as never, reflector);
+    mockApiKeysService = { validateKey: jest.fn() };
+    guard = new AuthGuard(
+      mockSupabase as never,
+      reflector,
+      mockApiKeysService as unknown as ApiKeysService,
+    );
   });
 
   it('should allow public routes', async () => {

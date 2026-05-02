@@ -35,11 +35,14 @@ export function useUsageRealtime({
   initialRequestsUsed,
 }: UseUsageRealtimeProps): UseUsageRealtimeReturn {
   const [requestsUsed, setRequestsUsed] = useState(initialRequestsUsed);
+  const [prevInitial, setPrevInitial] = useState(initialRequestsUsed);
 
-  // Reset when server-rendered value changes (e.g. navigation, router.refresh)
-  useEffect(() => {
+  // Reset when server-rendered value changes (e.g. navigation, router.refresh).
+  // Adjust state during render — recommended over useEffect for prop-derived resets.
+  if (initialRequestsUsed !== prevInitial) {
+    setPrevInitial(initialRequestsUsed);
     setRequestsUsed(initialRequestsUsed);
-  }, [initialRequestsUsed]);
+  }
 
   useEffect(() => {
     const supabase = createClient();
