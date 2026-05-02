@@ -132,6 +132,7 @@ Swagger UI at `/docs` is public and shows only the 4 resume endpoints. Internal 
 - **No placeholder links** — Every `href` must point to a real destination. Never use `href="#"`. If a page doesn't exist yet, either create it or remove the link.
 - **CI must pass before review** — Always verify the CI pipeline passes (format, lint, test, build) before marking a PR as ready for review. Fix any failures before notifying the reviewer.
 - **Always commit and push CLAUDE.md changes** — Whenever CLAUDE.md is modified, commit and push it immediately. Don't leave CLAUDE.md changes uncommitted.
+- **Keep the repo clean** — Before every commit, audit `git status` for untracked files that don't belong (build artifacts, IDE state, agent state, local caches, language version pins, virtualenvs, etc.). Either delete them or add a matching pattern to `.gitignore`. Never let unneeded files reach the repo. Run `git ls-files | grep -E "egg-info|__pycache__|\\.log$|\\.venv|coverage"` periodically to catch tracked junk that should be ignored.
 
 ## Frontend Architecture
 
