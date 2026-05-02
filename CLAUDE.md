@@ -62,9 +62,28 @@ Runs on push/PR to `main` and `dev`:
 - `pro@example.com` — Pro tier (2000/month)
 - `enterprise@example.com` — Business tier (6000/month)
 
-### Billing
+### Billing — Polar.sh (Merchant of Record)
 
-Payment processor has not been decided yet. Stripe has been removed. Billing controller and service are placeholders.
+Polar handles checkout, subscriptions, and tax/VAT compliance. Local dev uses Polar's `sandbox.polar.sh` environment.
+
+**Required env vars (apps/api/.env):**
+
+- `POLAR_ACCESS_TOKEN` — sandbox or production OAT
+- `POLAR_WEBHOOK_SECRET` — minted when adding a webhook endpoint in Polar dashboard
+- `POLAR_SERVER` — `sandbox` (dev) or `production` (prod)
+- `POLAR_PRODUCT_STARTER_PACK` / `POLAR_PRODUCT_STARTER` / `POLAR_PRODUCT_PRO` / `POLAR_PRODUCT_BUSINESS` — product IDs (per environment — sandbox and prod IDs differ)
+- `WEB_URL` — used for checkout success redirect
+
+**Webhook endpoint:** `POST <API_URL>/billing/webhook`. For local dev, expose via `ngrok http 3000` (or Polar CLI) and configure that URL in the sandbox dashboard.
+
+**Webhook events handled:** `order.paid`, `order.refunded`, `subscription.{created,active,updated,canceled,revoked,uncanceled}`. Idempotency via `parsume.polar_webhook_events` keyed on the Standard Webhooks `webhook-id` header. Signature verification uses `@polar-sh/sdk/webhooks.validateEvent`.
+
+**Plan lifecycle:**
+
+- Starter pack purchase (`order.paid` + `billing_reason=purchase`) → upgrade tier, set 50 lifetime quota, auto-generate default API key.
+- Starter / Pro / Business subscription (`subscription.created` / `.active`) → set tier + monthly quota + overage rate.
+- `subscription.revoked` → hard downgrade to UNPAID.
+- `subscription.canceled` → soft cancel (keep access until `current_period_end`).
 
 ### Services
 

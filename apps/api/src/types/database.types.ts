@@ -125,8 +125,8 @@ export type Database = {
           overage_cost_per_request: number | null;
           plan_tier: string;
           requests_per_month: number;
-          stripe_customer_id: string | null;
-          stripe_subscription_id: string | null;
+          polar_customer_id: string | null;
+          polar_subscription_id: string | null;
           subscription_status: string;
           total_requests: number | null;
           updated_at: string;
@@ -141,8 +141,8 @@ export type Database = {
           overage_cost_per_request?: number | null;
           plan_tier?: string;
           requests_per_month?: number;
-          stripe_customer_id?: string | null;
-          stripe_subscription_id?: string | null;
+          polar_customer_id?: string | null;
+          polar_subscription_id?: string | null;
           subscription_status?: string;
           total_requests?: number | null;
           updated_at?: string;
@@ -157,13 +157,31 @@ export type Database = {
           overage_cost_per_request?: number | null;
           plan_tier?: string;
           requests_per_month?: number;
-          stripe_customer_id?: string | null;
-          stripe_subscription_id?: string | null;
+          polar_customer_id?: string | null;
+          polar_subscription_id?: string | null;
           subscription_status?: string;
           total_requests?: number | null;
           updated_at?: string;
           user_id?: string;
           wallet_balance?: number;
+        };
+        Relationships: [];
+      };
+      polar_webhook_events: {
+        Row: {
+          webhook_id: string;
+          event_type: string;
+          processed_at: string;
+        };
+        Insert: {
+          webhook_id: string;
+          event_type: string;
+          processed_at?: string;
+        };
+        Update: {
+          webhook_id?: string;
+          event_type?: string;
+          processed_at?: string;
         };
         Relationships: [];
       };
