@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, ExternalLink, Terminal } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ExternalLink, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -19,6 +19,7 @@ import {
   PYTHON_EXAMPLE,
   SDK_NAV,
 } from './constants';
+import { RESPONSE_SHAPES } from './response-shapes';
 
 export const metadata: Metadata = {
   title: 'API Quickstart - Parsume',
@@ -144,10 +145,10 @@ export default function DocsPage() {
               <code className="text-sm">gaps</code> endpoints also require a{' '}
               <code className="text-sm">job_description</code> field.
             </p>
-            <div className="space-y-3">
+            <div className="space-y-4">
               {ENDPOINTS.map((endpoint) => (
-                <Card key={endpoint.path}>
-                  <CardHeader className="pb-2">
+                <Card key={endpoint.path} id={endpoint.id}>
+                  <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-base">
                       <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs text-primary">
                         {endpoint.method}
@@ -156,6 +157,20 @@ export default function DocsPage() {
                     </CardTitle>
                     <CardDescription>{endpoint.description}</CardDescription>
                   </CardHeader>
+                  <CardContent>
+                    <details className="group">
+                      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="h-4 w-4 transition-transform group-open:rotate-90"
+                        />
+                        Response shape
+                      </summary>
+                      <pre className="mt-2 overflow-x-auto rounded bg-muted p-4 font-mono text-xs leading-relaxed">
+                        {RESPONSE_SHAPES[endpoint.id]}
+                      </pre>
+                    </details>
+                  </CardContent>
                 </Card>
               ))}
             </div>

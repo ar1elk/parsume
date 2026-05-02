@@ -1,6 +1,6 @@
 /** Landing page Node.js example — verbatim from the website. */
 
-import { Parsume } from '../packages/sdk-node/dist/index.js';
+import { Parsume } from '../../packages/sdk-node/dist/index.js';
 import { readFileSync } from 'fs';
 
 const API_KEY = process.env.PARSUME_API_KEY ?? '';

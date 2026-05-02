@@ -10,7 +10,7 @@
  *   PARSUME_API_KEY=parsume_... node test-sdks/test-node.mjs
  */
 
-import { Parsume } from '../packages/sdk-node/dist/index.js';
+import { Parsume } from '../../packages/sdk-node/dist/index.js';
 import { existsSync } from 'fs';
 
 const API_KEY = process.env.PARSUME_API_KEY ?? '';

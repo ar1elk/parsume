@@ -6,6 +6,7 @@ export const SETUP_EXAMPLE = `import { Parsume } from '@parsume/sdk';
 
 const client = new Parsume({
   apiKey: process.env.PARSUME_API_KEY,
+  // baseUrl: 'https://custom-api-url.com', // optional, defaults to Parsume API
 });`;
 
 export const PARSE_EXAMPLE = `import { Parsume } from '@parsume/sdk';
@@ -18,9 +19,10 @@ const parsed = await client.parse({
   file: 'resume.pdf',
 });
 
-console.log(parsed.personal_info?.full_name);
-console.log(parsed.skills?.technical);
-console.log(parsed.experience);`;
+console.log(parsed.personal_info?.full_name);   // "Jane Doe"
+console.log(parsed.skills?.technical);          // ["TypeScript", "Python", "Go"]
+console.log(parsed.total_years_experience);     // 8
+console.log(parsed.seniority_level);            // "senior"`;
 
 export const MATCH_EXAMPLE = `const result = await client.match({
   file: 'resume.pdf',
@@ -30,9 +32,11 @@ export const MATCH_EXAMPLE = `const result = await client.match({
   \`,
 });
 
-console.log(result.match_score);
-console.log(result.matching_skills);
-console.log(result.missing_skills);`;
+console.log(result.overall_score);                            // 82
+console.log(result.verdict);                                  // "good_match"
+console.log(result.breakdown.skills.matched_skills);          // ["TypeScript", "React", ...]
+console.log(result.breakdown.skills.missing_required_skills); // ["Kubernetes"]
+console.log(result.recommendation);`;
 
 export const GAPS_EXAMPLE = `const gaps = await client.gaps({
   file: 'resume.pdf',
@@ -42,18 +46,25 @@ export const GAPS_EXAMPLE = `const gaps = await client.gaps({
   \`,
 });
 
-console.log(gaps.readiness);
-for (const gap of gaps.gaps) {
-  console.log(gap.skill, '-', gap.recommendation);
+console.log(gaps.overall_readiness);   // "3_6_months"
+console.log(gaps.total_gap_score);     // 25
+
+for (const gap of gaps.critical_gaps) {
+  console.log(gap.skill, '-', gap.how_to_bridge);
 }`;
 
 export const SCORE_EXAMPLE = `const score = await client.score({
   file: 'resume.pdf',
 });
 
-console.log(score.overall_score);
-for (const section of score.sections) {
-  console.log(section.name, section.score);
+console.log(score.overall_score);                   // 78
+console.log(score.grade);                           // "B"
+console.log(score.ats_friendly);                    // true
+console.log(score.section_scores.summary.score);    // 65
+console.log(score.section_scores.summary.issues);   // ["Too generic..."]
+
+for (const improvement of score.improvements) {
+  console.log(improvement.priority, improvement.suggestion);
 }`;
 
 export const ERROR_HANDLING_EXAMPLE = `import { Parsume, ParsumeError } from '@parsume/sdk';
