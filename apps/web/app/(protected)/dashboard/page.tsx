@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { listApiKeys, getUsage } from '@/lib/api-server';
-import type { ApiKeyListItem, UsageResponse } from '@/lib/api-server.types';
 import { getFlash } from '@/lib/flash';
 import { AUTH_ROUTES } from '@/lib/constants';
 import { PLAN_TIERS } from '@/lib/plans';
@@ -10,18 +9,6 @@ import DashboardHeader from './_components/dashboard-header';
 import UsageCard from './_components/usage-card';
 import ApiKeyList from './_components/api-key-list';
 import UnpaidCta from './_components/unpaid-cta';
-
-const DEFAULT_USAGE: UsageResponse = {
-  plan: 'unpaid',
-  requestsUsed: 0,
-  requestsLimit: 0,
-  isStarterPack: false,
-  periodStart: null,
-  periodEnd: null,
-  overageCount: 0,
-  overageCostPerRequest: null,
-  walletBalance: 0,
-};
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -35,14 +22,7 @@ export default async function DashboardPage() {
 
   const flash = await getFlash();
 
-  let usage: UsageResponse = DEFAULT_USAGE;
-  let keys: ApiKeyListItem[] = [];
-
-  try {
-    [usage, keys] = await Promise.all([getUsage(), listApiKeys()]);
-  } catch {
-    // API unavailable — render with defaults
-  }
+  const [usage, keys] = await Promise.all([getUsage(), listApiKeys()]);
 
   const isUnpaid = usage.plan === PLAN_TIERS.UNPAID;
 
