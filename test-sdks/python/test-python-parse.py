@@ -2,6 +2,7 @@ import dataclasses
 import json
 import os
 import sys
+from pathlib import Path
 
 from parsume import Parsume
 
@@ -10,8 +11,10 @@ if not API_KEY:
     print("Set PARSUME_API_KEY env var", file=sys.stderr)
     sys.exit(1)
 
+RESUME_PATH = Path(__file__).parent.parent / "resume.pdf"
+
 client = Parsume(api_key=API_KEY, base_url="http://localhost:3000")
 
-result = client.parse("test-sdks/resume.pdf")
+result = client.parse(str(RESUME_PATH))
 
 print(json.dumps(dataclasses.asdict(result), indent=2, default=str))

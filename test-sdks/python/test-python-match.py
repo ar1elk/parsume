@@ -2,6 +2,7 @@ import dataclasses
 import json
 import os
 import sys
+from pathlib import Path
 
 from parsume import Parsume
 
@@ -9,6 +10,8 @@ API_KEY = os.environ.get("PARSUME_API_KEY", "")
 if not API_KEY:
     print("Set PARSUME_API_KEY env var", file=sys.stderr)
     sys.exit(1)
+
+RESUME_PATH = Path(__file__).parent.parent / "resume.pdf"
 
 JOB_DESCRIPTION = """
 Senior Full-Stack Engineer - FinTech Startup
@@ -50,6 +53,6 @@ Nice to Have:
 
 client = Parsume(api_key=API_KEY, base_url="http://localhost:3000")
 
-result = client.match("test-sdks/resume.pdf", JOB_DESCRIPTION)
+result = client.match(str(RESUME_PATH), JOB_DESCRIPTION)
 
 print(json.dumps(dataclasses.asdict(result), indent=2, default=str))

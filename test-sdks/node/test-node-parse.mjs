@@ -1,6 +1,11 @@
 /** Landing page Node.js example — verbatim from the website. */
 
+import { fileURLToPath } from "url";
+import { dirname, resolve } from "path";
 import { Parsume } from "../../packages/sdk-node/dist/index.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const RESUME_PATH = resolve(__dirname, "../resume.pdf");
 
 const API_KEY = process.env.PARSUME_API_KEY ?? "";
 if (!API_KEY) {
@@ -14,7 +19,7 @@ const client = new Parsume({
 });
 
 const parsed = await client.parse({
-  file: "test-sdks/resume.pdf",
+  file: RESUME_PATH,
 });
 
 console.dir(parsed, { depth: null });

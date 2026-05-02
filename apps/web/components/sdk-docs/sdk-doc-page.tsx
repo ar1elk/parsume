@@ -5,12 +5,7 @@ import SdkSidebar from './sdk-sidebar';
 import CodeBlock from './code-block';
 import type { SdkPageProps } from './types';
 
-const ENDPOINT_EXAMPLES = [
-  { id: 'parse', exampleKey: 'parseExample' },
-  { id: 'match', exampleKey: 'matchExample' },
-  { id: 'gaps', exampleKey: 'gapsExample' },
-  { id: 'score', exampleKey: 'scoreExample' },
-] as const;
+type EndpointId = (typeof ENDPOINTS)[number]['id'];
 
 export default function SdkDocPage({
   sdkName,
@@ -25,11 +20,11 @@ export default function SdkDocPage({
   fileInputExample,
   asyncExample,
 }: SdkPageProps) {
-  const examples: Record<string, string> = {
-    parseExample,
-    matchExample,
-    gapsExample,
-    scoreExample,
+  const examplesById: Record<EndpointId, string> = {
+    parse: parseExample,
+    match: matchExample,
+    gaps: gapsExample,
+    score: scoreExample,
   };
 
   return (
@@ -77,27 +72,24 @@ export default function SdkDocPage({
             <section id="endpoints" className="space-y-8">
               <h2 className="text-xl font-semibold">Endpoints</h2>
 
-              {ENDPOINT_EXAMPLES.map(({ id, exampleKey }, i) => {
-                const endpoint = ENDPOINTS[i];
-                return (
-                  <Card key={id} id={id}>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2 text-base">
-                        <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs text-primary">
-                          {endpoint.method}
-                        </span>
-                        {endpoint.path}
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground">
-                        {endpoint.description}
-                      </p>
-                    </CardHeader>
-                    <CardContent>
-                      <CodeBlock code={examples[exampleKey]} />
-                    </CardContent>
-                  </Card>
-                );
-              })}
+              {ENDPOINTS.map((endpoint) => (
+                <Card key={endpoint.id} id={endpoint.id}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs text-primary">
+                        {endpoint.method}
+                      </span>
+                      {endpoint.path}
+                    </CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                      {endpoint.description}
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <CodeBlock code={examplesById[endpoint.id]} />
+                  </CardContent>
+                </Card>
+              ))}
             </section>
 
             <section id="file-inputs">
