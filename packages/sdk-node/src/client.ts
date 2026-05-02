@@ -21,6 +21,35 @@ const MIME_TYPES: Record<string, string> = {
   ".docx":
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
+const MIME_TO_EXT: Record<string, string> = {
+  "application/pdf": ".pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    ".docx",
+};
+
+/** Detect MIME type from file magic bytes. */
+function detectMime(bytes: Uint8Array): string | undefined {
+  // PDF: starts with %PDF
+  if (
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46
+  ) {
+    return "application/pdf";
+  }
+  // DOCX (ZIP): starts with PK\x03\x04
+  if (
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    bytes[2] === 0x03 &&
+    bytes[3] === 0x04
+  ) {
+    return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  }
+  return undefined;
+}
+
 import { ParsumeError } from "./errors";
 import type {
   ParsumeOptions,
@@ -90,7 +119,13 @@ export class Parsume {
     } else if (input.file instanceof Blob) {
       blob = input.file;
     } else {
-      blob = new Blob([new Uint8Array(input.file)]);
+      const bytes = new Uint8Array(input.file);
+      const mime = detectMime(bytes);
+      blob = new Blob([bytes], mime ? { type: mime } : undefined);
+      if (mime) {
+        const ext = MIME_TO_EXT[mime];
+        if (ext) filename = `resume${ext}`;
+      }
     }
 
     form.append(RESUME_FIELD_NAME, blob, filename);

@@ -10,12 +10,12 @@
  *   PARSUME_API_KEY=parsume_... node test-sdks/test-node.mjs
  */
 
-import { Parsume } from '../packages/sdk-node/dist/index.js';
-import { existsSync } from 'fs';
+import { Parsume } from "../../packages/sdk-node/dist/index.js";
+import { existsSync } from "fs";
 
-const API_KEY = process.env.PARSUME_API_KEY ?? '';
-const BASE_URL = process.env.PARSUME_BASE_URL ?? 'http://localhost:3000';
-const RESUME_PATH = process.env.RESUME_PATH ?? 'test-sdks/resume.pdf';
+const API_KEY = process.env.PARSUME_API_KEY ?? "";
+const BASE_URL = process.env.PARSUME_BASE_URL ?? "http://localhost:3000";
+const RESUME_PATH = process.env.RESUME_PATH ?? "test-sdks/resume.pdf";
 
 const JOB_DESCRIPTION = `
 We are looking for a Senior Software Engineer with 5+ years of experience
@@ -28,9 +28,9 @@ agile methodologies are required. Experience with AI/ML is a plus.
 // ── Helpers ───────────────────────────────────────────
 
 function printSection(title) {
-  console.log(`\n${'═'.repeat(60)}`);
+  console.log(`\n${"═".repeat(60)}`);
   console.log(`  ${title}`);
-  console.log('═'.repeat(60));
+  console.log("═".repeat(60));
 }
 
 function printResponse(data) {
@@ -40,15 +40,15 @@ function printResponse(data) {
 // ── Validation ────────────────────────────────────────
 
 if (!API_KEY) {
-  console.error('ERROR: Set PARSUME_API_KEY environment variable');
-  console.error('  export PARSUME_API_KEY=parsume_...');
+  console.error("ERROR: Set PARSUME_API_KEY environment variable");
+  console.error("  export PARSUME_API_KEY=parsume_...");
   process.exit(1);
 }
 
 if (!existsSync(RESUME_PATH)) {
   console.error(`ERROR: Resume file not found at "${RESUME_PATH}"`);
-  console.error('  Place a PDF resume at test-sdks/resume.pdf');
-  console.error('  Or set RESUME_PATH=/path/to/resume.pdf');
+  console.error("  Place a PDF resume at test-sdks/resume.pdf");
+  console.error("  Or set RESUME_PATH=/path/to/resume.pdf");
   process.exit(1);
 }
 
@@ -61,41 +61,41 @@ console.log(`Resume: ${RESUME_PATH}`);
 
 try {
   // 1. Parse
-  printSection('POST /resume/parse');
+  printSection("POST /resume/parse");
   const parsed = await client.parse({ file: RESUME_PATH });
   printResponse(parsed);
-  console.log('  ✓ Parse passed');
+  console.log("  ✓ Parse passed");
 
   // 2. Score
-  printSection('POST /resume/score');
+  printSection("POST /resume/score");
   const score = await client.score({ file: RESUME_PATH });
   printResponse(score);
-  console.log('  ✓ Score passed');
+  console.log("  ✓ Score passed");
 
   // 3. Match
-  printSection('POST /resume/match');
+  printSection("POST /resume/match");
   const match = await client.match({
     file: RESUME_PATH,
     jobDescription: JOB_DESCRIPTION,
   });
   printResponse(match);
-  console.log('  ✓ Match passed');
+  console.log("  ✓ Match passed");
 
   // 4. Gaps
-  printSection('POST /resume/gaps');
+  printSection("POST /resume/gaps");
   const gaps = await client.gaps({
     file: RESUME_PATH,
     jobDescription: JOB_DESCRIPTION,
   });
   printResponse(gaps);
-  console.log('  ✓ Gaps passed');
+  console.log("  ✓ Gaps passed");
 
-  printSection('ALL TESTS PASSED');
+  printSection("ALL TESTS PASSED");
 } catch (err) {
-  console.error('\n✗ Test failed:', err.message);
+  console.error("\n✗ Test failed:", err.message);
   if (err.statusCode) {
-    console.error('  Status:', err.statusCode);
-    console.error('  Error:', err.errorType ?? err.error);
+    console.error("  Status:", err.statusCode);
+    console.error("  Error:", err.errorType ?? err.error);
   }
   process.exit(1);
 }

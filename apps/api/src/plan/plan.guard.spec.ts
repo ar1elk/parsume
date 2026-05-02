@@ -13,7 +13,9 @@ describe('PlanGuard', () => {
     checkAndLogUsage: jest.Mock;
     getUserPlan: jest.Mock;
   };
-  let mockRateLimitService: { checkRateLimit: jest.Mock };
+  let mockRateLimitService: {
+    checkRateLimit: jest.MockedFunction<RateLimiter['checkRateLimit']>;
+  };
   let reflector: Reflector;
 
   beforeEach(() => {
@@ -27,7 +29,7 @@ describe('PlanGuard', () => {
     reflector = new Reflector();
     guard = new PlanGuard(
       mockPlanService as unknown as PlanService,
-      mockRateLimitService as unknown as RateLimiter,
+      mockRateLimitService,
       reflector,
     );
   });
