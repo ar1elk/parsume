@@ -5,13 +5,15 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { TypedSupabaseClient } from 'src/types/database.types';
-import type { PolarOrder } from '../webhook.types';
 import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import { PlanTier, PLAN_LIMITS } from 'src/plan/plan.types';
 import {
   METADATA_PLAN_TIER,
   WEBHOOK_HANDLER_FAILED,
+  WEBHOOK_MISSING_EXTERNAL_ID,
 } from '../billing.constants';
+import type { PolarOrder } from '../webhook.types';
+import { revokeAllApiKeys } from './lifecycle.helpers';
 
 @Injectable()
 export class OrderRefundedHandler {
@@ -24,7 +26,9 @@ export class OrderRefundedHandler {
 
   async handle(order: PolarOrder): Promise<void> {
     const userId = order.customer.externalId;
-    if (!userId) return;
+    if (!userId) {
+      throw new InternalServerErrorException(WEBHOOK_MISSING_EXTERNAL_ID);
+    }
 
     const planTier = this.readPlanTier(order);
     // Only handle starter pack refunds here — subscription refunds are
@@ -38,12 +42,20 @@ export class OrderRefundedHandler {
     }
 
     await this.revokeStarterPack(userId);
-    await this.revokeAllApiKeys(userId);
+
+    const { error } = await revokeAllApiKeys(this.supabase, userId);
+    if (error) {
+      this.logger.error(
+        { err: error.message, userId },
+        'Failed to revoke API keys after refund',
+      );
+      throw new InternalServerErrorException(WEBHOOK_HANDLER_FAILED);
+    }
   }
 
-  private readPlanTier(order: PolarOrder): string | null {
+  private readPlanTier(order: PolarOrder): string | undefined {
     const tier = order.metadata[METADATA_PLAN_TIER];
-    return typeof tier === 'string' ? tier : null;
+    return typeof tier === 'string' ? tier : undefined;
   }
 
   private async revokeStarterPack(userId: string): Promise<void> {
@@ -60,26 +72,10 @@ export class OrderRefundedHandler {
 
     if (error) {
       this.logger.error(
-        { err: error, userId },
+        { err: error.message, userId },
         'Failed to downgrade refunded user to unpaid',
       );
       throw new InternalServerErrorException(WEBHOOK_HANDLER_FAILED);
-    }
-  }
-
-  private async revokeAllApiKeys(userId: string): Promise<void> {
-    const { error } = await this.supabase
-      .from('api_keys')
-      .update({ revoked_at: new Date().toISOString() })
-      .eq('user_id', userId)
-      .is('revoked_at', null);
-
-    if (error) {
-      this.logger.error(
-        { err: error, userId },
-        'Failed to revoke API keys after refund',
-      );
-      // Don't throw — the user is already downgraded, keys won't pass auth.
     }
   }
 }

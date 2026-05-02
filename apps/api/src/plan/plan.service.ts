@@ -22,6 +22,14 @@ import { PLAN_LIMITS, PlanTier } from './plan.types';
 const USAGE_ROLLBACK_CHANNEL = 'usage_rollback';
 const USAGE_ROLLBACK_EVENT = 'usage_rollback';
 
+/**
+ * Subscription statuses where the user has paid for the current period and
+ * should retain access. Anything else combined with a period_end in the past
+ * is treated as effectively UNPAID — defense against missed/late
+ * subscription.revoked webhooks.
+ */
+const ACTIVE_SUBSCRIPTION_STATUSES = new Set(['active', 'trialing']);
+
 @Injectable()
 export class PlanService {
   private readonly logger = new Logger(PlanService.name);
@@ -46,7 +54,33 @@ export class PlanService {
       throw new InternalServerErrorException(PLAN_LOOKUP_FAILED);
     }
 
-    return result.data;
+    return this.applyEffectiveTier(result.data);
+  }
+
+  /**
+   * If the subscription is past its current_period_end and not in an active
+   * status (e.g. Polar's `subscription.revoked` is missed/delayed), treat the
+   * plan as UNPAID for the purposes of quota gating. The DB row is left as-is;
+   * the next webhook will persist the downgrade.
+   */
+  private applyEffectiveTier(plan: UserPlanRow): UserPlanRow {
+    if ((plan.plan_tier as PlanTier) === PlanTier.UNPAID) return plan;
+    if (ACTIVE_SUBSCRIPTION_STATUSES.has(plan.subscription_status)) return plan;
+    if (!plan.current_period_end) return plan;
+
+    const periodEndMs = Date.parse(plan.current_period_end);
+    if (Number.isNaN(periodEndMs) || periodEndMs > Date.now()) return plan;
+
+    this.logger.warn(
+      `User ${plan.user_id} period_end (${plan.current_period_end}) past with status='${plan.subscription_status}' — treating as UNPAID`,
+    );
+    const unpaidLimits = PLAN_LIMITS[PlanTier.UNPAID];
+    return {
+      ...plan,
+      plan_tier: PlanTier.UNPAID,
+      requests_per_month: unpaidLimits.requestsPerMonth,
+      total_requests: unpaidLimits.totalRequests,
+    };
   }
 
   private async createDefaultPlan(userId: string): Promise<UserPlanRow> {

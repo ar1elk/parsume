@@ -37,6 +37,3 @@ export const POLAR_EVENT_SUBSCRIPTION_UNCANCELED = 'subscription.uncanceled';
 // Order metadata keys we set/read
 export const METADATA_USER_ID = 'user_id';
 export const METADATA_PLAN_TIER = 'plan_tier';
-
-// Default API key name on starter pack auto-provisioning
-export const DEFAULT_API_KEY_NAME = 'Default';

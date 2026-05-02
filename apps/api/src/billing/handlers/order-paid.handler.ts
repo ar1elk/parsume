@@ -5,17 +5,15 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { TypedSupabaseClient } from 'src/types/database.types';
-import { errorMessage } from 'src/helpers';
-import type { PolarOrder } from '../webhook.types';
-import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
-import { ApiKeysService } from 'src/api-keys/api-keys.service';
+import { POLAR_PRODUCT_IDS_TOKEN, SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import { PlanTier, PLAN_LIMITS } from 'src/plan/plan.types';
 import {
-  DEFAULT_API_KEY_NAME,
   METADATA_PLAN_TIER,
   WEBHOOK_HANDLER_FAILED,
   WEBHOOK_MISSING_EXTERNAL_ID,
 } from '../billing.constants';
+import type { PolarProductIds } from '../billing.types';
+import type { PolarOrder } from '../webhook.types';
 
 const STARTER_PACK_BILLING_REASON = 'purchase';
 
@@ -26,7 +24,8 @@ export class OrderPaidHandler {
   constructor(
     @Inject(SUPABASE_CLIENT_TOKEN)
     private readonly supabase: TypedSupabaseClient,
-    private readonly apiKeysService: ApiKeysService,
+    @Inject(POLAR_PRODUCT_IDS_TOKEN)
+    private readonly productIds: PolarProductIds,
   ) {}
 
   async handle(order: PolarOrder): Promise<void> {
@@ -45,22 +44,37 @@ export class OrderPaidHandler {
       return;
     }
 
-    const planTier = this.readPlanTier(order);
-    if (planTier !== PlanTier.STARTER_PACK) {
+    // Defense-in-depth: cross-check that the metadata tier matches the
+    // actual product purchased. Prevents a misconfigured checkout (or
+    // tampered metadata, however unlikely with signed events) from granting
+    // a tier the user did not pay for.
+    const metaPlanTier = this.readPlanTier(order);
+    if (metaPlanTier !== PlanTier.STARTER_PACK) {
       this.logger.debug(
-        { userId, planTier },
-        'order.paid one-time purchase but not starter pack — skipping',
+        { userId, metaPlanTier },
+        'order.paid one-time purchase but metadata is not starter pack — skipping',
+      );
+      return;
+    }
+    if (order.productId !== this.productIds[PlanTier.STARTER_PACK]) {
+      this.logger.warn(
+        { userId, orderProductId: order.productId },
+        'order.paid metadata claims starter pack but product_id does not match — refusing to upgrade',
       );
       return;
     }
 
     await this.upgradeToStarterPack(userId);
-    await this.ensureDefaultApiKey(userId);
+    // NOTE: No auto-generation of an API key. ApiKeysService.generateKey
+    // returns the raw key only once — we cannot persist it server-side, so
+    // the user creates their own key from the dashboard after returning
+    // from checkout (the dashboard now shows the api-key list because
+    // plan_tier !== UNPAID).
   }
 
-  private readPlanTier(order: PolarOrder): string | null {
+  private readPlanTier(order: PolarOrder): string | undefined {
     const tier = order.metadata[METADATA_PLAN_TIER];
-    return typeof tier === 'string' ? tier : null;
+    return typeof tier === 'string' ? tier : undefined;
   }
 
   private async upgradeToStarterPack(userId: string): Promise<void> {
@@ -77,38 +91,10 @@ export class OrderPaidHandler {
 
     if (error) {
       this.logger.error(
-        { err: error, userId },
+        { err: error.message, userId },
         'Failed to upgrade user to starter pack',
       );
       throw new InternalServerErrorException(WEBHOOK_HANDLER_FAILED);
-    }
-  }
-
-  private async ensureDefaultApiKey(userId: string): Promise<void> {
-    const { count, error } = await this.supabase
-      .from('api_keys')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .is('revoked_at', null);
-
-    if (error) {
-      this.logger.error(
-        { err: error, userId },
-        'Failed to check existing API keys',
-      );
-      throw new InternalServerErrorException(WEBHOOK_HANDLER_FAILED);
-    }
-
-    if ((count ?? 0) > 0) return;
-
-    try {
-      await this.apiKeysService.generateKey(userId, DEFAULT_API_KEY_NAME);
-    } catch (err) {
-      this.logger.error(
-        { err: errorMessage(err), userId },
-        'Failed to auto-generate default API key after starter pack purchase',
-      );
-      // Don't throw — user can manually create one from the dashboard.
     }
   }
 }

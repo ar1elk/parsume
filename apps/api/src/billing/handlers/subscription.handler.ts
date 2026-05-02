@@ -5,16 +5,16 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { TypedSupabaseClient } from 'src/types/database.types';
-import type { PolarSubscription } from '../webhook.types';
-import { SUPABASE_CLIENT_TOKEN } from 'src/consts';
+import { POLAR_PRODUCT_IDS_TOKEN, SUPABASE_CLIENT_TOKEN } from 'src/consts';
 import {
   OVERAGE_COST_PER_REQUEST,
   PlanTier,
   PLAN_LIMITS,
 } from 'src/plan/plan.types';
-import type { PolarProductIds } from '../billing.types';
-import { POLAR_PRODUCT_IDS_TOKEN } from 'src/consts';
 import { WEBHOOK_HANDLER_FAILED } from '../billing.constants';
+import type { PolarProductIds } from '../billing.types';
+import type { PolarSubscription } from '../webhook.types';
+import { revokeAllApiKeys } from './lifecycle.helpers';
 
 @Injectable()
 export class SubscriptionHandler {
@@ -32,7 +32,7 @@ export class SubscriptionHandler {
     if (!userId) {
       this.logger.warn(
         { subId: subscription.id },
-        'PolarSubscription event missing external_id',
+        'Subscription event missing external_id',
       );
       return;
     }
@@ -41,7 +41,7 @@ export class SubscriptionHandler {
     if (!tier) {
       this.logger.warn(
         { userId, productId: subscription.productId },
-        'PolarSubscription event for unknown product — ignoring',
+        'Subscription event for unknown product — ignoring',
       );
       return;
     }
@@ -64,7 +64,7 @@ export class SubscriptionHandler {
 
     if (error) {
       this.logger.error(
-        { err: error, userId, tier, subId: subscription.id },
+        { err: error.message, userId, tier, subId: subscription.id },
         'Failed to upsert subscription state',
       );
       throw new InternalServerErrorException(WEBHOOK_HANDLER_FAILED);
@@ -73,10 +73,16 @@ export class SubscriptionHandler {
 
   async revoke(subscription: PolarSubscription): Promise<void> {
     const userId = subscription.customer.externalId;
-    if (!userId) return;
+    if (!userId) {
+      this.logger.warn(
+        { subId: subscription.id },
+        'subscription.revoked missing external_id',
+      );
+      return;
+    }
 
     const limits = PLAN_LIMITS[PlanTier.UNPAID];
-    const { error } = await this.supabase
+    const { error: planError } = await this.supabase
       .from('user_plans')
       .update({
         plan_tier: PlanTier.UNPAID,
@@ -84,13 +90,25 @@ export class SubscriptionHandler {
         total_requests: limits.totalRequests,
         overage_cost_per_request: OVERAGE_COST_PER_REQUEST[PlanTier.UNPAID],
         subscription_status: subscription.status,
+        polar_subscription_id: null,
       })
       .eq('user_id', userId);
 
-    if (error) {
+    if (planError) {
       this.logger.error(
-        { err: error, userId, subId: subscription.id },
-        'Failed to revoke subscription — user not downgraded',
+        { err: planError.message, userId, subId: subscription.id },
+        'Failed to downgrade revoked user to unpaid',
+      );
+      throw new InternalServerErrorException(WEBHOOK_HANDLER_FAILED);
+    }
+
+    // Revoke API keys so a previously-issued key can't be reused after access
+    // is removed (defense beyond the quota=0 gate in PlanGuard).
+    const { error: keyError } = await revokeAllApiKeys(this.supabase, userId);
+    if (keyError) {
+      this.logger.error(
+        { err: keyError.message, userId, subId: subscription.id },
+        'Failed to revoke API keys after subscription revocation',
       );
       throw new InternalServerErrorException(WEBHOOK_HANDLER_FAILED);
     }

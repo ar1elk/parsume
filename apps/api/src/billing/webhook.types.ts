@@ -9,8 +9,11 @@ export type PolarWebhookEvent = ReturnType<typeof validateEvent>;
 /**
  * Minimal shape we read from a Polar Order. Defined locally because
  * @polar-sh/sdk does not re-export its component types from the main entry.
- * Mirrors the SDK's `Order` for the fields we touch.
+ * Mirrors the SDK's `Order` for the fields we touch — including the
+ * widened metadata union, which the SDK preserves even though our checkout
+ * code only ever writes strings.
  */
+export type PolarMetadataValue = string | number | boolean;
 export interface PolarOrder {
   id: string;
   status: string;
@@ -18,7 +21,7 @@ export interface PolarOrder {
   billingReason: string;
   productId: string | null;
   customer: { externalId?: string | null };
-  metadata: Record<string, string | number | boolean>;
+  metadata: Record<string, PolarMetadataValue>;
 }
 
 /**

@@ -10,6 +10,7 @@ import {
   type RawBodyRequest,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import {
   validateEvent,
   WebhookVerificationError,
@@ -22,7 +23,12 @@ import { WEBHOOK_INVALID_SIGNATURE } from './billing.constants';
 import { WebhookService } from './webhook.service';
 import type { PolarWebhookEvent } from './webhook.types';
 
+// Polar can fire several events for the same purchase within a few seconds
+// (subscription.created + .active + order.paid) plus retries. Bursts come
+// from a small set of egress IPs, so the IP-keyed throttler would 429
+// legitimate deliveries. Signature verification is the auth here.
 @ApiExcludeController()
+@SkipThrottle()
 @SkipPlanCheck()
 @Public()
 @Controller('billing/webhook')
@@ -66,5 +72,6 @@ export class WebhookController {
 
     const webhookId = headers['webhook-id'];
     await this.webhookService.handle(event, webhookId);
+    this.logger.debug({ webhookId, type: event.type }, 'Polar webhook handled');
   }
 }
