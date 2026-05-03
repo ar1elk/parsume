@@ -36,21 +36,22 @@ export default function UpgradeConfirmDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Change from {fromName} to {toName}?
+            Upgrade from {fromName} to {toName}?
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-2 text-sm">
               <p>
-                Your plan changes immediately. Nothing will be charged today —
-                the prorated price difference for the time remaining in your
-                current cycle is applied to your next renewal invoice.
+                Your plan changes immediately. Your saved payment method will be
+                charged the prorated price difference for the time remaining in
+                your current billing cycle.
               </p>
               <p className="text-muted-foreground">
                 From the next billing cycle:{' '}
                 <span className="font-semibold text-foreground">
                   {toPrice}/month
                 </span>{' '}
-                for {toName}.
+                for {toName}. Polar will email you a receipt with the exact
+                amount charged today.
               </p>
             </div>
           </AlertDialogDescription>
@@ -64,7 +65,7 @@ export default function UpgradeConfirmDialog({
               onConfirm();
             }}
           >
-            {loading ? <Spinner /> : `Confirm ${toName}`}
+            {loading ? <Spinner /> : `Upgrade to ${toName}`}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

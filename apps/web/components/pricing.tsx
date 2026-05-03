@@ -15,15 +15,24 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
-import { createCheckoutSession } from '@/lib/api-server';
+import { createCheckoutSession, createPortalSession } from '@/lib/api-server';
 import type { User } from '@supabase/supabase-js';
 import {
   CHECKOUT_REDIRECT_MESSAGE,
+  PORTAL_REDIRECT_MESSAGE,
   FAILED_TO_START_CHECKOUT,
+  FAILED_TO_OPEN_PORTAL,
 } from '@/app/messages';
 import { AUTH_ROUTES, SUPPORT_EMAIL } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { PLANS, PLAN_TIERS, TIER_ORDER } from '@/lib/plans';
+import UpgradeConfirmDialog from '@/components/upgrade-confirm-dialog';
+
+const SUBSCRIPTION_TIERS: ReadonlySet<string> = new Set([
+  PLAN_TIERS.STARTER,
+  PLAN_TIERS.PRO,
+  PLAN_TIERS.BUSINESS,
+]);
 
 const PLAN_DESCRIPTIONS: Record<string, string> = {
   [PLAN_TIERS.STARTER_PACK]: 'Try the API risk-free',
@@ -39,12 +48,40 @@ interface PricingProps {
 
 export default function Pricing({ user, currentPlanTier }: PricingProps) {
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
+  const [portalLoading, setPortalLoading] = useState<string | null>(null);
+  const [confirmTier, setConfirmTier] = useState<string | null>(null);
 
   const currentIndex = currentPlanTier
     ? TIER_ORDER.indexOf(currentPlanTier)
     : -1;
 
+  const isCurrentlySubscriber =
+    !!currentPlanTier && SUBSCRIPTION_TIERS.has(currentPlanTier);
+
   async function handlePlanClick(tier: string) {
+    const planIndex = TIER_ORDER.indexOf(tier);
+    const isUpgrade = planIndex > currentIndex;
+    const isDowngrade = planIndex < currentIndex;
+
+    // Mirrors the billing page: subscriber upgrades go through the
+    // confirm dialog → API checkout (subscriptions.update with immediate
+    // proration). Subscriber downgrades open the Polar customer portal,
+    // where the user picks the lower tier with Polar's own UI.
+    if (isCurrentlySubscriber && SUBSCRIPTION_TIERS.has(tier)) {
+      if (isUpgrade) {
+        setConfirmTier(tier);
+        return;
+      }
+      if (isDowngrade) {
+        await openPortal(tier);
+        return;
+      }
+    }
+
+    await runCheckout(tier);
+  }
+
+  async function runCheckout(tier: string) {
     setCheckoutLoading(tier);
     try {
       const url = await createCheckoutSession(tier);
@@ -53,6 +90,18 @@ export default function Pricing({ user, currentPlanTier }: PricingProps) {
     } catch {
       toast.error(FAILED_TO_START_CHECKOUT);
       setCheckoutLoading(null);
+    }
+  }
+
+  async function openPortal(tier: string) {
+    setPortalLoading(tier);
+    try {
+      const url = await createPortalSession();
+      toast.info(PORTAL_REDIRECT_MESSAGE);
+      window.location.assign(url);
+    } catch {
+      toast.error(FAILED_TO_OPEN_PORTAL);
+      setPortalLoading(null);
     }
   }
 
@@ -81,7 +130,8 @@ export default function Pricing({ user, currentPlanTier }: PricingProps) {
     return (
       planTier === currentPlanTier ||
       isStarterPackForSubscriber(planTier) ||
-      checkoutLoading === planTier
+      checkoutLoading === planTier ||
+      portalLoading === planTier
     );
   }
 
@@ -101,6 +151,28 @@ export default function Pricing({ user, currentPlanTier }: PricingProps) {
             </p>
           </div>
         </ScrollReveal>
+
+        <UpgradeConfirmDialog
+          open={confirmTier !== null}
+          onOpenChange={(open) => {
+            if (!open) setConfirmTier(null);
+          }}
+          fromName={
+            PLANS.find((p) => p.tier === currentPlanTier)?.name ??
+            currentPlanTier ??
+            ''
+          }
+          toName={PLANS.find((p) => p.tier === confirmTier)?.name ?? ''}
+          toPrice={PLANS.find((p) => p.tier === confirmTier)?.price ?? ''}
+          loading={checkoutLoading === confirmTier}
+          onConfirm={() => {
+            if (confirmTier) {
+              const tier = confirmTier;
+              setConfirmTier(null);
+              void runCheckout(tier);
+            }
+          }}
+        />
 
         <div className="mx-auto mt-16 grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-4">
           {PLANS.map((plan) => {
@@ -165,7 +237,8 @@ export default function Pricing({ user, currentPlanTier }: PricingProps) {
                       onClick={() => handlePlanClick(plan.tier)}
                       disabled={isDisabled(plan.tier)}
                     >
-                      {checkoutLoading === plan.tier ? (
+                      {checkoutLoading === plan.tier ||
+                      portalLoading === plan.tier ? (
                         <Spinner />
                       ) : (
                         getButtonLabel(plan.tier)

@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { PROTECTED_ROUTES } from '@/lib/constants';
-import { PLAN_UPGRADED_MESSAGE } from '@/app/messages';
+import { PLANS } from '@/lib/plans';
+import { planUpdatedMessage } from '@/app/messages';
 
 interface PostCheckoutHandlerProps {
   currentPlan: string;
@@ -38,10 +39,11 @@ export default function PostCheckoutHandler({
     if (currentPlan === target) {
       if (!toastShownRef.current) {
         toastShownRef.current = true;
+        const tierName = PLANS.find((p) => p.tier === target)?.name ?? target;
         // Defer the toast so router.refresh's React-induced re-render
         // finishes first — otherwise sonner can drop it.
         setTimeout(() => {
-          toast.success(PLAN_UPGRADED_MESSAGE);
+          toast.success(planUpdatedMessage(tierName));
         }, 50);
         setTimeout(() => {
           window.history.replaceState(null, '', PROTECTED_ROUTES.DASHBOARD);

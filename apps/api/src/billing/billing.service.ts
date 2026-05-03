@@ -164,15 +164,14 @@ export class BillingService {
         id: subscriptionId,
         subscriptionUpdate: {
           productId,
-          // 'prorate' = plan changes immediately, prorated difference rolls
-          // into the NEXT renewal invoice. No mid-cycle charge, no credit
-          // pool to track or preview. Polar has no API to preview the
-          // exact proration before applying it
-          // (https://github.com/polarsource/polar/issues/9218), so this
-          // sidesteps the "what will be charged today?" question by
-          // making the truthful answer always "$0 today, adjusted on
-          // your next renewal."
-          prorationBehavior: 'prorate',
+          // 'invoice' = plan changes immediately AND the prorated
+          // difference is charged to the saved card today. Polar has
+          // no API to preview the exact prorated amount before applying
+          // it (https://github.com/polarsource/polar/issues/9218), so
+          // we don't show a dollar number in the confirmation dialog —
+          // Polar's email receipt is the source of truth for the
+          // actual charged amount.
+          prorationBehavior: 'invoice',
         },
       });
       // Polar will fire subscription.updated → SubscriptionHandler.upsert
