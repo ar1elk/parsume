@@ -8,7 +8,6 @@ export const CHECKOUT_FAILED = 'Failed to create checkout session.';
 export const PORTAL_FAILED = 'Failed to create billing portal session.';
 export const TOP_UP_NOT_AVAILABLE =
   'Wallet top-ups are not available yet. Upgrade to a paid plan to continue.';
-export const INVALID_PLAN_TIER = 'Invalid plan tier for checkout.';
 
 // Webhook handling
 export const WEBHOOK_INVALID_SIGNATURE = 'Invalid webhook signature.';
@@ -22,7 +21,6 @@ export const WALLET_TOP_UP_MAX_REQUESTS = 10_000;
 
 // Polar checkout URL params for redirects
 export const CHECKOUT_SUCCESS_QUERY = 'checkout=success';
-export const CHECKOUT_CANCELLED_QUERY = 'checkout=cancelled';
 
 // Webhook event names we handle
 export const POLAR_EVENT_ORDER_PAID = 'order.paid';
