@@ -41,21 +41,16 @@ export default function UpgradeConfirmDialog({
           <AlertDialogDescription asChild>
             <div className="space-y-2 text-sm">
               <p>
-                A prorated charge for the time remaining in your current billing
-                cycle will be applied to your saved payment method. Any
-                available account credit (e.g. from a recent downgrade) is
-                applied first, so the actual charge today may be lower.
+                Your plan changes immediately. Nothing will be charged today —
+                the prorated price difference for the time remaining in your
+                current cycle is applied to your next renewal invoice.
               </p>
-              <p>
-                From the next billing cycle, you will be charged{' '}
+              <p className="text-muted-foreground">
+                From the next billing cycle:{' '}
                 <span className="font-semibold text-foreground">
                   {toPrice}/month
                 </span>{' '}
                 for {toName}.
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Polar will email you a receipt with the exact amount charged
-                today.
               </p>
             </div>
           </AlertDialogDescription>

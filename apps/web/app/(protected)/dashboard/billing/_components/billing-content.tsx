@@ -65,9 +65,10 @@ export default function BillingContent({
   }, [checkoutSuccess, flash]);
 
   async function handleCheckout(planTier: string) {
-    // Active subscribers changing tier are charged silently (saved card,
-    // prorated). Show an explicit confirmation step before the API call so
-    // they see the change + that a charge is happening.
+    // Active subscribers changing tier go through a confirmation dialog
+    // since Polar's API does the change silently. With prorationBehavior
+    // 'prorate' nothing is charged today — the prorated price difference
+    // rolls into the next renewal invoice.
     const isSubscriptionTier =
       planTier === PLAN_TIERS.STARTER ||
       planTier === PLAN_TIERS.PRO ||

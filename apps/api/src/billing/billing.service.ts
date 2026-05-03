@@ -164,10 +164,15 @@ export class BillingService {
         id: subscriptionId,
         subscriptionUpdate: {
           productId,
-          // 'invoice' = invoice the prorated difference immediately. Without
-          // this Polar may use the org default (often "no invoice" in
-          // sandbox), so the user gets the new tier without being charged.
-          prorationBehavior: 'invoice',
+          // 'prorate' = plan changes immediately, prorated difference rolls
+          // into the NEXT renewal invoice. No mid-cycle charge, no credit
+          // pool to track or preview. Polar has no API to preview the
+          // exact proration before applying it
+          // (https://github.com/polarsource/polar/issues/9218), so this
+          // sidesteps the "what will be charged today?" question by
+          // making the truthful answer always "$0 today, adjusted on
+          // your next renewal."
+          prorationBehavior: 'prorate',
         },
       });
       // Polar will fire subscription.updated → SubscriptionHandler.upsert

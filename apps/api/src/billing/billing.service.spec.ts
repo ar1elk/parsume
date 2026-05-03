@@ -152,7 +152,7 @@ describe('BillingService', () => {
           id: subscriptionId,
           subscriptionUpdate: {
             productId: productIds[PlanTier.PRO],
-            prorationBehavior: 'invoice',
+            prorationBehavior: 'prorate',
           },
         });
         expect(polar.checkouts.create).not.toHaveBeenCalled();
