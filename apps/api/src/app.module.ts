@@ -19,6 +19,7 @@ import {
   MSWORD_MIME_TYPE,
   NEW_WORD_MIME_TYPE,
   PDF_MIME_TYPE,
+  POLAR_WEBHOOK_SECRET_TOKEN,
   REDIS_CLIENT_TOKEN,
   SUPABASE_CLIENT_TOKEN,
   SUPABASE_SCHEMA,
@@ -47,7 +48,13 @@ import { ApiKeysController } from './api-keys/api-keys.controller';
 import { ApiKeysService } from './api-keys/api-keys.service';
 import { BillingController } from './billing/billing.controller';
 import { BillingService } from './billing/billing.service';
+import { OrderPaidHandler } from './billing/handlers/order-paid.handler';
+import { OrderRefundedHandler } from './billing/handlers/order-refunded.handler';
+import { SubscriptionHandler } from './billing/handlers/subscription.handler';
+import { polarClientProvider } from './billing/polar-client.provider';
+import { polarProductIdsProvider } from './billing/polar-product-ids.provider';
 import { WebhookController } from './billing/webhook.controller';
+import { WebhookService } from './billing/webhook.service';
 import { ResumeController } from './resume/resume.controller';
 import { ResumeService } from './resume/resume.service';
 import type { TextResolver } from './types';
@@ -175,6 +182,18 @@ const DEVELOPMENT_ENV = 'development';
     ApiKeysService,
     UsageService,
     BillingService,
+    polarClientProvider,
+    polarProductIdsProvider,
+    {
+      provide: POLAR_WEBHOOK_SECRET_TOKEN,
+      useFactory: (config: ConfigService) =>
+        config.get<string>('POLAR_WEBHOOK_SECRET') as string,
+      inject: [ConfigService],
+    },
+    WebhookService,
+    OrderPaidHandler,
+    OrderRefundedHandler,
+    SubscriptionHandler,
     PlanService,
     {
       provide: APP_INTERCEPTOR,

@@ -16,8 +16,8 @@ export const FAILED_TO_REVOKE_KEY =
   'Failed to revoke API key. Please try again later.';
 export const CHECKOUT_REDIRECT_MESSAGE = 'Redirecting to checkout...';
 export const PORTAL_REDIRECT_MESSAGE = 'Redirecting to billing portal...';
-export const PLAN_UPGRADED_MESSAGE =
-  'Your plan has been upgraded! It may take a moment to reflect.';
+export const planUpdatedMessage = (tierName: string) =>
+  `Your plan has been updated to ${tierName}.`;
 export const FAILED_TO_START_CHECKOUT =
   'Failed to start checkout. Please try again later.';
 export const FAILED_TO_OPEN_PORTAL =

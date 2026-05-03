@@ -1,13 +1,16 @@
 import { plainToInstance, Type } from 'class-transformer';
 import {
+  IsIn,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
+  IsUrl,
   validateSync,
 } from 'class-validator';
 
 const DEVELOPMENT_ENV = 'development';
+const POLAR_SERVER_VALUES = ['sandbox', 'production'] as const;
 
 export class EnvironmentVariables {
   @IsOptional()
@@ -53,6 +56,36 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   REDIS_URL: string;
+
+  @IsString()
+  @IsNotEmpty()
+  POLAR_ACCESS_TOKEN: string;
+
+  @IsString()
+  @IsNotEmpty()
+  POLAR_WEBHOOK_SECRET: string;
+
+  @IsIn(POLAR_SERVER_VALUES)
+  POLAR_SERVER: (typeof POLAR_SERVER_VALUES)[number];
+
+  @IsString()
+  @IsNotEmpty()
+  POLAR_PRODUCT_STARTER_PACK: string;
+
+  @IsString()
+  @IsNotEmpty()
+  POLAR_PRODUCT_STARTER: string;
+
+  @IsString()
+  @IsNotEmpty()
+  POLAR_PRODUCT_PRO: string;
+
+  @IsString()
+  @IsNotEmpty()
+  POLAR_PRODUCT_BUSINESS: string;
+
+  @IsUrl({ require_tld: false })
+  WEB_URL: string;
 }
 
 export function validate(

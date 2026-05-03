@@ -24,7 +24,7 @@ describe('CustomThrottlerGuard', () => {
     const reflector = new Reflector();
     guard = new TestableCustomThrottlerGuard(
       options,
-      storageService as never,
+      storageService,
       reflector,
     );
   });

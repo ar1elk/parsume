@@ -5,6 +5,10 @@ import {
   MB_TO_BYTES_CONVERSION,
 } from './consts';
 
+export function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
 export function getMaxFileSizeBytes(): number {
   const parsedFileSize =
     parseInt(

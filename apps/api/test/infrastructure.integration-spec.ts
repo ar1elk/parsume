@@ -763,6 +763,14 @@ describe('Environment validation (E2E-118–124)', () => {
     SUPABASE_SERVICE_ROLE_KEY: 'service-role-key-value',
     SUPABASE_ANON_KEY: 'anon-key-value',
     REDIS_URL: 'redis://localhost:6379',
+    POLAR_ACCESS_TOKEN: 'polar_oat_test',
+    POLAR_WEBHOOK_SECRET: 'whsec_test',
+    POLAR_SERVER: 'sandbox',
+    POLAR_PRODUCT_STARTER_PACK: 'prod_starter_pack',
+    POLAR_PRODUCT_STARTER: 'prod_starter',
+    POLAR_PRODUCT_PRO: 'prod_pro',
+    POLAR_PRODUCT_BUSINESS: 'prod_business',
+    WEB_URL: 'https://parsume.example.com',
   };
 
   // E2E-118: missing SUPABASE_URL throws on startup

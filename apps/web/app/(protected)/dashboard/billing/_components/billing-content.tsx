@@ -21,32 +21,29 @@ import { createCheckoutSession, createPortalSession } from '@/lib/api-server';
 import {
   CHECKOUT_REDIRECT_MESSAGE,
   PORTAL_REDIRECT_MESSAGE,
-  PLAN_UPGRADED_MESSAGE,
   FAILED_TO_START_CHECKOUT,
   FAILED_TO_OPEN_PORTAL,
 } from '@/app/messages';
 import PlanCard from './plan-card';
+import UpgradeConfirmDialog from '@/components/upgrade-confirm-dialog';
 
 interface BillingContentProps {
   usage: UsageResponse;
-  checkoutSuccess: boolean;
   flash: FlashMessage | null;
 }
 
-export default function BillingContent({
-  usage,
-  checkoutSuccess,
-  flash,
-}: BillingContentProps) {
+export default function BillingContent({ usage, flash }: BillingContentProps) {
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [portalLoading, setPortalLoading] = useState<string | null>(null);
+  const [confirmTier, setConfirmTier] = useState<string | null>(null);
 
   const currentPlan = usage.plan;
+  const isCurrentlySubscriber =
+    currentPlan === PLAN_TIERS.STARTER ||
+    currentPlan === PLAN_TIERS.PRO ||
+    currentPlan === PLAN_TIERS.BUSINESS;
 
   useEffect(() => {
-    if (checkoutSuccess) {
-      toast.success(PLAN_UPGRADED_MESSAGE);
-    }
     if (flash) {
       const handler =
         flash.type === 'error'
@@ -56,9 +53,25 @@ export default function BillingContent({
             : toast.info;
       handler(flash.message);
     }
-  }, [checkoutSuccess, flash]);
+  }, [flash]);
 
   async function handleCheckout(planTier: string) {
+    // Active subscribers changing tier go through a confirmation dialog
+    // since Polar's API does the change silently — the user needs to
+    // know whether the prorated diff is being charged today (upgrade) or
+    // credited toward the next invoice (downgrade) before we trigger it.
+    const isSubscriptionTier =
+      planTier === PLAN_TIERS.STARTER ||
+      planTier === PLAN_TIERS.PRO ||
+      planTier === PLAN_TIERS.BUSINESS;
+    if (isCurrentlySubscriber && isSubscriptionTier) {
+      setConfirmTier(planTier);
+      return;
+    }
+    await runCheckout(planTier);
+  }
+
+  async function runCheckout(planTier: string) {
     setCheckoutLoading(planTier);
     try {
       const url = await createCheckoutSession(planTier);
@@ -125,6 +138,26 @@ export default function BillingContent({
             </CardFooter>
           </Card>
         )}
+
+      <UpgradeConfirmDialog
+        open={confirmTier !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmTier(null);
+        }}
+        fromName={
+          PLANS.find((p) => p.tier === currentPlan)?.name ?? currentPlan
+        }
+        toName={PLANS.find((p) => p.tier === confirmTier)?.name ?? ''}
+        toPrice={PLANS.find((p) => p.tier === confirmTier)?.price ?? ''}
+        loading={checkoutLoading === confirmTier}
+        onConfirm={() => {
+          if (confirmTier) {
+            const tier = confirmTier;
+            setConfirmTier(null);
+            void runCheckout(tier);
+          }
+        }}
+      />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {PLANS.map((plan) => {
