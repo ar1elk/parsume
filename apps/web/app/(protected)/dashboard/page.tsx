@@ -9,6 +9,7 @@ import DashboardHeader from './_components/dashboard-header';
 import UsageCard from './_components/usage-card';
 import ApiKeyList from './_components/api-key-list';
 import UnpaidCta from './_components/unpaid-cta';
+import PostCheckoutHandler from './_components/post-checkout-handler';
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -29,6 +30,7 @@ export default async function DashboardPage() {
   return (
     <div className="container mx-auto max-w-4xl px-4 py-12">
       <FlashToast flash={flash} />
+      <PostCheckoutHandler currentPlan={usage.plan} />
       <DashboardHeader email={user.email ?? ''} />
       {isUnpaid ? (
         <UnpaidCta />

@@ -68,7 +68,7 @@ Polar handles checkout, subscriptions, and tax/VAT compliance. Local dev uses Po
 
 **Required env vars (apps/api/.env):**
 
-- `POLAR_ACCESS_TOKEN` — sandbox or production OAT
+- `POLAR_ACCESS_TOKEN` — sandbox or production OAT. **Required scopes**: `checkouts:write`, `customer_sessions:write`, `customers:read`, `orders:read`, `subscriptions:read`, `subscriptions:write` (needed for plan-change-via-update path), `webhooks:read`.
 - `POLAR_WEBHOOK_SECRET` — minted when adding a webhook endpoint in Polar dashboard
 - `POLAR_SERVER` — `sandbox` (dev) or `production` (prod)
 - `POLAR_PRODUCT_STARTER_PACK` / `POLAR_PRODUCT_STARTER` / `POLAR_PRODUCT_PRO` / `POLAR_PRODUCT_BUSINESS` — product IDs (per environment — sandbox and prod IDs differ)

@@ -22,11 +22,7 @@ export class BillingController {
     @User() user: SupabaseUser,
     @Body() dto: CreateCheckoutDto,
   ): Promise<CheckoutSessionResponse> {
-    return this.billingService.createCheckoutSession(
-      user.id,
-      user.email ?? '',
-      dto.planTier,
-    );
+    return this.billingService.createCheckoutSession(user.id, dto.planTier);
   }
 
   @Post('portal')

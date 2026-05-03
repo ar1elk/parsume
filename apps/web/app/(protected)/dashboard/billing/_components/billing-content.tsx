@@ -26,6 +26,7 @@ import {
   FAILED_TO_OPEN_PORTAL,
 } from '@/app/messages';
 import PlanCard from './plan-card';
+import UpgradeConfirmDialog from './upgrade-confirm-dialog';
 
 interface BillingContentProps {
   usage: UsageResponse;
@@ -40,8 +41,13 @@ export default function BillingContent({
 }: BillingContentProps) {
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [portalLoading, setPortalLoading] = useState<string | null>(null);
+  const [confirmTier, setConfirmTier] = useState<string | null>(null);
 
   const currentPlan = usage.plan;
+  const isCurrentlySubscriber =
+    currentPlan === PLAN_TIERS.STARTER ||
+    currentPlan === PLAN_TIERS.PRO ||
+    currentPlan === PLAN_TIERS.BUSINESS;
 
   useEffect(() => {
     if (checkoutSuccess) {
@@ -59,6 +65,21 @@ export default function BillingContent({
   }, [checkoutSuccess, flash]);
 
   async function handleCheckout(planTier: string) {
+    // Active subscribers changing tier are charged silently (saved card,
+    // prorated). Show an explicit confirmation step before the API call so
+    // they see the change + that a charge is happening.
+    const isSubscriptionTier =
+      planTier === PLAN_TIERS.STARTER ||
+      planTier === PLAN_TIERS.PRO ||
+      planTier === PLAN_TIERS.BUSINESS;
+    if (isCurrentlySubscriber && isSubscriptionTier) {
+      setConfirmTier(planTier);
+      return;
+    }
+    await runCheckout(planTier);
+  }
+
+  async function runCheckout(planTier: string) {
     setCheckoutLoading(planTier);
     try {
       const url = await createCheckoutSession(planTier);
@@ -125,6 +146,26 @@ export default function BillingContent({
             </CardFooter>
           </Card>
         )}
+
+      <UpgradeConfirmDialog
+        open={confirmTier !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmTier(null);
+        }}
+        fromName={
+          PLANS.find((p) => p.tier === currentPlan)?.name ?? currentPlan
+        }
+        toName={PLANS.find((p) => p.tier === confirmTier)?.name ?? ''}
+        toPrice={PLANS.find((p) => p.tier === confirmTier)?.price ?? ''}
+        loading={checkoutLoading === confirmTier}
+        onConfirm={() => {
+          if (confirmTier) {
+            const tier = confirmTier;
+            setConfirmTier(null);
+            void runCheckout(tier);
+          }
+        }}
+      />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {PLANS.map((plan) => {
